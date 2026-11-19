@@ -65,7 +65,12 @@ module.exports = {
     ],
     alias: {
       'react': path.dirname(require.resolve('react/package.json')),
-      'react-dom': path.dirname(require.resolve('react-dom/package.json'))
+      'react-dom': path.dirname(require.resolve('react-dom/package.json')),
+
+      // resolve shared peer dependencies to a single copy, also for locally linked libraries
+      '@bpmn-io/properties-panel': path.dirname(require.resolve('@bpmn-io/properties-panel/package.json')),
+      'bpmn-js': path.dirname(require.resolve('bpmn-js/package.json')),
+      'diagram-js': path.dirname(require.resolve('diagram-js/package.json'))
     }
   },
   module: {
