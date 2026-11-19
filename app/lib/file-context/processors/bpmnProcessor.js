@@ -48,7 +48,8 @@ module.exports = {
       linkedIds = [
         ...findLinkedProcessIds(rootElement),
         ...findLinkedDecisionIds(rootElement),
-        ...findLinkedFormIds(rootElement)
+        ...findLinkedFormIds(rootElement),
+        ...findLinkedCaseFormIds(rootElement)
       ];
     } catch (error) {
       throw new Error(`Failed to parse BPMN file: ${ error.message }`);
@@ -129,4 +130,8 @@ function findLinkedDecisionIds(definitions) {
 
 function findLinkedFormIds(definitions) {
   return findLinkedIds(definitions, 'form', 'bpmn:UserTask', 'zeebe:FormDefinition', 'formId');
+}
+
+function findLinkedCaseFormIds(definitions) {
+  return findLinkedIds(definitions, 'form', 'bpmn:Process', 'zeebe:Case', 'caseForm');
 }

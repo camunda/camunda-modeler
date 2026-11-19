@@ -629,6 +629,48 @@ describe('FileContext', function() {
     });
 
 
+    it('BPMN file (case)', async function() {
+
+      // given
+      const filePath = path.resolve(__dirname, './tmp/case/loan-application.bpmn'),
+            uri = toFileUrl(filePath);
+
+      // when
+      await waitForEvent(() => {
+        fileContext.addFile(filePath);
+      });
+
+      // then
+      expectItemsLength(fileContext, 1);
+
+      const item = getItem(fileContext, uri);
+
+      expect(item).to.exist;
+
+      expect(item.metadata).to.eql({
+        'processes': [
+          {
+            'id': 'LoanApplication',
+            'name': 'Loan application'
+          }
+        ],
+        'linkedIds': [
+          {
+            'elementId': 'CheckDocuments',
+            'linkedId': 'check-documents',
+            'type': 'form'
+          },
+          {
+            'elementId': 'LoanApplication',
+            'linkedId': 'loan-case-details',
+            'type': 'form'
+          }
+        ],
+        'type': 'bpmn'
+      });
+    });
+
+
     it('DMN file', async function() {
 
       // given
