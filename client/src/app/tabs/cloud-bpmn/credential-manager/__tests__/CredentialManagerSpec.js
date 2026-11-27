@@ -119,65 +119,6 @@ describe('<CredentialManager>', function() {
   });
 
 
-  it('should load all credential and authorization pages', async function() {
-
-    // given
-    const getAuthorizations = sinon.stub();
-    getAuthorizations.onFirstCall().resolves({
-      success: true,
-      response: {
-        authorizationsEnabled: true,
-        items: [ { permissionTypes: [ 'CREATE' ] } ],
-        page: { endCursor: 'authorizations-page-2' }
-      }
-    });
-    getAuthorizations.onSecondCall().resolves({
-      success: true,
-      response: {
-        authorizationsEnabled: true,
-        items: [ { permissionTypes: [ 'UPDATE' ] } ],
-        page: {}
-      }
-    });
-
-    const searchClusterVariables = sinon.stub();
-    searchClusterVariables.onFirstCall().resolves({
-      success: true,
-      response: {
-        items: [ { name: 'CRED_A', metadata: INSTANCE_METADATA } ],
-        page: { endCursor: 'credentials-page-2' }
-      }
-    });
-    searchClusterVariables.onSecondCall().resolves({
-      success: true,
-      response: {
-        items: [ { name: 'CRED_B', metadata: INSTANCE_METADATA } ],
-        page: {}
-      }
-    });
-
-    const zeebeApi = createZeebeApi({ getAuthorizations, searchClusterVariables });
-    const { configurationInstances } = renderManager({ zeebeApi });
-
-    // then
-    await waitFor(() => {
-      const call = fedInstancesCall(configurationInstances);
-
-      expect(call.selectableInstances.map(instance => instance.name)).to.eql([ 'CRED_A', 'CRED_B' ]);
-      expect(call.permissions).to.eql({ create: true, update: true });
-    });
-
-    expect(getAuthorizations.secondCall.args[2]).to.eql({
-      after: 'authorizations-page-2',
-      limit: 100
-    });
-    expect(searchClusterVariables.secondCall.args[2]).to.eql({
-      after: 'credentials-page-2',
-      limit: 100
-    });
-  });
-
-
   it('should not query credentials without Configuration properties', async function() {
 
     // given

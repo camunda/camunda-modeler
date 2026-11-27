@@ -47,8 +47,6 @@ const CONFIGURATION_UNAVAILABLE_MESSAGES = {
 };
 
 
-const SEARCH_PAGE_SIZE = 100;
-
 const CHOOSER_SERVICES = [ 'eventBus', 'configurationInstances', 'configurationTemplates' ];
 
 const CREDENTIAL_REFERENCE_PREFIX = '=camunda.vars.env.';
@@ -278,15 +276,11 @@ export default class CredentialManager extends PureComponent {
   }
 
   getAllAuthorizations(endpoint) {
-    return getAllSearchResults(page => {
-      return this.props.zeebeApi.getAuthorizations({ endpoint }, 'CLUSTER_VARIABLE', page);
-    });
+    return this.props.zeebeApi.getAuthorizations({ endpoint }, 'CLUSTER_VARIABLE');
   }
 
   getAllClusterVariables(endpoint, filter) {
-    return getAllSearchResults(page => {
-      return this.props.zeebeApi.searchClusterVariables({ endpoint }, filter, page);
-    });
+    return this.props.zeebeApi.searchClusterVariables({ endpoint }, filter);
   }
 
   /**
@@ -510,48 +504,6 @@ export default class CredentialManager extends PureComponent {
 
 
 // helpers //////////
-
-/**
- * Fetch every page from a search endpoint using cursor pagination.
- *
- * @param {Function} search
- * @returns {Promise<Object>}
- */
-async function getAllSearchResults(search) {
-  const items = [];
-  let after;
-  let hasNextPage = true;
-
-  while (hasNextPage) {
-    const page = {
-      limit: SEARCH_PAGE_SIZE,
-      ...(after ? { after } : {})
-    };
-    const result = await search(page);
-
-    if (!result.success) {
-      return result;
-    }
-
-    const responseItems = result.response.items || [];
-    const endCursor = result.response.page && result.response.page.endCursor;
-
-    items.push(...responseItems);
-
-    hasNextPage = responseItems.length > 0 && !!endCursor && endCursor !== after;
-    after = endCursor;
-
-    if (!hasNextPage) {
-      return {
-        ...result,
-        response: {
-          ...result.response,
-          items
-        }
-      };
-    }
-  }
-}
 
 /**
  * Build one server-side credential filter per configuration template.
