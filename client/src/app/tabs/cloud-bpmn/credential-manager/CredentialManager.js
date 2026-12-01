@@ -65,6 +65,8 @@ const SUPPORTED_PROTOCOL = 'rest';
 
 const SEARCH_PAGE_SIZE = 100;
 
+const CHOOSER_SERVICES = [ 'eventBus', 'configurationInstances', 'configurationTemplates' ];
+
 const CREDENTIAL_REFERENCE_PREFIX = '=camunda.vars.env.';
 
 const CREDENTIAL_VARIABLE_KIND = 'SECRET_REFERENCE';
@@ -494,6 +496,11 @@ export default class CredentialManager extends PureComponent {
 
   render() {
     const { injector } = this.props;
+
+    // the chooser, and with it the credential editor, requires element templates
+    if (!CHOOSER_SERVICES.every(name => this.getService(name, false))) {
+      return null;
+    }
 
     return (
       <TooltipProvider>
