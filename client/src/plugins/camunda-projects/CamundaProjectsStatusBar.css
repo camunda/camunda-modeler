@@ -97,6 +97,14 @@
           margin-right: 6px;
         }
 
+        /* keeps files without an icon aligned with the others */
+        .file-icon--none {
+          flex: none;
+          width: 16px;
+          height: 16px;
+          margin-right: 6px;
+        }
+
         span.file-name {
           flex: 1;
           min-width: 0;

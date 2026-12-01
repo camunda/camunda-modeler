@@ -44,6 +44,9 @@ export default function CamundaProjectsPlugin(props) {
   const [ items, setItems ] = useState([]);
   const [ camundaProject, setCamundaProject ] = useState(null);
   const [ camundaProjectItems, setCamundaProjectItems ] = useState([]);
+  const [ camundaProjectFiles, setCamundaProjectFiles ] = useState([]);
+  const [ resourceConfigs, setResourceConfigs ] = useState([]);
+  const [ camundaProjectError, setCamundaProjectError ] = useState(null);
 
   // active tab mirrored synchronously from `app.activeTabChanged`.
   const activeTabRef = useRef(null);
@@ -150,6 +153,10 @@ export default function CamundaProjectsPlugin(props) {
         setCamundaProject(null);
         setCamundaProjectItems([]);
       }
+
+      setCamundaProjectFiles(camundaProjects.getFiles());
+      setResourceConfigs(camundaProjects.getResourceConfigs());
+      setCamundaProjectError(camundaProjects.getError());
     };
 
     camundaProjects.on('changed', handleCamundaProjectsChanged);
@@ -217,7 +224,8 @@ export default function CamundaProjectsPlugin(props) {
         };
       }
 
-      const camundaProjectItemForItem = camundaProjects.findCamundaProjectItemForItem(item);
+      // excluded files are no part of the project, they are used standalone
+      const camundaProjectItemForItem = camundaProjects.findCamundaProjectItemForResource(item);
 
       if (!camundaProjectItemForItem) {
         return {
@@ -244,7 +252,8 @@ export default function CamundaProjectsPlugin(props) {
       activeTab={ activeTab }
       camundaProject={ camundaProject }
       camundaProjectColor={ camundaProjectColor }
-      camundaProjectItems={ camundaProjectItems }
+      camundaProjectItems={ camundaProjectFiles }
+      camundaProjectError={ camundaProjectError }
       onOpen={ (path) => triggerAction('open-diagram', { path }) }
       onRevealInFileExplorer={ (filePath) => triggerAction('reveal-in-file-explorer', { filePath }) }
       onCreateCamundaProject={ () => emit('create-camunda-project') }
@@ -252,25 +261,27 @@ export default function CamundaProjectsPlugin(props) {
     />
     <CamundaProjectsDeploymentPlugin
       _getFromApp={ _getFromApp }
+      resourceConfigs={ resourceConfigs }
+      camundaProjectError={ camundaProjectError }
       _getGlobal={ _getGlobal }
       activeTab={ activeTab }
       displayNotification={ displayNotification }
       emit={ emit }
       log={ log }
       camundaProject={ camundaProject }
-      camundaProjectItems={ camundaProjectItems }
       subscribe={ subscribe }
       triggerAction={ triggerAction }
       connectionCheckResult={ connectionCheckResult } />
     <CamundaProjectsStartInstancePlugin
       _getFromApp={ _getFromApp }
+      resourceConfigs={ resourceConfigs }
+      camundaProjectError={ camundaProjectError }
       _getGlobal={ _getGlobal }
       activeTab={ activeTab }
       displayNotification={ displayNotification }
       emit={ emit }
       log={ log }
       camundaProject={ camundaProject }
-      camundaProjectItems={ camundaProjectItems }
       subscribe={ subscribe }
       triggerAction={ triggerAction }
       connectionCheckResult={ connectionCheckResult } />
