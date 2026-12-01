@@ -1,0 +1,11 @@
+{
+  "components": [
+    { "label": "Approved", "type": "checkbox", "key": "approved", "id": "Field_approved" }
+  ],
+  "type": "default",
+  "id": "review-form",
+  "name": "Review order",
+  "executionPlatform": "Camunda Cloud",
+  "executionPlatformVersion": "8.8.0",
+  "schemaVersion": 18
+}
