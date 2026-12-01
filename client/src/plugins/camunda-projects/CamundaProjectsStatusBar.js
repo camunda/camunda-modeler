@@ -44,6 +44,7 @@ export default function CamundaProjectsStatusBar(props) {
     camundaProject,
     camundaProjectColor,
     camundaProjectItems,
+    camundaProjectError = null,
     tabsProvider
   } = props;
 
@@ -120,6 +121,13 @@ export default function CamundaProjectsStatusBar(props) {
                   </ul>
                 </Section.Body>
               </Section>
+              {
+                camundaProjectError && <Section>
+                  <Section.Body>
+                    <p className="camunda-project-error">{ camundaProjectError }</p>
+                  </Section.Body>
+                </Section>
+              }
               <Section>
                 <Section.Header>
                   Files
@@ -132,11 +140,15 @@ export default function CamundaProjectsStatusBar(props) {
 
                         const error = hasErrorMessage(item);
 
+                        // not indexed, e.g. a Markdown prompt: the Modeler can not
+                        // open it, reveal it in the file explorer like the project file
+                        const isIndexed = !!item.metadata;
+
                         let Icon;
 
                         if (error) {
                           Icon = ErrorIcon;
-                        } else {
+                        } else if (isIndexed) {
                           const provider = tabsProvider.getProviderForFile(file);
 
                           Icon = provider?.getIcon(file);
@@ -152,8 +164,12 @@ export default function CamundaProjectsStatusBar(props) {
                             'file-error': error
                           })
                         } key={ file.path } title={ title }>
-                          <button type="button" onClick={ () => onClickOpenPath(file.path) } disabled={ isActiveTab || error }>
-                            {Icon && <Icon className="file-icon" width="16" height="16" />}
+                          <button
+                            type="button"
+                            onClick={ () => isIndexed ? onClickOpenPath(file.path) : onRevealInFileExplorer(file.path) }
+                            disabled={ isActiveTab || error }
+                          >
+                            {Icon ? <Icon className="file-icon" width="16" height="16" /> : <span className="file-icon file-icon--none" />}
                             <span className="file-name">{ file.name }</span>
                           </button>
                         </li>;

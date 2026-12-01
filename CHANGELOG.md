@@ -6,6 +6,8 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 
 ___Note:__ Yet to be released changes appear here._
 
+* `FEAT`: resolve the resources of a project with c8ctl, as `c8ctl deploy` does: the files `deployResources` in `camunda.json` selects, or the default scan filtered by `.c8ignore`; only these files take part in editor intelligence, deployment, start instance and task testing ([#6315](https://github.com/camunda/camunda-modeler/issues/6315))
+* `FEAT`: deploy project resources other than BPMN, DMN, forms and RPA scripts under their file name ([#6315](https://github.com/camunda/camunda-modeler/issues/6315))
 * `FEAT`: rework the start page ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))
 * `FEAT`: rename the _Test_ side panel tab to _Validate_ ([#6207](https://github.com/camunda/camunda-modeler/issues/6207))
 * `FEAT`: improve FEEL built-in function descriptions ([camunda/feel-builtins#47](https://github.com/camunda/feel-builtins/pull/47))

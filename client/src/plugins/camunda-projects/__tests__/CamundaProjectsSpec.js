@@ -43,7 +43,7 @@ describe('CamundaProjects', function() {
 
       // then
       expect(camundaProjects.hasOpen()).to.be.true;
-      expect(camundaProjects.getItems()).to.have.length(2);
+      expect(camundaProjects.getItems()).to.have.length(1);
 
       expect(changedSpy).to.have.been.calledOnce;
     });
@@ -187,7 +187,8 @@ describe('CamundaProjects', function() {
             contents: '{}'
           },
           metadata: {
-            type: 'camundaProject'
+            type: 'camundaProject',
+            resources: createResources([ 'C://camunda-project/foo.bpmn', 'C://camunda-project/nested/nested.bpmn' ])
           }
         },
         ...DEFAULT_ITEMS
@@ -196,7 +197,7 @@ describe('CamundaProjects', function() {
       // then
       expect(camundaProjects.hasOpen()).to.be.true;
       expect(camundaProjects.getOpen().file.path).to.eql('C://camunda-project/.process-application');
-      expect(camundaProjects.getItems()).to.have.length(2);
+      expect(camundaProjects.getItems()).to.have.length(1);
 
       expect(changedSpy).to.have.been.calledOnce;
     });
@@ -215,7 +216,8 @@ describe('CamundaProjects', function() {
           contents: '{}'
         },
         metadata: {
-          type: 'camundaProject'
+          type: 'camundaProject',
+          resources: createResources([ 'C://camunda-project/nested/nested.bpmn' ])
         }
       };
       const nestedDiagram = {
@@ -264,7 +266,8 @@ describe('CamundaProjects', function() {
           contents: '{}'
         },
         metadata: {
-          type: 'camundaProject'
+          type: 'camundaProject',
+          resources: createResources([ 'C://camunda-project/foo.bpmn', 'C://camunda-project/nested/nested.bpmn' ])
         }
       };
 
@@ -297,7 +300,8 @@ describe('CamundaProjects', function() {
           contents: '{}'
         },
         metadata: {
-          type: 'camundaProject'
+          type: 'camundaProject',
+          resources: createResources([ 'C://camunda-project/foo.bpmn', 'C://camunda-project/nested/nested.bpmn' ])
         }
       };
 
@@ -305,7 +309,7 @@ describe('CamundaProjects', function() {
       camundaProjects.emit('activeTab-changed', DEFAULT_ACTIVE_TAB);
 
       expect(camundaProjects.getOpen().file.name).to.eql('.process-application');
-      expect(camundaProjects.getItems()).to.have.length(2);
+      expect(camundaProjects.getItems()).to.have.length(1);
 
       const changedSpy = spy();
 
@@ -318,7 +322,7 @@ describe('CamundaProjects', function() {
 
       // then
       expect(camundaProjects.getOpen().file.name).to.eql('camunda.json');
-      expect(camundaProjects.getItems()).to.have.length(3);
+      expect(camundaProjects.getItems()).to.have.length(1);
 
       expect(changedSpy).to.have.been.calledOnce;
     });
@@ -343,7 +347,7 @@ describe('CamundaProjects', function() {
 
       // then
       expect(camundaProjects.hasOpen()).to.be.true;
-      expect(camundaProjects.getItems()).to.have.length(2);
+      expect(camundaProjects.getItems()).to.have.length(1);
 
       expect(changedSpy).to.have.been.calledOnce;
     });
@@ -362,7 +366,8 @@ describe('CamundaProjects', function() {
           contents: '{}'
         },
         metadata: {
-          type: 'camundaProject'
+          type: 'camundaProject',
+          resources: createResources([ 'C://camunda-project/nested/nested.bpmn' ])
         }
       };
       const nestedDiagram = {
@@ -385,7 +390,7 @@ describe('CamundaProjects', function() {
 
       // then
       expect(camundaProjects.getOpen().file).to.equal(nestedProject.file);
-      expect(camundaProjects.getItems()).to.eql([ nestedProject, nestedDiagram ]);
+      expect(camundaProjects.getItems()).to.eql([ nestedDiagram ]);
     });
 
 
@@ -465,6 +470,142 @@ describe('CamundaProjects', function() {
   });
 
 
+  describe('project resources', function() {
+
+    let foo, excluded;
+
+    beforeEach(function() {
+      foo = DEFAULT_ITEMS[0];
+      excluded = createItem('excluded.bpmn', 'bpmn');
+    });
+
+    function createProject(resources) {
+      return {
+        file: DEFAULT_ITEMS_CAMUNDA_PROJECT[0].file,
+        metadata: { type: 'camundaProject', resources }
+      };
+    }
+
+    function createItem(name, type) {
+      return {
+        file: {
+          name,
+          path: `C://camunda-project/${ name }`,
+          dirname: 'C://camunda-project'
+        },
+        metadata: type ? { type } : null
+      };
+    }
+
+
+    it('should not include excluded file located in project directory', function() {
+
+      // given
+      const project = createProject(createResources([ foo.file.path ]));
+
+      // when
+      camundaProjects.emit('items-changed', [ project, foo, excluded ]);
+      camundaProjects.emit('activeTab-changed', DEFAULT_ACTIVE_TAB);
+
+      // then
+      expect(camundaProjects.getItems()).to.eql([ foo ]);
+    });
+
+
+    it('should not open project for excluded file', function() {
+
+      // given
+      const project = createProject(createResources([ foo.file.path ]));
+
+      camundaProjects.emit('items-changed', [ project, foo, excluded ]);
+
+      // when
+      camundaProjects.emit('activeTab-changed', { file: excluded.file });
+
+      // then
+      expect(camundaProjects.hasOpen()).to.be.false;
+    });
+
+
+    it('should close project once active file is excluded', function() {
+
+      // given
+      camundaProjects.emit('items-changed', [ createProject(createResources([ foo.file.path ])), foo ]);
+      camundaProjects.emit('activeTab-changed', DEFAULT_ACTIVE_TAB);
+
+      // when
+      camundaProjects.emit('items-changed', [ createProject(createResources([])), foo ]);
+
+      // then
+      expect(camundaProjects.hasOpen()).to.be.false;
+    });
+
+
+    it('should list files not indexed', function() {
+
+      // given
+      const prompt = 'C://camunda-project/prompt.md';
+
+      camundaProjects.emit('items-changed', [ createProject(createResources([ foo.file.path, prompt ])), foo ]);
+
+      // when
+      camundaProjects.emit('activeTab-changed', DEFAULT_ACTIVE_TAB);
+
+      // then
+      expect(camundaProjects.getFiles().map(item => item.file.path)).to.eql([ foo.file.path, prompt ]);
+    });
+
+
+    it('should not deploy what the Modeler can not process (default scan)', function() {
+
+      // given
+      // processing fails for a Camunda 7 BPMN file
+      const camunda7 = createItem('camunda7.bpmn', null);
+      const notProcessed = 'C://camunda-project/new.dmn';
+
+      camundaProjects.emit('items-changed', [
+        createProject(createResources([ foo.file.path, camunda7.file.path, notProcessed ])),
+        foo,
+        camunda7
+      ]);
+
+      // when
+      camundaProjects.emit('activeTab-changed', DEFAULT_ACTIVE_TAB);
+
+      // then
+      expect(camundaProjects.getResourceConfigs()).to.eql([
+        { path: foo.file.path, type: 'bpmn' },
+        { path: notProcessed, type: 'dmn' }
+      ]);
+    });
+
+
+    it('should deploy files selected by deployResources as is', function() {
+
+      // given
+      const camunda7 = createItem('camunda7.bpmn', null);
+      const prompt = 'C://camunda-project/prompt.md';
+
+      camundaProjects.emit('items-changed', [
+        createProject({ ...createResources([ foo.file.path, camunda7.file.path, prompt ]), explicit: true }),
+        foo,
+        camunda7
+      ]);
+
+      // when
+      camundaProjects.emit('activeTab-changed', DEFAULT_ACTIVE_TAB);
+
+      // then
+      expect(camundaProjects.getResourceConfigs()).to.eql([
+        { path: foo.file.path, type: 'bpmn' },
+        { path: camunda7.file.path, type: 'bpmn' },
+        { path: prompt, type: 'resource' }
+      ]);
+    });
+
+  });
+
+
   describe('error handling', function() {
 
     it('should open Camunda project on <items-changed> (parse error)', function() {
@@ -474,10 +615,6 @@ describe('CamundaProjects', function() {
 
       camundaProjects.on('changed', changedSpy);
 
-      const errorSpy = spy();
-
-      camundaProjects.on('error', errorSpy);
-
       camundaProjects.emit('activeTab-changed', DEFAULT_ACTIVE_TAB);
 
       expect(camundaProjects.hasOpen()).to.be.false;
@@ -486,11 +623,11 @@ describe('CamundaProjects', function() {
       camundaProjects.emit('items-changed', DEFAULT_ITEMS_CAMUNDA_PROJECT_PARSE_ERROR);
 
       // then
-      expect(camundaProjects.hasOpen()).to.be.false;
-      expect(camundaProjects.getItems()).to.have.length(0);
+      // project stays open to report the error, cf. `metadata.resources.error`
+      expect(camundaProjects.hasOpen()).to.be.true;
 
-      expect(changedSpy).not.to.have.been.called;
-      expect(errorSpy).to.have.been.calledOnce;
+      expect(changedSpy).to.have.been.calledOnce;
+      expect(camundaProjects.getError()).to.eql('Invalid camunda.json');
     });
 
   });
@@ -559,7 +696,8 @@ const DEFAULT_ITEMS_CAMUNDA_PROJECT = [
       contents: '{}'
     },
     metadata: {
-      type: 'camundaProject'
+      type: 'camundaProject',
+      resources: createResources([ 'C://camunda-project/foo.bpmn', 'C://camunda-project/nested/nested.bpmn' ])
     }
   },
   ...DEFAULT_ITEMS
@@ -575,7 +713,8 @@ const DEFAULT_ITEMS_CAMUNDA_PROJECT_PARSE_ERROR = [
       contents: '{'
     },
     metadata: {
-      type: 'camundaProject'
+      type: 'camundaProject',
+      resources: createResources([], 'Invalid camunda.json')
     }
   },
   ...DEFAULT_ITEMS
@@ -597,3 +736,14 @@ const UNSAVED_TAB = {
 const EMPTY_TAB = {
   file: null
 };
+
+
+// helpers //////////
+
+function createResources(selected, error = null) {
+  return {
+    explicit: false,
+    selected,
+    error
+  };
+}

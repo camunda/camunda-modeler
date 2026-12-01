@@ -38,7 +38,7 @@ const DIAGRAM_FILE = {
 };
 
 const CAMUNDA_PROJECT_ITEMS = [
-  { file: CAMUNDA_PROJECT_FILE, metadata: { type: 'camundaProject' } },
+  { file: CAMUNDA_PROJECT_FILE, metadata: { type: 'camundaProject', resources: { explicit: false, selected: [ DIAGRAM_FILE.path ], error: null } } },
   { file: DIAGRAM_FILE, metadata: { type: 'bpmn' } }
 ];
 
