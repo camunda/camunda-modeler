@@ -31,7 +31,8 @@ export default function CamundaProjectsDeploymentPlugin(props) {
     emit,
     log,
     camundaProject,
-    camundaProjectItems,
+    resourceConfigs = [],
+    camundaProjectError = null,
     subscribe,
     triggerAction,
     connectionCheckResult
@@ -89,21 +90,14 @@ export default function CamundaProjectsDeploymentPlugin(props) {
     return () => subscription.cancel();
   }, [ subscribe, canOpen, activeTab ]);
 
-  const resourceConfigs = camundaProjectItems.filter(canDeployItem).map((item) => {
-    const { file, metadata } = item;
-
-    const { path } = file;
-
-    const { type } = metadata;
-
-    return {
-      path,
-      type
-    };
-  });
-
+  // every deployment in the context of the project (project deployment,
+  // start instance, task testing) deploys the project resources
   useEffect(() => {
     const getResourceConfigs = (previousResourceConfigs) => {
+      if (camundaProjectError) {
+        throw new Error(camundaProjectError);
+      }
+
       return [
         ...previousResourceConfigs,
         ...resourceConfigs.filter((resourceConfig) => {
@@ -117,7 +111,7 @@ export default function CamundaProjectsDeploymentPlugin(props) {
     deployment.registerResourcesProvider(getResourceConfigs);
 
     return () => deployment.unregisterResourcesProvider(getResourceConfigs);
-  }, [ camundaProjectItems ]);
+  }, [ resourceConfigs, camundaProjectError ]);
 
   if (!camundaProject) {
     return null;
@@ -148,10 +142,11 @@ export default function CamundaProjectsDeploymentPlugin(props) {
         log={ log }
         onClose={ () => setOverlayOpen(false) }
         displayNotification={ displayNotification }
-        renderDescription={ `${ resourceConfigs.length } ${ resourceConfigs.length === 1 ? 'file' : 'files' } will be deployed` }
+        renderDescription={ getDeploymentDescription(resourceConfigs, camundaProjectError) }
         renderHeader={ <>
           <CamundaProjectIcon width="16" height="16" />Deploy project
         </> }
+        error={ camundaProjectError }
         renderSubmit="Deploy project"
         triggerAction={ triggerAction }
       />
@@ -163,19 +158,17 @@ function canDeployTab(tab) {
   return tab && CAMUNDA_PROJECT_TAB_TYPES.includes(tab.type);
 }
 
-export function canDeployItem(item) {
-  const { metadata } = item;
-
-  if (!metadata) {
-    return false;
+/**
+ * @param {Array<{ path: string, type: string }>} resourceConfigs
+ * @param {string|null} camundaProjectError
+ *
+ * @returns {string|null} - none when the project has an error, which the
+ *   overlay shows instead
+ */
+export function getDeploymentDescription(resourceConfigs, camundaProjectError) {
+  if (camundaProjectError) {
+    return null;
   }
 
-  const { type } = metadata;
-
-  return [
-    'bpmn',
-    'dmn',
-    'form',
-    'rpa'
-  ].includes(type);
+  return `${ resourceConfigs.length } ${ resourceConfigs.length === 1 ? 'file' : 'files' } will be deployed`;
 }

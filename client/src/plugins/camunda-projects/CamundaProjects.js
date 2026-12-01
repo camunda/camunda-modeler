@@ -16,6 +16,7 @@ export default class CamundaProjects {
 
     this._items = [];
     this._camundaProject = null;
+    this._camundaProjectItem = null;
     this._camundaProjectItems = [];
     this._activeTab = null;
 
@@ -23,35 +24,27 @@ export default class CamundaProjects {
       this._items = items;
 
       if (this.hasOpen()) {
-        const camundaProjectItem = this.findItem(this._camundaProject.file.path);
+        let camundaProjectItem = this.findItem(this._camundaProject.file.path);
 
         if (camundaProjectItem) {
 
           // a preferred marker may have been added next to the open one
           // (e.g. `camunda.json` beside `.process-application`); switch to it,
           // as item assignment follows the same preference
-          const preferredCamundaProjectItem = this.findCamundaProjectItemForItem(camundaProjectItem);
-
-          if (preferredCamundaProjectItem && preferredCamundaProjectItem.file.path !== camundaProjectItem.file.path) {
-            this.open(preferredCamundaProjectItem);
-
-            return;
-          }
-
-          this._camundaProjectItems = this._items.filter(item => this.isCamundaProjectItem(item));
-
-          events.emit('changed');
+          camundaProjectItem = this.findCamundaProjectItemForItem(camundaProjectItem) || camundaProjectItem;
         } else {
 
           // project file may have been renamed (e.g. `.process-application`
           // renamed to `camunda.json`); re-associate via the active tab
-          const newCamundaProjectItem = this._findCamundaProjectItemForActiveTab();
+          camundaProjectItem = this._findCamundaProjectItemForActiveTab();
+        }
 
-          if (newCamundaProjectItem) {
-            this.open(newCamundaProjectItem);
-          } else {
-            this.close();
-          }
+        // re-open to pick up changes of the project file and its resources;
+        // close if the active tab is no project resource anymore
+        if (camundaProjectItem && this._isActiveTabInCamundaProject(camundaProjectItem)) {
+          this.open(camundaProjectItem);
+        } else {
+          this.close();
         }
       } else if (this._activeTab) {
         const camundaProjectItem = this._findCamundaProjectItemForActiveTab();
@@ -78,28 +71,31 @@ export default class CamundaProjects {
   /**
    * @param {Item} camundaProjectItem
    */
-  async open(camundaProjectItem) {
+  open(camundaProjectItem) {
+    const { file } = camundaProjectItem;
+
+    const { contents } = file;
+
+    let descriptor = {};
+
     try {
-      const { file } = camundaProjectItem;
+      descriptor = JSON.parse(contents && contents.length ? contents : '{}');
+    } catch {
 
-      const { contents } = file;
-
-      this._camundaProject = {
-        file,
-        ...JSON.parse(contents.length ? contents : '{}')
-      };
-
-      this._camundaProjectItems = this._items.filter(item => this.isCamundaProjectItem(item));
-
-      this._events.emit('changed');
-    } catch (err) {
-      console.error(err);
-
-      this._events.emit('error', err);
-
-      this._camundaProject = null;
-      this._camundaProjectItems = [];
+      // an invalid `camunda.json` is reported through the project resources
+      // (`metadata.resources.error`), keep the project open to show it
     }
+
+    this._camundaProjectItem = camundaProjectItem;
+
+    this._camundaProject = {
+      ...descriptor,
+      file
+    };
+
+    this._camundaProjectItems = this._items.filter(item => this.isCamundaProjectItem(item));
+
+    this._events.emit('changed');
   }
 
   close() {
@@ -108,6 +104,7 @@ export default class CamundaProjects {
     }
 
     this._camundaProject = null;
+    this._camundaProjectItem = null;
     this._camundaProjectItems = [];
 
     this._events.emit('changed');
@@ -121,8 +118,53 @@ export default class CamundaProjects {
     return !!this._camundaProject;
   }
 
+  /**
+   * Get the indexed items that are resources of the open project.
+   *
+   * @returns {Item[]}
+   */
   getItems() {
     return this._camundaProjectItems;
+  }
+
+  /**
+   * Get the files of the open project, i.e. all resources deployed with it.
+   * Files not indexed (e.g. Markdown prompts) come without metadata.
+   *
+   * @returns {Item[]}
+   */
+  getFiles() {
+    if (!this.hasOpen()) {
+      return [];
+    }
+
+    return getProjectResources(this._camundaProjectItem).selected.map(path => this.findItem(path) || createFileItem(path));
+  }
+
+  /**
+   * Get the error that prevents the open project from being deployed, e.g.
+   * an invalid `deployResources` configuration or an empty selection.
+   *
+   * @returns {string|null}
+   */
+  getError() {
+    return this.hasOpen() ? getProjectResources(this._camundaProjectItem).error : null;
+  }
+
+  /**
+   * Get the resources of the open project as deployment resource configs.
+   *
+   * @returns {Array<{ path: string, type: string }>}
+   */
+  getResourceConfigs() {
+    if (!this.hasOpen()) {
+      return [];
+    }
+
+    return getProjectResources(this._camundaProjectItem).selected.map(path => ({
+      path,
+      type: getResourceType(path)
+    }));
   }
 
   emit(...args) {
@@ -138,7 +180,9 @@ export default class CamundaProjects {
   }
 
   /**
-   * Find project item for the active tab.
+   * Find project item for the active tab. The active tab is part of a project
+   * if it is one of the project resources, or if the resources of the project
+   * can not be resolved (e.g. invalid configuration), to report the error.
    *
    * @returns {Item|undefined}
    */
@@ -153,26 +197,55 @@ export default class CamundaProjects {
       return;
     }
 
-    const item = this._items.find(item => item.file.path === file.path);
+    const item = this.findItem(file.path);
 
     if (!item) {
       return;
     }
 
-    return this.findCamundaProjectItemForItem(item);
+    const camundaProjectItem = this.findCamundaProjectItemForItem(item);
+
+    if (camundaProjectItem && this._isActiveTabInCamundaProject(camundaProjectItem)) {
+      return camundaProjectItem;
+    }
   }
 
   /**
-  * Check if item is part of the open project.
+   * @param {Item} camundaProjectItem
+   *
+   * @returns {boolean}
+   */
+  _isActiveTabInCamundaProject(camundaProjectItem) {
+    const resources = getProjectResources(camundaProjectItem);
+
+    return !!resources.error || isProjectResource(camundaProjectItem, this._activeTab?.file?.path);
+  }
+
+  /**
+   * Check if item is a resource of the open project. Excluded files are not,
+   * even if they are located in the project directory.
    *
    * @param {Item} item
    *
    * @returns {boolean}
    */
   isCamundaProjectItem(item) {
+    return isProjectResource(this._camundaProjectItem, item.file.path);
+  }
+
+  /**
+   * Find the project item of the project an item is a resource of.
+   *
+   * @param {Item} item
+   *
+   * @returns {Item|undefined}
+   */
+  findCamundaProjectItemForResource(item) {
     const camundaProjectItem = this.findCamundaProjectItemForItem(item);
 
-    return camundaProjectItem && camundaProjectItem.file.path === this._camundaProject.file.path;
+    if (camundaProjectItem && isProjectResource(camundaProjectItem, item.file.path)) {
+      return camundaProjectItem;
+    }
   }
 
   /**
@@ -214,4 +287,56 @@ export default class CamundaProjects {
   findItem(path) {
     return this._items.find(item => item.file.path === path);
   }
+}
+
+const DEPLOYABLE_TYPES = [ 'bpmn', 'dmn', 'form', 'rpa' ];
+
+/**
+ * @param {Item} camundaProjectItem
+ *
+ * @returns {{ selected: string[], error: string|null }}
+ */
+function getProjectResources(camundaProjectItem) {
+  return camundaProjectItem.metadata.resources;
+}
+
+/**
+ * @param {Item} camundaProjectItem
+ * @param {string} path
+ *
+ * @returns {boolean}
+ */
+function isProjectResource(camundaProjectItem, path) {
+  return getProjectResources(camundaProjectItem).selected.includes(path);
+}
+
+/**
+ * @param {string} path
+ *
+ * @returns {string}
+ */
+function getResourceType(path) {
+  const extension = path.split('.').pop();
+
+  return DEPLOYABLE_TYPES.includes(extension) ? extension : 'resource';
+}
+
+/**
+ * @param {string} path
+ *
+ * @returns {Item}
+ */
+function createFileItem(path) {
+  const segments = path.split(/[\\/]/);
+
+  const name = segments.pop();
+
+  return {
+    file: {
+      name,
+      path,
+      dirname: path.slice(0, path.length - name.length - 1)
+    },
+    metadata: null
+  };
 }

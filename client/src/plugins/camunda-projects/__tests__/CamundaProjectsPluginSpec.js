@@ -62,12 +62,22 @@ const RPA_FILE = {
 };
 
 const CAMUNDA_PROJECT_ITEMS = [
-  { file: CAMUNDA_PROJECT_FILE, metadata: { type: 'camundaProject' } },
+  { file: CAMUNDA_PROJECT_FILE, metadata: { type: 'camundaProject', resources: { selected: [ DIAGRAM_FILE.path ], error: null } } },
   { file: DIAGRAM_FILE, metadata: { type: 'bpmn' } }
 ];
 
 const ALL_CAMUNDA_PROJECT_ITEMS = [
-  ...CAMUNDA_PROJECT_ITEMS,
+  {
+    file: CAMUNDA_PROJECT_FILE,
+    metadata: {
+      type: 'camundaProject',
+      resources: {
+        selected: [ DIAGRAM_FILE.path, DECISION_FILE.path, FORM_FILE.path, RPA_FILE.path ],
+        error: null
+      }
+    }
+  },
+  { file: DIAGRAM_FILE, metadata: { type: 'bpmn' } },
   { file: DECISION_FILE, metadata: { type: 'dmn' } },
   { file: FORM_FILE, metadata: { type: 'form' } },
   { file: RPA_FILE, metadata: { type: 'rpa' } }

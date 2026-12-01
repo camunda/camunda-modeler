@@ -43,6 +43,9 @@ export default function StartInstancePluginOverlay(props) {
     anchor,
     deployment,
     displayNotification,
+
+    // why the resources can not be deployed; disables the submit
+    error = null,
     getConfigFile = defaultGetConfigFile,
     getErrorNotification = defaultGetErrorNotification,
     getResourceConfigs = defaultGetResourceConfigs,
@@ -223,6 +226,7 @@ export default function StartInstancePluginOverlay(props) {
           validateForm={ validateStartInstanceConfigForm }
           validateField={ (name, value) => startInstanceConfigValidator.validateConfigValue(name, value) }
           connectionCheckResult={ connectionCheckResult }
+          error={ error }
           hasLintErrors={ hasLintErrors }
           handleChangeConnections={ handleChangeConnections }
           handleManageConnections={ handleManageConnections }
