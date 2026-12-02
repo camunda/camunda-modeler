@@ -361,7 +361,7 @@ describe('<CamundaProjectsPlugin>', function() {
       const { container } = await drilldownIntoChild();
 
       // then
-      expect(getBreadcrumbs(container)).to.eql([ 'foo.bpmn', 'Call child', 'child.bpmn' ]);
+      expect(getBreadcrumbs(container)).to.eql([ 'foo', 'Call child', 'child' ]);
     });
 
 
@@ -386,7 +386,7 @@ describe('<CamundaProjectsPlugin>', function() {
       triggerAction.resetHistory();
 
       // when
-      await act(async () => fireEvent.click(getByText('foo.bpmn')));
+      await act(async () => fireEvent.click(getByText('foo')));
 
       // then
       expect(triggerAction).to.have.been.calledOnceWith('open-diagram', { path: DIAGRAM_FILE.path });
@@ -691,5 +691,5 @@ async function drilldownIntoChild() {
 }
 
 function getBreadcrumbs(container) {
-  return Array.from(container.querySelectorAll('.tab-breadcrumbs li')).map(li => li.textContent);
+  return Array.from(container.querySelectorAll('.tab-breadcrumbs .crumb-label')).map(label => label.textContent);
 }

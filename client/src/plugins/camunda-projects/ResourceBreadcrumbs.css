@@ -1,9 +1,9 @@
 :local(.ResourceBreadcrumbs) {
   display: inline-flex;
   max-width: 100%;
-  padding: 5px 10px;
-  font-size: 14px;
-  line-height: normal;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 18px;
   color: var(--foreground);
   background-color: var(--background);
   border: solid 1px var(--neutral-border-strong);
@@ -13,7 +13,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    row-gap: 5px;
+    row-gap: 2px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -22,29 +22,61 @@
   li {
     display: inline-flex;
     align-items: center;
+    min-width: 0;
     white-space: nowrap;
   }
 
   li + li::before {
     content: '\203A';
-    padding: 0 8px;
+    padding: 0 6px;
     color: var(--neutral-foreground-subtle, var(--foreground));
   }
 
-  li[aria-current] {
-    font-weight: 600;
-  }
-
   button {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
     padding: 0;
     font: inherit;
-    color: var(--link-color);
+    color: inherit;
     cursor: pointer;
     background: none;
     border: none;
 
-    &:hover {
+    &:hover .crumb-label,
+    &:focus-visible .crumb-label {
       text-decoration: underline;
     }
+  }
+
+  .crumb-label {
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .crumb-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-right: 3px;
+  }
+
+  .crumb-file {
+    color: var(--link-color);
+  }
+
+  .crumb-in {
+    padding: 0 4px;
+    color: var(--neutral-foreground-subtle, var(--foreground));
+  }
+
+  .crumb-element,
+  .crumb-more {
+    color: var(--neutral-foreground-subtle, var(--foreground));
+  }
+
+  .crumb-current {
+    font-weight: 600;
   }
 }
