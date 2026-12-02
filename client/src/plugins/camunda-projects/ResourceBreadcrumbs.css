@@ -1,0 +1,50 @@
+:local(.ResourceBreadcrumbs) {
+  display: inline-flex;
+  max-width: 100%;
+  padding: 5px 10px;
+  font-size: 14px;
+  line-height: normal;
+  color: var(--foreground);
+  background-color: var(--background);
+  border: solid 1px var(--neutral-border-strong);
+  border-radius: var(--radius);
+
+  ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    row-gap: 5px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    display: inline-flex;
+    align-items: center;
+    white-space: nowrap;
+  }
+
+  li + li::before {
+    content: '\203A';
+    padding: 0 8px;
+    color: var(--neutral-foreground-subtle, var(--foreground));
+  }
+
+  li[aria-current] {
+    font-weight: 600;
+  }
+
+  button {
+    padding: 0;
+    font: inherit;
+    color: var(--link-color);
+    cursor: pointer;
+    background: none;
+    border: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

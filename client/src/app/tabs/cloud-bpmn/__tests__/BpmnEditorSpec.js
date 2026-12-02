@@ -1258,6 +1258,107 @@ describe('cloud-bpmn - <BpmnEditor>', function() {
       expect(showErrorSpy).to.have.been.calledWithMatch(lintError);
     });
 
+
+    describe('selectElement', function() {
+
+      const ROOT = { id: 'Process_1' };
+      const SUBPROCESS_ROOT = { id: 'SubProcess_1_plane' };
+      const ELEMENT = { id: 'CallActivity_1' };
+
+      function createModeler(currentRoot = ROOT, elementRoot = ROOT) {
+        return new BpmnModeler({
+          modules: {
+            canvas: {
+              resized() {},
+              isFocused() { return true; },
+              restoreFocus() {},
+              focus() {},
+              getRootElement: sinon.stub().returns(currentRoot),
+              findRoot: sinon.stub().returns(elementRoot),
+              setRootElement: sinon.spy(),
+              scrollToElement: sinon.spy()
+            },
+            elementRegistry: {
+              get: id => id === ELEMENT.id ? ELEMENT : undefined,
+              getAll() { return []; },
+              filter() { return []; },
+              find() {},
+              forEach() {}
+            }
+          }
+        });
+      }
+
+      async function renderWithModeler(modeler) {
+        const cache = new Cache();
+
+        cache.add('editor', { cached: { modeler } });
+
+        return renderEditor(diagramXML, { cache });
+      }
+
+
+      it('should select element', async function() {
+
+        // given
+        const modeler = createModeler();
+
+        const { instance } = await renderWithModeler(modeler);
+
+        // when
+        instance.triggerAction('selectElement', { id: ELEMENT.id });
+
+        // then
+        expect(modeler.get('selection').get()).to.equal(ELEMENT);
+      });
+
+
+      it('should scroll to element', async function() {
+
+        // given
+        const modeler = createModeler();
+
+        const { instance } = await renderWithModeler(modeler);
+
+        // when
+        instance.triggerAction('selectElement', { id: ELEMENT.id });
+
+        // then
+        expect(modeler.get('canvas').scrollToElement).to.have.been.calledOnceWith(ELEMENT);
+      });
+
+
+      it('should open plane of element', async function() {
+
+        // given
+        const modeler = createModeler(ROOT, SUBPROCESS_ROOT);
+
+        const { instance } = await renderWithModeler(modeler);
+
+        // when
+        instance.triggerAction('selectElement', { id: ELEMENT.id });
+
+        // then
+        expect(modeler.get('canvas').setRootElement).to.have.been.calledOnceWith(SUBPROCESS_ROOT);
+      });
+
+
+      it('should ignore unknown element', async function() {
+
+        // given
+        const modeler = createModeler();
+
+        const { instance } = await renderWithModeler(modeler);
+
+        // when
+        instance.triggerAction('selectElement', { id: 'unknown' });
+
+        // then
+        expect(modeler.get('selection').get()).to.be.empty;
+      });
+
+    });
+
   });
 
 

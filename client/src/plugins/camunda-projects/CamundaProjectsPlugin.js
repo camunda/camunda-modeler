@@ -8,13 +8,19 @@
  * except in compliance with the MIT License.
  */
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+
+import { ResourceDrilldownModule } from 'camunda-bpmn-js/lib/camunda-cloud/features/external-resources';
 
 import CamundaProjects from './CamundaProjects';
 import CamundaProjectsStatusBar from './CamundaProjectsStatusBar';
 import CamundaProjectsDeploymentPlugin from './CamundaProjectsDeploymentPlugin';
 import CamundaProjectsStartInstancePlugin from './CamundaProjectsStartInstancePlugin';
 import { ResourcesProviderModule } from './ResourcesProvider';
+import ResourceBreadcrumbs from './ResourceBreadcrumbs';
+import ResourceTrails from './ResourceTrails';
+
+import { Fill } from '../../app/slot-fill';
 
 import { getTabGroupColors } from '../../app/primitives/TabLinks';
 import { utmTag } from '../../util/utmTag';
@@ -47,6 +53,43 @@ export default function CamundaProjectsPlugin(props) {
   // active tab mirrored synchronously from `app.activeTabChanged`.
   const activeTabRef = useRef(null);
 
+  const resourceTrails = useMemo(() => new ResourceTrails(), []);
+
+  // bumped whenever `resourceTrails` change, to re-render breadcrumbs
+  const [ , setTrailsVersion ] = useState(0);
+
+  const drilldownRef = useRef(null);
+
+  /**
+   * Open the file a linked element points to, remembering where we came from.
+   *
+   * @param { { element: Object, path: string } } options
+   */
+  drilldownRef.current = async ({ element, path }) => {
+    const from = activeTabRef.current?.file;
+
+    await triggerAction('open-diagram', { path });
+
+    resourceTrails.drilldown({
+      from,
+      to: path,
+      element: {
+        id: element.id,
+        name: element.businessObject?.get('name')
+      }
+    });
+
+    setTrailsVersion(version => version + 1);
+  };
+
+  const openCrumb = useCallback(async (crumb, selectElement = false) => {
+    await triggerAction('open-diagram', { path: crumb.path });
+
+    if (selectElement) {
+      triggerAction('selectElement', { id: crumb.elementId });
+    }
+  }, [ triggerAction ]);
+
   const connectionCheckResult = useConnectionStatus(subscribe);
 
   useEffect(() => {
@@ -64,6 +107,8 @@ export default function CamundaProjectsPlugin(props) {
   useEffect(() => {
     const subscription = subscribe('app.tabsChanged', (event) => {
       setTabs(event.tabs);
+
+      resourceTrails.prune(event.tabs.map(tab => tab.file?.path).filter(Boolean));
     });
 
     return () => subscription.cancel();
@@ -167,6 +212,9 @@ export default function CamundaProjectsPlugin(props) {
       const camundaProjectsHelper = {
         getItems() {
           return camundaProjects.getItems();
+        },
+        drilldown(options) {
+          return drilldownRef.current(options);
         }
       };
 
@@ -178,7 +226,8 @@ export default function CamundaProjectsPlugin(props) {
             {
               camundaProjects: [ 'value', camundaProjectsHelper ]
             },
-            ResourcesProviderModule
+            ResourcesProviderModule,
+            ResourceDrilldownModule
           ]
         };
       });
@@ -236,7 +285,21 @@ export default function CamundaProjectsPlugin(props) {
 
   const camundaProjectColor = camundaProject && getTabGroupColors(tabs, tabGroups)[ camundaProject.file.path ];
 
+  const activeFile = activeTab?.file;
+
+  const trail = activeFile?.path ? resourceTrails.get(activeFile.path) : [];
+
   return <>
+    { trail.length > 0 && (
+      <Fill slot="tab-breadcrumbs">
+        <ResourceBreadcrumbs
+          trail={ trail }
+          current={ activeFile.name }
+          onOpen={ crumb => openCrumb(crumb) }
+          onOpenElement={ crumb => openCrumb(crumb, true) }
+        />
+      </Fill>
+    ) }
     <CamundaProjectsStatusBar
       activeTab={ activeTab }
       camundaProject={ camundaProject }

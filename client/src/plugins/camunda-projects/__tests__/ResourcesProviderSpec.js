@@ -171,7 +171,7 @@ describe('ResourcesProvider', function() {
     const resourceLoader = createResourceLoader();
     const camundaProjects = createCamundaProjects(DEFAULT_ITEMS);
 
-    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects);
+    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects, createEventBus());
 
     // when
     const resources = resourcesProvider.getResources();
@@ -181,12 +181,14 @@ describe('ResourcesProvider', function() {
       {
         name: 'Foo',
         type: 'bpmnProcess',
-        processId: 'Process_1'
+        processId: 'Process_1',
+        filePath: 'C://camunda-project/foo.bpmn'
       },
       {
         name: 'Bar',
         type: 'bpmnProcess',
-        processId: 'Process_2'
+        processId: 'Process_2',
+        filePath: 'C://bar.bpmn'
       }
     ]);
   });
@@ -198,7 +200,7 @@ describe('ResourcesProvider', function() {
     const resourceLoader = createResourceLoader();
     const camundaProjects = createCamundaProjects(DEFAULT_ITEMS_DMN);
 
-    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects);
+    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects, createEventBus());
 
     // when
     const resources = resourcesProvider.getResources();
@@ -208,17 +210,20 @@ describe('ResourcesProvider', function() {
       {
         name: 'Foo',
         type: 'dmnDecision',
-        decisionId: 'Decision_1'
+        decisionId: 'Decision_1',
+        filePath: 'C://camunda-project/foo.dmn'
       },
       {
         name: 'Bar',
         type: 'dmnDecision',
-        decisionId: 'Decision_2'
+        decisionId: 'Decision_2',
+        filePath: 'C://bar.dmn'
       },
       {
         name: 'Baz',
         type: 'dmnDecision',
-        decisionId: 'Decision_3'
+        decisionId: 'Decision_3',
+        filePath: 'C://bar.dmn'
       }
     ]);
   });
@@ -230,7 +235,7 @@ describe('ResourcesProvider', function() {
     const resourceLoader = createResourceLoader();
     const camundaProjects = createCamundaProjects(DEFAULT_ITEMS_FORM);
 
-    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects);
+    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects, createEventBus());
 
     // when
     const resources = resourcesProvider.getResources();
@@ -240,12 +245,14 @@ describe('ResourcesProvider', function() {
       {
         name: 'Foo',
         type: 'form',
-        formId: 'Form_1'
+        formId: 'Form_1',
+        filePath: 'C://camunda-project/foo.form'
       },
       {
         name: 'Bar',
         type: 'form',
-        formId: 'Form_2'
+        formId: 'Form_2',
+        filePath: 'C://bar.form'
       }
     ]);
   });
@@ -257,7 +264,7 @@ describe('ResourcesProvider', function() {
     const resourceLoader = createResourceLoader();
     const camundaProjects = createCamundaProjects(DEFAULT_ITEMS_CAMUNDA_PROJECT);
 
-    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects);
+    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects, createEventBus());
 
     // when
     const resources = resourcesProvider.getResources();
@@ -267,13 +274,59 @@ describe('ResourcesProvider', function() {
   });
 
 
+  describe('drilldown', function() {
+
+    it('should drill down into resource file', function() {
+
+      // given
+      const eventBus = createEventBus();
+      const camundaProjects = createCamundaProjects(DEFAULT_ITEMS);
+
+      new ResourcesProvider(createResourceLoader(), camundaProjects, eventBus);
+
+      const element = { id: 'CallActivity_1' };
+
+      // when
+      eventBus.fire('resources.drilldown', {
+        element,
+        resource: { type: 'bpmnProcess', processId: 'Process_1', filePath: 'C://camunda-project/foo.bpmn' }
+      });
+
+      // then
+      expect(camundaProjects.drilldowns).to.eql([
+        { element, path: 'C://camunda-project/foo.bpmn' }
+      ]);
+    });
+
+
+    it('should ignore resource without file path', function() {
+
+      // given
+      const eventBus = createEventBus();
+      const camundaProjects = createCamundaProjects(DEFAULT_ITEMS);
+
+      new ResourcesProvider(createResourceLoader(), camundaProjects, eventBus);
+
+      // when
+      eventBus.fire('resources.drilldown', {
+        element: { id: 'CallActivity_1' },
+        resource: { type: 'bpmnProcess', processId: 'Process_1' }
+      });
+
+      // then
+      expect(camundaProjects.drilldowns).to.be.empty;
+    });
+
+  });
+
+
   it('should ignore file without metadata', function() {
 
     // given
     const resourceLoader = createResourceLoader();
     const camundaProjects = createCamundaProjects(NO_METADATA);
 
-    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects);
+    const resourcesProvider = new ResourcesProvider(resourceLoader, camundaProjects, createEventBus());
 
     // when
     const resources = resourcesProvider.getResources();
@@ -294,9 +347,28 @@ function createResourceLoader() {
 }
 
 function createCamundaProjects(items) {
+  const drilldowns = [];
+
   return {
+    drilldowns,
     getItems() {
       return items || [];
+    },
+    drilldown(options) {
+      drilldowns.push(options);
+    }
+  };
+}
+
+function createEventBus() {
+  const listeners = {};
+
+  return {
+    on(event, callback) {
+      listeners[ event ] = [ ...(listeners[ event ] || []), callback ];
+    },
+    fire(event, payload) {
+      (listeners[ event ] || []).forEach(callback => callback(payload));
     }
   };
 }

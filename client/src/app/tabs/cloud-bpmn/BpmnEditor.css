@@ -14,6 +14,20 @@
       flex: 1;
       position: relative;
       background-color: var(--app-content-background-color);
+
+      /* align with bpmn-js breadcrumbs, next to the palette */
+      &:has(.djs-palette-shown) > .tab-breadcrumbs {
+        left: 90px;
+      }
+
+      &:has(.djs-palette-two-column) > .tab-breadcrumbs {
+        left: 140px;
+      }
+
+      /* subprocess breadcrumbs go below linked resource breadcrumbs */
+      &:has(> .tab-breadcrumbs:not(:empty)) .bjs-breadcrumbs {
+        top: 64px;
+      }
     }
   }
 
