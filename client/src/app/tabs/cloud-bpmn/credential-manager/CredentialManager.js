@@ -20,6 +20,8 @@ import { CredentialEditorController } from '@bpmn-io/credential-editor';
 
 import '@bpmn-io/credential-editor/assets/credential-editor.css';
 
+import { KeyboardInteractionTrap } from '../../../../shared/ui/trap';
+
 import { EventsContext } from '../../../EventsContext';
 
 import { NO_CONNECTION_ID } from '../../../../plugins/zeebe-plugin/connection-manager-plugin/constants';
@@ -88,6 +90,8 @@ export default class CredentialManager extends PureComponent {
 
   constructor(props) {
     super(props);
+
+    this.state = { editorOpen: false };
 
     this.host = this.createHost();
 
@@ -438,6 +442,10 @@ export default class CredentialManager extends PureComponent {
     this.refreshSavedInstance(instance);
   };
 
+  handleEditorOpenChange = (editorOpen) => {
+    this.setState({ editorOpen });
+  };
+
   handleCredentialEditorError = (error) => {
     log('credential editor error', error);
   };
@@ -509,7 +517,10 @@ export default class CredentialManager extends PureComponent {
           host={ this.host }
           onSaved={ this.handleSaved }
           onError={ this.handleCredentialEditorError }
+          onOpenChange={ this.handleEditorOpenChange }
         />
+
+        { this.state.editorOpen && <KeyboardInteractionTrap /> }
       </TooltipProvider>
     );
   }
