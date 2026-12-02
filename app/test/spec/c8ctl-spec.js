@@ -410,6 +410,25 @@ describe('C8ctl', function() {
       expect(result).to.eql({ success: false, reason: 'UNKNOWN', status: 404 });
     });
 
+
+    it('should list secret references', async function() {
+
+      // given
+      const api = createApi({
+        listSecrets: async () => ({ references: [ 'camunda.secrets.API_KEY' ] })
+      });
+      const c8ctl = createC8ctl(api);
+
+      // when
+      const result = await c8ctl.listSecrets({ endpoint: SELF_MANAGED });
+
+      // then
+      expect(result).to.eql({
+        success: true,
+        response: { references: [ 'camunda.secrets.API_KEY' ] }
+      });
+    });
+
   });
 
 

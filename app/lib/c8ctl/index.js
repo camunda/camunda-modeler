@@ -98,8 +98,7 @@ class C8ctl {
   /**
    * The target of a call: one cluster client, kept until the endpoint
    * settings change. Calls through one client share its OAuth token; a new
-   * client per call would request a token every time (as `zeebe-api`, it
-   * keeps a single client).
+   * client per call would request a token every time.
    */
   async _getTarget(endpoint) {
     if (!this._client || !isEndpointEqual(endpoint, this._client.endpoint)) {
@@ -317,6 +316,16 @@ class C8ctl {
   }
 
   /**
+   * List the secret references (`camunda.secrets.<name>`). Names only,
+   * never values.
+   */
+  listSecrets({ endpoint }) {
+    return this._call('list secrets', endpoint, (target, context) => {
+      return this._getApi().listSecrets({ target }, context);
+    });
+  }
+
+  /**
    * Run a c8ctl service on the endpoint's cluster. A failure carries the
    * error reason and, if the cluster answered, its HTTP status (the
    * credential manager tells an older cluster from an unreachable one).
@@ -365,8 +374,8 @@ class C8ctl {
   }
 
   /**
-   * A `fetch` that trusts the certificates `zeebe-api` trusts: the
-   * `zeebe-ssl-certificate` flag and the OS keychain.
+   * A `fetch` that trusts the certificate of the `zeebe-ssl-certificate`
+   * flag and the certificates of the OS keychain.
    */
   async _getFetch() {
     if (this._fetch) {

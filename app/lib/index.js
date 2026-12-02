@@ -24,7 +24,6 @@ const path = require('path');
 
 const fs = require('fs');
 
-const { Camunda8 } = require('@camunda8/sdk');
 
 const Cli = require('./cli');
 const Config = require('./config');
@@ -38,7 +37,6 @@ const Platform = require('./platform');
 const Plugins = require('./plugins');
 const WindowManager = require('./window-manager');
 const Workspace = require('./workspace');
-const ZeebeAPI = require('./zeebe-api');
 const C8ctl = require('./c8ctl');
 
 const { createZeebeRouter } = C8ctl;
@@ -98,7 +96,6 @@ const {
   plugins,
   cleanupTemplateSourcesCache,
   windowManager,
-  zeebeAPI,
   c8ctl
 } = bootstrap();
 
@@ -485,7 +482,7 @@ renderer.on('zeebe:updateClusterVariable', async function(options, done) {
 
 renderer.on('zeebe:listSecrets', async function(options, done) {
   try {
-    const listSecretsResponse = await zeebeAPI.listSecrets(options);
+    const listSecretsResponse = await routeZeebe('listSecrets', options);
 
     done(null, listSecretsResponse);
   } catch (err) {
@@ -908,9 +905,7 @@ function bootstrap() {
   // track plugins
   errorTracking.setTag(Sentry, 'plugins', generatePluginsTag(plugins));
 
-  // (9) zeebe API
-  const zeebeAPI = new ZeebeAPI({ readFile }, Camunda8, flags);
-
+  // (9) c8ctl
   const c8ctl = new C8ctl({ modelerDir: userPath, flags });
 
   // (10) template updater
@@ -974,7 +969,6 @@ function bootstrap() {
     plugins,
     cleanupTemplateSourcesCache,
     windowManager,
-    zeebeAPI,
     c8ctl
   };
 }
