@@ -6,6 +6,8 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 
 ___Note:__ Yet to be released changes appear here._
 
+* `DEPS`: add `@camunda8/cli@4.8.0-alpha.7`
+
 ## 5.55.0
 
 * `FIX`: do not color Camunda 7 tabs like Camunda 8 project tabs ([#5559](https://github.com/camunda/camunda-modeler/issues/5559))
