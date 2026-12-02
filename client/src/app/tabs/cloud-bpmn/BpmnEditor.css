@@ -24,6 +24,11 @@
         left: 140px;
       }
 
+      /* keep clear of the minimap toggle */
+      &:has(.djs-minimap) > .tab-breadcrumbs {
+        right: 70px;
+      }
+
       /* subprocess breadcrumbs go below linked resource breadcrumbs */
       &:has(> .tab-breadcrumbs:not(:empty)) .bjs-breadcrumbs {
         top: 64px;

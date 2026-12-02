@@ -1,5 +1,6 @@
 :local(.ResourceBreadcrumbs) {
   display: inline-flex;
+  min-width: 0;
   max-width: 100%;
   padding: 3px 8px;
   font-size: 12px;
@@ -9,25 +10,26 @@
   border: solid 1px var(--neutral-border-strong);
   border-radius: var(--radius);
 
+  /* single line, so elements placed below can rely on its height */
   ol {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    row-gap: 2px;
+    min-width: 0;
+    overflow: hidden;
     margin: 0;
     padding: 0;
     list-style: none;
   }
 
+  /* flatten, so crumb parts shrink against each other across the trail */
   li {
-    display: inline-flex;
-    align-items: center;
-    min-width: 0;
+    display: contents;
     white-space: nowrap;
   }
 
   li + li::before {
     content: '\203A';
+    flex: none;
     padding: 0 6px;
     color: var(--neutral-foreground-subtle, var(--foreground));
   }
@@ -50,6 +52,7 @@
   }
 
   .crumb-label {
+    min-width: 0;
     max-width: 160px;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -67,6 +70,7 @@
   }
 
   .crumb-in {
+    flex: none;
     padding: 0 4px;
     color: var(--neutral-foreground-subtle, var(--foreground));
   }
@@ -76,7 +80,20 @@
     color: var(--neutral-foreground-subtle, var(--foreground));
   }
 
+  /* when space runs out, element names shrink before file names */
+  .crumb-element {
+    flex-shrink: 8;
+  }
+
+  .crumb-more {
+    flex: none;
+  }
+
   .crumb-current {
     font-weight: 600;
+
+    .crumb-label {
+      flex: none;
+    }
   }
 }
