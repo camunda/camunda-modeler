@@ -27,7 +27,7 @@ import EventEmitter from 'events';
 
 import defaultPlugins from '../plugins';
 
-import VersionMismatchChecker from './linting/VersionMismatchChecker';
+import TabLinting from './linting/TabLinting';
 
 import executeOnce from './util/executeOnce';
 
@@ -88,22 +88,6 @@ const FILTER_ALL_EXTENSIONS = {
   extensions: [ '*' ]
 };
 
-const EMPTY_LINTING_STATE = [];
-
-/**
- * Additional lint sources contribute warnings on top of the content linter's
- * results. Unlike content linting - which is expensive and cached per tab -
- * these are cheap, derived purely from app state, and (re)composed with the
- * stored content results whenever the linting state is read. A change to their
- * inputs (e.g. the connected cluster version) therefore surfaces without
- * re-running the content linter.
- *
- * Each source is a factory: (appState) => (tab) => LintEntry[].
- */
-const ADDITIONAL_LINT_SOURCES = [
-  VersionMismatchChecker
-];
-
 const INITIAL_STATE = {
   activeTab: EMPTY_TAB,
   dirtyTabs: {},
@@ -153,10 +137,9 @@ export class App extends PureComponent {
 
     this.tabComponentCache = {};
 
-    // cache of constructed linters per tab, so we don't rebuild the linter
-    // (and re-fetch + re-validate element templates) on every modeling
-    // interaction. Invalidated when templates are (re-)loaded.
-    this.linterCache = {};
+    this.linting = new TabLinting({
+      createLinter: this.createTabLinter
+    });
 
     // TODO(nikku): make state
     this.navigationHistory = new History();
@@ -702,7 +685,7 @@ export class App extends PureComponent {
 
     delete newOpenedTabs[tab.id];
 
-    delete this.linterCache[tab.id];
+    this.linting.dispose(tab);
 
     const {
       [ tab.id ]: _removedProfile,
@@ -1180,74 +1163,33 @@ export class App extends PureComponent {
   };
 
   lintTab = async (tab, contents) => {
-    const linter = await this.getTabLinter(tab);
-
-    let results = [];
-
-    if (linter) {
-      if (!contents) {
-        contents = tab.file.contents;
-      }
-
-      log('linting tab', { tabId: tab.id, path: tab.file?.path });
-
-      results = await linter.lint(contents);
-
-      log('linted tab', { tabId: tab.id });
-    }
+    const results = await this.linting.lint(tab, contents);
 
     this.setLintingState(tab, results);
   };
 
   /**
-   * Get the (cached) linter for a tab, rebuilt only when its templates change.
+   * Build the linter for a tab, with a config accessor scoped to its file.
    *
    * @param {Object} tab
    *
-   * @returns {Promise<Object|null>}
+   * @returns {Object|null|Promise<Object|null>}
    */
-  getTabLinter = (tab) => {
-    const cached = this.linterCache[ tab.id ];
-
-    if (cached) {
-      return cached;
-    }
-
+  createTabLinter = (tab) => {
     const { tabsProvider } = this.props;
 
     const { type } = tab;
 
-    const tabProvider = tabsProvider.getProvider(type);
-
     const plugins = this.getPlugins(`lintRules.${ type }`);
 
-    log('building linter', { tabId: tab.id, path: tab.file?.path });
-
-    // cache the in-flight promise so concurrent lints (lintTab is often not
-    // awaited) share one build instead of each re-validating all templates
-    const linterPromise = Promise.resolve(
-      tabProvider.getLinter(plugins, tab, this.getConfigForFile)
-    ).then((linter) => {
-      log('built linter', { tabId: tab.id });
-
-      return linter;
-    });
-
-    this.linterCache[ tab.id ] = linterPromise;
-
-    return linterPromise;
+    return tabsProvider.getProvider(type).getLinter(plugins, tab, this.getConfigForFile);
   };
 
   /**
-   * Invalidate a tab's cached linter after its element templates changed.
+   * Drop a tab's linter after its element templates changed.
    *
-   * The originating editor names its own tab, so invalidation targets exactly
-   * the tab whose templates were (re-)set - not merely whichever tab is active.
-   * Each tab loads its own, file-scoped templates, so other tabs are
-   * unaffected. Re-linting is left to the editor, which triggers it (debounced)
-   * through its own linting path - keeping cache ownership here and lint
-   * scheduling where the contents live. Runs only on genuine template
-   * (re-)loads, never on ordinary modeling interactions.
+   * Re-linting is left to the editor, which triggers it (debounced) through
+   * its own linting path.
    *
    * @param {Object} tab
    */
@@ -1256,9 +1198,7 @@ export class App extends PureComponent {
       return;
     }
 
-    log('invalidated linter', { tabId: tab.id });
-
-    delete this.linterCache[ tab.id ];
+    this.linting.dispose(tab);
   };
 
   _handleConnectionCheckStarted = (connectionStatus) => {
@@ -1291,37 +1231,23 @@ export class App extends PureComponent {
   };
 
   getLintingState = (tab) => {
-    const contentResults = this.state.lintingState[ tab.id ] || EMPTY_LINTING_STATE;
+    const {
+      connectionCheckResult,
+      engineProfiles,
+      lintingState
+    } = this.state;
 
-    const additionalResults = this.getAdditionalLintResults(tab);
-
-    if (!additionalResults.length) {
-      return contentResults;
-    }
-
-    return [ ...contentResults, ...additionalResults ];
-  };
-
-  /**
-   * Compose the warnings contributed by the additional lint sources for a tab
-   * (see ADDITIONAL_LINT_SOURCES).
-   */
-  getAdditionalLintResults = (tab) => {
-    const appState = {
-      connectionCheckResult: this.state.connectionCheckResult,
-      engineProfiles: this.state.engineProfiles
-    };
-
-    return ADDITIONAL_LINT_SOURCES.reduce((results, createSource) => {
-      return [ ...results, ...createSource(appState)(tab) ];
-    }, []);
+    return this.linting.getResults(tab, lintingState[ tab.id ], {
+      connectionCheckResult,
+      engineProfiles
+    });
   };
 
   setLintingState = (tab, results) => {
     const { tabs } = this.state;
 
     // store the raw content lint results; additional sources are composed on
-    // read (see getLintingState), so they must not be persisted here
+    // read (see TabLinting#getResults), so they must not be persisted here
     const lintingState = reduce(tabs, (lintingState, t) => {
       if (t === tab) {
         return lintingState;

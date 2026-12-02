@@ -4779,31 +4779,6 @@ describe('<App>', function() {
     });
 
 
-    it('should reuse linter across lints', async function() {
-
-      // given
-      const tabsProvider = new TabsProvider();
-
-      const getLinterSpy = sinon.spy(tabsProvider.getProvider('cloud-bpmn'), 'getLinter');
-
-      const { app } = createApp({ tabsProvider });
-
-      const tab = {
-        id: 'cloud-bpmn-1',
-        type: 'cloud-bpmn',
-        file: { contents: '', path: null }
-      };
-
-      // when
-      await app.getTabLinter(tab);
-      await app.getTabLinter(tab);
-
-      // then
-      // linter is built once and reused, not rebuilt on every lint
-      expect(getLinterSpy).to.have.been.calledOnce;
-    });
-
-
     it('should build linter with a file-scoped config for the tab', async function() {
 
       // given
@@ -4836,7 +4811,7 @@ describe('<App>', function() {
       };
 
       // when
-      await app.getTabLinter(tab);
+      await app.linting.getLinter(tab);
 
       // then
       // the linter is built for the linted tab, with a config accessor that
@@ -4852,64 +4827,6 @@ describe('<App>', function() {
       getConfig('bpmn.elementTemplates', tab.file);
 
       expect(getConfigSpy).to.have.been.calledOnceWith('bpmn.elementTemplates', file);
-    });
-
-
-    it('should not rebuild linter for concurrent lints', async function() {
-
-      // given
-      const tabsProvider = new TabsProvider();
-
-      const getLinterSpy = sinon.spy(tabsProvider.getProvider('cloud-bpmn'), 'getLinter');
-
-      const { app } = createApp({ tabsProvider });
-
-      const tab = {
-        id: 'cloud-bpmn-1',
-        type: 'cloud-bpmn',
-        file: { contents: '', path: null }
-      };
-
-      // when
-      // two lints start before the first build resolves (lintTab is often
-      // called without awaiting), so they must share the in-flight build
-      await Promise.all([
-        app.getTabLinter(tab),
-        app.getTabLinter(tab)
-      ]);
-
-      // then
-      // the linter (and template validation) is built once, not per lint
-      expect(getLinterSpy).to.have.been.calledOnce;
-    });
-
-
-    it('should rebuild linter after templates changed', async function() {
-
-      // given
-      const tabsProvider = new TabsProvider();
-
-      const getLinterSpy = sinon.spy(tabsProvider.getProvider('cloud-bpmn'), 'getLinter');
-
-      const { app } = createApp({ tabsProvider });
-
-      const tab = {
-        id: 'cloud-bpmn-1',
-        type: 'cloud-bpmn',
-        file: { contents: '', path: null }
-      };
-
-      await app.getTabLinter(tab);
-
-      // when
-      // element templates were (re-)loaded, invalidating cached linters
-      app.linterCache = {};
-
-      await app.getTabLinter(tab);
-
-      // then
-      // templates changed, so the linter is rebuilt
-      expect(getLinterSpy).to.have.been.calledTwice;
     });
 
 
@@ -4939,6 +4856,60 @@ describe('<App>', function() {
       await app.lintTab(activeTab);
 
       expect(getLinterSpy).to.have.been.calledTwice;
+    });
+
+
+    it('should destroy linter on element-templates-changed', async function() {
+
+      // given
+      const linter = { lint: () => [], destroy: spy() };
+
+      const tabsProvider = new TabsProvider();
+
+      sinon.stub(tabsProvider.getProvider('cloud-bpmn'), 'getLinter').returns(linter);
+
+      const { app } = createApp({ tabsProvider });
+
+      await app.createDiagram('cloud-bpmn');
+
+      const { activeTab } = app.state;
+
+      await app.lintTab(activeTab);
+
+      // when
+      await app.triggerAction('element-templates-changed', { tab: activeTab });
+
+      // then
+      await waitFor(() => {
+        expect(linter.destroy).to.have.been.calledOnce;
+      });
+    });
+
+
+    it('should destroy linter on tab close', async function() {
+
+      // given
+      const linter = { lint: () => [], destroy: spy() };
+
+      const tabsProvider = new TabsProvider();
+
+      sinon.stub(tabsProvider.getProvider('cloud-bpmn'), 'getLinter').returns(linter);
+
+      const { app } = createApp({ tabsProvider });
+
+      await app.createDiagram('cloud-bpmn');
+
+      const { activeTab } = app.state;
+
+      await app.lintTab(activeTab);
+
+      // when
+      await app.closeTab(activeTab);
+
+      // then
+      await waitFor(() => {
+        expect(linter.destroy).to.have.been.calledOnce;
+      });
     });
 
 
