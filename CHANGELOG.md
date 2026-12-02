@@ -16,6 +16,7 @@ ___Note:__ Yet to be released changes appear here._
 * `FIX`: prevent hangs when measuring certain diagram labels ([GHSA-h54p-wcrm-cv7w](https://github.com/bpmn-io/diagram-js/security/advisories/GHSA-h54p-wcrm-cv7w))
 * `FIX`: correctly escape namespace URIs and references in exported XML ([GHSA-7f6h-27xg-f2fh](https://github.com/bpmn-io/moddle-xml/security/advisories/GHSA-7f6h-27xg-f2fh))
 * `DEPS`: update to `electron@45.2.1`
+* `DEPS`: add `@camunda8/cli@4.8.0-alpha.5`
 * `DEPS`: update to `@camunda/feel-playground@1.1.1`
 * `DEPS`: update to `@camunda/task-testing@7.1.0`
 * `DEPS`: update to `@camunda/design-system@1.4.0`
