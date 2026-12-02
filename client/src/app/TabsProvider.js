@@ -23,6 +23,8 @@ import { Bot } from '@camunda/design-system/icons';
 import { Linter as BpmnLinter } from '@camunda/linting';
 import { FormLinter } from '@camunda/form-linting/lib/FormLinter';
 
+import WorkerLinter from './linting/bpmn/WorkerLinter';
+
 import bpmnDiagram from './tabs/bpmn/diagram.bpmn';
 import cloudBpmnDiagram from './tabs/cloud-bpmn/diagram.bpmn';
 import dmnDiagram from './tabs/dmn/diagram.dmn';
@@ -68,7 +70,6 @@ import FormIcon from '../../resources/icons/file-types/Form.svg';
 import { getDefaultVersion } from './tabs/EngineProfile';
 
 import { getCloudTemplates } from '../util/elementTemplates';
-import { CloudElementTemplatesLinterPlugin } from 'bpmn-js-element-templates';
 import { RPALinter } from '@camunda/rpa-integration';
 
 import { utmTag } from '../util/utmTag';
@@ -222,13 +223,9 @@ export default class TabsProvider {
           const templates = await getConfig('bpmn.elementTemplates', tab.file) || [];
           const cloudTemplates = getCloudTemplates(templates);
 
-          return new BpmnLinter({
-            modeler: 'desktop',
-            type: 'cloud',
-            plugins: [
-              ...plugins,
-              CloudElementTemplatesLinterPlugin(cloudTemplates)
-            ]
+          return new WorkerLinter({
+            templates: cloudTemplates,
+            plugins
           });
         }
       },

@@ -1004,7 +1004,7 @@ describe('TabsProvider', function() {
     });
 
 
-    it('cloud-bpmn should configure element template plugin', async function() {
+    it('cloud-bpmn should configure element templates', async function() {
 
       // given
       const tabsProvider = new TabsProvider().getProvider('cloud-bpmn');
@@ -1031,14 +1031,8 @@ describe('TabsProvider', function() {
       );
 
       // then
-      const plugins = linter.getPlugins();
-
       expect(linter).to.exist;
-      expect(plugins).to.have.length(1);
-
-      const rules = plugins[0].config.rules;
-      expect(rules['element-templates/validate']).to.exist;
-      expect(rules['element-templates/validate'][1].templates).to.eql(templates);
+      expect(linter.getTemplates()).to.eql(templates);
     });
 
 
@@ -1088,7 +1082,7 @@ describe('TabsProvider', function() {
 
       // then
       expect(linter).to.exist;
-      expect(linter.getPlugins()).to.have.length(2);
+      expect(linter.getPlugins()).to.eql([ plugin ]);
     });
 
 

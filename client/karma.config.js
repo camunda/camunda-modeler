@@ -36,6 +36,10 @@ var browsers = (process.env.TEST_BROWSERS || 'ChromeHeadless').split(/,/g);
 
 var autocleanup = 'test/helper/autocleanup.js';
 
+// webpack output, served so that chunks loaded at runtime (e.g. web workers)
+// can be fetched; karma-webpack only serves its main bundles
+var outputPath = path.join(os.tmpdir(), '_karma_webpack_' + process.pid);
+
 var suite = 'test/suite.js';
 
 if (modelers) {
@@ -56,7 +60,14 @@ module.exports = function(karma) {
 
     files: [
       autocleanup,
-      suite
+      suite,
+      {
+        pattern: path.join(outputPath, '*.js'),
+        included: false,
+        served: true,
+        watched: false,
+        nocache: true
+      }
     ],
 
     preprocessors: {
@@ -91,6 +102,9 @@ module.exports = function(karma) {
 
     webpack: {
       mode: 'none',
+      output: {
+        path: outputPath
+      },
       module: {
         rules: [
           {
