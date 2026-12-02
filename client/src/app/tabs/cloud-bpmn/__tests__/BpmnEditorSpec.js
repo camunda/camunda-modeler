@@ -1328,6 +1328,45 @@ describe('cloud-bpmn - <BpmnEditor>', function() {
       });
 
 
+      it('should wait for pending import', async function() {
+
+        // given
+        const modeler = createModeler();
+
+        let finishImport;
+
+        const importStarted = new Promise(resolve => {
+          finishImport = resolve;
+        });
+
+        const importXML = modeler.importXML.bind(modeler);
+
+        modeler.importXML = xml => importStarted.then(() => importXML(xml));
+
+        sinon.stub(modeler.get('elementRegistry'), 'get').callsFake(
+          id => modeler.xml && id === ELEMENT.id ? ELEMENT : undefined
+        );
+
+        const select = sinon.stub(modeler.get('selection'), 'select');
+
+        const cache = new Cache();
+
+        cache.add('editor', { cached: { modeler } });
+
+        const { instance } = await renderEditor(diagramXML, { cache, waitForImport: false });
+
+        const selecting = instance.triggerAction('selectElement', { id: ELEMENT.id });
+
+        // when
+        finishImport();
+
+        await selecting;
+
+        // then
+        expect(select).to.have.been.calledOnceWith(ELEMENT);
+      });
+
+
       it('should open plane of element', async function() {
 
         // given

@@ -737,6 +737,12 @@ export class BpmnEditor extends CachedComponent {
   }
 
   async importXML(xml) {
+    let importDone;
+
+    this.pendingImport = new Promise(resolve => {
+      importDone = resolve;
+    });
+
     this.setState({
       importing: true
     });
@@ -754,8 +760,14 @@ export class BpmnEditor extends CachedComponent {
       warnings = err.warnings;
     }
 
-    if (this._isMounted) {
-      this.handleImport(error, warnings);
+    try {
+      if (this._isMounted) {
+        await this.handleImport(error, warnings);
+      }
+    } finally {
+      this.pendingImport = null;
+
+      importDone();
     }
   }
 
@@ -775,7 +787,13 @@ export class BpmnEditor extends CachedComponent {
    *
    * @param {string} id
    */
-  selectElement(id) {
+  async selectElement(id) {
+
+    // a tab just (re-)opened may still be importing
+    if (this.pendingImport) {
+      await this.pendingImport;
+    }
+
     const modeler = this.getModeler();
 
     const element = modeler.get('elementRegistry').get(id);
