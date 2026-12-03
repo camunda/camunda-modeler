@@ -163,6 +163,77 @@ describe('plugins', function() {
   });
 
 
+  describe('#getWarnings', function() {
+
+    let headStub;
+
+    function registerOnLoad(registrations) {
+      headStub = sinon.stub(document.head, 'appendChild')
+        .callsFake(({ dataset, onload }) => {
+          window.plugins = [
+            ...(window.plugins || []),
+            ...(registrations[ dataset.name ] || [])
+          ];
+
+          onload();
+        });
+    }
+
+    afterEach(function() {
+      headStub && headStub.restore();
+
+      delete window.plugins;
+    });
+
+
+    it('should warn about in-process Camunda 8 BPMN lint rules', async function() {
+
+      // given
+      registerOnLoad({
+        foo: [ { type: 'lintRules.cloud-bpmn', plugin: {} } ],
+        bar: [ { type: 'lintRules.bpmn', plugin: {} } ]
+      });
+
+      const plugins = new Plugins([
+        { name: 'foo', script: 'foo/client.js' },
+        { name: 'bar', script: 'bar/client.js' }
+      ]);
+
+      await plugins.loadAll();
+
+      // when
+      const warnings = plugins.getWarnings();
+
+      // then
+      expect(warnings).to.have.length(1);
+      expect(warnings[0]).to.include('Plug-in <foo> registers Camunda 8 BPMN lint rules');
+      expect(warnings[0]).to.include('`lintRules`');
+    });
+
+
+    it('should NOT warn if plug-in ships lint rules script', async function() {
+
+      // given
+      registerOnLoad({
+        foo: [ { type: 'lintRules.cloud-bpmn', plugin: {} } ]
+      });
+
+      const plugins = new Plugins([
+        { name: 'foo', script: 'foo/client.js', lintRules: 'foo/lint-rules.js' }
+      ]);
+
+      await plugins.loadAll();
+
+      // when
+      const warnings = plugins.getWarnings();
+
+      // then
+      expect(warnings).to.be.empty;
+    });
+
+  });
+
+
   describe('global bindings', function() {
 
     it('should expose plugins protocol for window#getPluginsDirectory', function() {

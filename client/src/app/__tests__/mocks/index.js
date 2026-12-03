@@ -669,6 +669,10 @@ export class Plugins extends Mock {
     return [];
   }
 
+  getWarnings() {
+    return [];
+  }
+
   getLintRules() {
     return [];
   }
