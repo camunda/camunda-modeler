@@ -10,6 +10,9 @@
 
 const fs = require('fs');
 const path = require('path');
+const sinon = require('sinon');
+
+const c8ctl = require('../../c8ctl');
 
 const FileContext = require('../file-context');
 
@@ -37,6 +40,8 @@ describe('FileContext', function() {
   });
 
   afterEach(function() {
+    sinon.restore();
+
     fileContext.close();
 
     deleteDirectory(tmpPath);
@@ -415,6 +420,162 @@ describe('FileContext', function() {
       expect(getItem(fileContext, toFileUrl(filePath))).not.to.exist;
     });
 
+
+
+    describe('project resources', function() {
+
+      const projectPath = path.resolve(__dirname, './tmp/foo-process-application');
+
+      let resolveProjectResources;
+
+      beforeEach(async function() {
+        resolveProjectResources = sinon.stub(c8ctl, 'resolveProjectResources').resolves({ files: [], deployResources: false });
+
+        await waitForEvent(() => {
+          fileContext.addRoot(projectPath);
+        }, 'watcher:ready');
+
+        await waitFor(() => resolveProjectResources.called);
+      });
+
+      async function expectResolvedAgain(fn) {
+        const callCount = resolveProjectResources.callCount;
+
+        fn();
+
+        await waitFor(() => resolveProjectResources.callCount > callCount);
+
+        expect(resolveProjectResources).to.have.been.calledWith(projectPath);
+      }
+
+
+      it('should resolve again on file added', async function() {
+        await expectResolvedAgain(() => writeFile(path.join(projectPath, 'new.bpmn'), fooXML));
+      });
+
+
+      it('should resolve again on file removed', async function() {
+        await expectResolvedAgain(() => fs.unlinkSync(path.join(projectPath, 'foo.bpmn')));
+      });
+
+
+      it('should resolve again on .c8ignore change', async function() {
+
+        // given
+        writeFile(path.join(projectPath, '.c8ignore'), 'bar/\n');
+
+        await waitFor(() => resolveProjectResources.callCount > 1);
+
+        // then
+        await expectResolvedAgain(() => writeFile(path.join(projectPath, '.c8ignore'), '*.bpmn\n'));
+      });
+
+
+      it('should resolve again on project file change', async function() {
+        await expectResolvedAgain(() => writeFile(path.join(projectPath, '.process-application'), '{ "deployResources": [ "foo.bpmn" ] }'));
+      });
+
+    });
+
+  });
+
+
+  describe('asynchronous processing', function() {
+
+    let pending;
+
+    beforeEach(function() {
+      fileContext.close();
+
+      pending = [];
+
+      const processor = {
+        id: 'slow',
+        extensions: [ '.slow' ],
+        process: () => new Promise((resolve, reject) => pending.push({ resolve, reject }))
+      };
+
+      fileContext = new FileContext(console, { watch: false, processors: [ processor ] });
+    });
+
+
+    it('should not let an outdated result override a newer one', async function() {
+
+      // given
+      const filePath = path.join(tmpPath, 'foo.slow');
+
+      writeFile(filePath, 'foo');
+
+      const first = fileContext.addFile(filePath);
+      const second = fileContext.addFile(filePath);
+
+      await waitFor(() => pending.length === 2);
+
+      // when
+      pending[1].resolve({ result: 'new' });
+      await second;
+
+      pending[0].resolve({ result: 'old' });
+      await first;
+
+      // then
+      expect(getItem(fileContext, toFileUrl(filePath)).metadata).to.eql({ result: 'new' });
+    });
+
+
+    it('should not let an outdated failure override a newer result', async function() {
+
+      // given
+      const filePath = path.join(tmpPath, 'foo.slow');
+
+      writeFile(filePath, 'foo');
+
+      const first = fileContext.addFile(filePath);
+      const second = fileContext.addFile(filePath);
+
+      await waitFor(() => pending.length === 2);
+
+      // when
+      pending[1].resolve({ result: 'new' });
+      await second;
+
+      pending[0].reject(new Error('outdated'));
+      await first.catch(() => {});
+
+      // then
+      const item = getItem(fileContext, toFileUrl(filePath));
+
+      expect(item.metadata).to.eql({ result: 'new' });
+      expectNoMessages(item);
+    });
+
+
+    it('should not report a result after reset', async function() {
+
+      // given
+      const filePath = path.join(tmpPath, 'foo.slow');
+
+      writeFile(filePath, 'foo');
+
+      const added = fileContext.addFile(filePath);
+
+      await waitFor(() => pending.length === 1);
+
+      const updated = [];
+
+      fileContext.on('indexer:updated', item => updated.push(item));
+
+      // when
+      fileContext.reset();
+
+      pending[0].resolve({ result: 'old' });
+      await added;
+
+      // then
+      expect(updated).to.be.empty;
+      expectItemsLength(fileContext, 0);
+    });
+
   });
 
 
@@ -702,8 +863,15 @@ describe('FileContext', function() {
     it('Camunda project file', async function() {
 
       // given
-      const filePath = path.resolve(__dirname, './tmp/camunda-project/camunda.json'),
+      const projectPath = path.resolve(__dirname, './tmp/camunda-project');
+
+      const filePath = path.join(projectPath, 'camunda.json'),
             uri = toFileUrl(filePath);
+
+      sinon.stub(c8ctl, 'resolveProjectResources').resolves({
+        files: [ path.join(projectPath, 'b.bpmn'), path.join(projectPath, 'a.bpmn') ],
+        deployResources: false
+      });
 
       // when
       await waitForEvent(() => {
@@ -713,13 +881,88 @@ describe('FileContext', function() {
       // then
       expectItemsLength(fileContext, 1);
 
-      const item = getItem(fileContext, uri);
-
-      expect(item).to.exist;
-
-      expect(item.metadata).to.eql({
-        'type': 'camundaProject'
+      expect(getItem(fileContext, uri).metadata).to.eql({
+        type: 'camundaProject',
+        resources: {
+          explicit: false,
+          selected: [ path.join(projectPath, 'a.bpmn'), path.join(projectPath, 'b.bpmn') ],
+          error: null
+        }
       });
+    });
+
+
+    it('Camunda project file with deployResources (c8ctl)', async function() {
+
+      // given
+      const projectPath = path.resolve(__dirname, './tmp/foo-process-application');
+
+      const filePath = path.join(projectPath, 'camunda.json'),
+            uri = toFileUrl(filePath);
+
+      writeFile(filePath, JSON.stringify({ deployResources: [ 'bar/**', '!bar/baz/' ] }));
+
+      // when
+      await waitForEvent(() => {
+        fileContext.addFile(filePath);
+      });
+
+      // then
+      expect(getItem(fileContext, uri).metadata).to.eql({
+        type: 'camundaProject',
+        resources: {
+          explicit: true,
+          selected: [
+            path.join(projectPath, 'bar/bar.bpmn'),
+            path.join(projectPath, 'bar/bar.txt')
+          ],
+          error: null
+        }
+      });
+    });
+
+
+    it('Camunda project file with error', async function() {
+
+      // given
+      const filePath = path.resolve(__dirname, './tmp/camunda-project/camunda.json'),
+            uri = toFileUrl(filePath);
+
+      sinon.stub(c8ctl, 'resolveProjectResources').rejects(
+        Object.assign(new Error('Invalid "deployResources"'), { code: 'invalid-config' })
+      );
+
+      // when
+      await waitForEvent(() => {
+        fileContext.addFile(filePath);
+      });
+
+      // then
+      expect(getItem(fileContext, uri).metadata.resources).to.eql({
+        explicit: false,
+        selected: [],
+        error: 'Invalid "deployResources"'
+      });
+    });
+
+
+    it('Camunda project file without deployable files', async function() {
+
+      // given
+      const filePath = path.resolve(__dirname, './tmp/camunda-project/camunda.json'),
+            uri = toFileUrl(filePath);
+
+      sinon.stub(c8ctl, 'resolveProjectResources').rejects(
+        Object.assign(new Error('Use --force to include all files'), { code: 'no-deployable-files' })
+      );
+
+      // when
+      await waitForEvent(() => {
+        fileContext.addFile(filePath);
+      });
+
+      // then
+      expect(getItem(fileContext, uri).metadata.resources.error).to.eql('No deployable files found in the project.');
     });
 
 
@@ -738,8 +981,11 @@ describe('FileContext', function() {
       const item = getItem(fileContext, uri);
 
       expect(item).to.exist;
-      expect(item.metadata).to.eql({
-        'type': 'camundaProject'
+      expect(item.metadata).to.include({
+        type: 'camundaProject'
+      });
+      expect(item.metadata.resources).to.include({
+        explicit: false
       });
     });
 
@@ -845,7 +1091,7 @@ function copyFiles(fixturesPath, tmpPath) {
 }
 
 function deleteDirectory(tmpPath) {
-  fs.rmdirSync(tmpPath, { recursive: true });
+  fs.rmSync(tmpPath, { recursive: true, force: true });
 }
 
 function readFile(filePath) {

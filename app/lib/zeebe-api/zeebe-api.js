@@ -612,7 +612,7 @@ class ZeebeAPI {
   /**
    * Get resources based on the provided configs
    *
-   * @param {Array<{ path: string, type?: 'bpmn'|'dmn'|'form' | 'rpa' }>} resourceConfigs
+   * @param {Array<{ path: string, type?: 'bpmn'|'dmn'|'form' | 'rpa' | 'resource' }>} resourceConfigs
    *
    * @returns {Array<ZeebeResource>}
    */
@@ -620,9 +620,7 @@ class ZeebeAPI {
     return resourceConfigs.map(resourceConfig => {
       const { contents } = this._fs.readFile(resourceConfig.path, { encoding: false });
 
-      const extension = `.${ resourceConfig.type }`;
-
-      const name = `${ path.basename(resourceConfig.path, path.extname(resourceConfig.path)) }${ extension }`;
+      const name = getResourceName(resourceConfig);
 
       const resource = {
         name
@@ -651,6 +649,23 @@ module.exports = ZeebeAPI;
 
 
 // helpers //////////
+
+/**
+ * Get the name a resource is deployed with. The engine derives the resource
+ * type from the name: known types get their extension, any other resource is
+ * deployed under its file name.
+ *
+ * @param {{ path: string, type?: string }} resourceConfig
+ *
+ * @returns {string}
+ */
+function getResourceName(resourceConfig) {
+  if (resourceConfig.type === RESOURCE_TYPES.RESOURCE) {
+    return path.basename(resourceConfig.path);
+  }
+
+  return `${ path.basename(resourceConfig.path, path.extname(resourceConfig.path)) }.${ resourceConfig.type }`;
+}
 
 /**
  * @param {string} message

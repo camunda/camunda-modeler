@@ -298,6 +298,28 @@ class C8ctl {
 module.exports = C8ctl;
 
 /**
+ * Resolve which files a deploy of the Camunda project in `projectRoot`
+ * sends, with `deployResources` and `.c8ignore` applied as by c8ctl,
+ * without contacting a cluster or reading the files. Rejects with a c8ctl
+ * error (`code`: `invalid-config`, `empty-selection`, `read-error`,
+ * `no-deployable-files`, `duplicate-resource-names`).
+ *
+ * @param {string} projectRoot
+ *
+ * @returns {Promise<{ files: string[], deployResources: boolean }>}
+ */
+module.exports.resolveProjectResources = async function resolveProjectResources(projectRoot) {
+  const { files, descriptorRoots } = await require('@camunda8/cli/internal').resolveDeployment({
+    paths: [ projectRoot ]
+  });
+
+  return {
+    files: files.map(file => file.path),
+    deployResources: descriptorRoots.length > 0
+  };
+};
+
+/**
  * Calls only c8ctl serves; `zeebe-api` has no REST code for them, and gRPC
  * endpoints cannot serve them.
  */
