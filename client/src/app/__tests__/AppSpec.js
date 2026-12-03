@@ -83,7 +83,7 @@ describe('<App>', function() {
       const completed = {
         ...pending,
         success: true,
-        response: { gatewayVersion: '8.9.0', protocol: 'rest' }
+        response: { gatewayVersion: '8.9.0' }
       };
       app.emit('connectionManager.connectionStatusChanged', completed);
 

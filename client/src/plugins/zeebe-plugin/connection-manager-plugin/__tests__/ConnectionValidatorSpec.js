@@ -41,10 +41,22 @@ describe('ConnectionConfigValidator', function() {
           targetType: TARGET_TYPES.CAMUNDA_CLOUD,
           camundaCloudClientId: 'client-id',
           camundaCloudClientSecret: 'client-secret',
-          camundaCloudClusterUrl: 'https://cluster-name.region-1.zeebe.camunda.io:443'
+          camundaCloudClusterUrl: 'https://region-1.zeebe.camunda.io/cluster-name'
         });
 
         expect(errors).to.deep.equal({});
+      });
+
+
+      it('should return error for a gRPC clusterUrl', function() {
+        const errors = validateConnectionConfig({
+          targetType: TARGET_TYPES.CAMUNDA_CLOUD,
+          camundaCloudClientId: 'client-id',
+          camundaCloudClientSecret: 'client-secret',
+          camundaCloudClusterUrl: 'https://cluster-name.region-1.zeebe.camunda.io:443'
+        });
+
+        expect(errors).to.have.property('camundaCloudClusterUrl');
       });
 
 
@@ -77,7 +89,7 @@ describe('ConnectionConfigValidator', function() {
           targetType: TARGET_TYPES.CAMUNDA_CLOUD,
           camundaCloudClientId: '',
           camundaCloudClientSecret: 'client-secret',
-          camundaCloudClusterUrl: 'https://cluster-name.region-1.zeebe.camunda.io:443'
+          camundaCloudClusterUrl: 'https://region-1.zeebe.camunda.io/cluster-name'
         });
 
         expect(errors).to.have.property('camundaCloudClientId');
@@ -89,7 +101,7 @@ describe('ConnectionConfigValidator', function() {
           targetType: TARGET_TYPES.CAMUNDA_CLOUD,
           camundaCloudClientId: 'client-id',
           camundaCloudClientSecret: '',
-          camundaCloudClusterUrl: 'https://cluster-name.region-1.zeebe.camunda.io:443'
+          camundaCloudClusterUrl: 'https://region-1.zeebe.camunda.io/cluster-name'
         });
 
         expect(errors).to.have.property('camundaCloudClientSecret');
@@ -139,6 +151,17 @@ describe('ConnectionConfigValidator', function() {
         const errors = validateConnectionConfig({
           targetType: TARGET_TYPES.SELF_HOSTED,
           contactPoint: '',
+          authType: AUTH_TYPES.NONE
+        });
+
+        expect(errors).to.have.property('contactPoint');
+      });
+
+
+      it('should return error for a gRPC contactPoint URL', function() {
+        const errors = validateConnectionConfig({
+          targetType: TARGET_TYPES.SELF_HOSTED,
+          contactPoint: 'grpc://localhost:26500',
           authType: AUTH_TYPES.NONE
         });
 
@@ -470,7 +493,7 @@ describe('ConnectionConfigValidator', function() {
           targetType: TARGET_TYPES.CAMUNDA_CLOUD,
           camundaCloudClientId: 'client-id',
           camundaCloudClientSecret: 'client-secret',
-          camundaCloudClusterUrl: 'https://cluster-name.region-1.zeebe.camunda.io:443',
+          camundaCloudClusterUrl: 'https://region-1.zeebe.camunda.io/cluster-name',
 
           // These should be ignored for Camunda Cloud
           contactPoint: '',

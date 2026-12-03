@@ -10,48 +10,11 @@
 
 import { expect } from 'chai';
 import {
-  getGRPCErrorCode,
-  isC8RunConnection
+  isC8RunConnection,
+  isGrpcConnection
 } from '../util';
 
 describe('util', function() {
-
-  describe('getGRPCErrorCode', function() {
-
-    it('should return code from error response', function() {
-
-      // given
-      const errorResponse = {
-        code: 3,
-        message: 'foo',
-        details: 'bar'
-      };
-
-      // when
-      const code = getGRPCErrorCode(errorResponse);
-
-      // then
-      expect(code).to.eql('INVALID_ARGUMENT');
-    });
-
-
-    it('should return default code', function() {
-
-      // given
-      const errorResponse = {
-        message: 'foo',
-        details: 'bar'
-      };
-
-      // when
-      const code = getGRPCErrorCode(errorResponse);
-
-      // then
-      expect(code).to.eql('UNKNOWN');
-    });
-
-  });
-
 
   describe('isC8RunConnection', function() {
 
@@ -182,6 +145,30 @@ describe('util', function() {
       expect(isC8RunConnection({})).to.be.false;
       expect(isC8RunConnection({ name: 'c8run' })).to.be.false;
       expect(isC8RunConnection({ contactPoint: 'http://localhost:8080' })).to.be.false;
+    });
+
+  });
+
+
+  describe('isGrpcConnection', function() {
+
+    it('should return true for gRPC addresses', function() {
+
+      // then
+      expect(isGrpcConnection({ targetType: 'selfHosted', contactPoint: 'grpc://localhost:26500' })).to.be.true;
+      expect(isGrpcConnection({ targetType: 'selfHosted', contactPoint: 'grpcs://zeebe.example.com' })).to.be.true;
+      expect(isGrpcConnection({ targetType: 'selfHosted', contactPoint: 'http://localhost:26500' })).to.be.true;
+      expect(isGrpcConnection({ targetType: 'camundaCloud', camundaCloudClusterUrl: 'https://cluster-id.bru-2.zeebe.camunda.io:443' })).to.be.true;
+      expect(isGrpcConnection({ targetType: 'camundaCloud', camundaCloudClusterUrl: 'cluster-id.bru-2.zeebe.camunda.io' })).to.be.true;
+    });
+
+
+    it('should return false for REST addresses', function() {
+
+      // then
+      expect(isGrpcConnection({ targetType: 'selfHosted', contactPoint: 'http://localhost:8080/v2' })).to.be.false;
+      expect(isGrpcConnection({ targetType: 'camundaCloud', camundaCloudClusterUrl: 'https://bru-2.zeebe.camunda.io/cluster-id' })).to.be.false;
+      expect(isGrpcConnection(null)).to.be.false;
     });
 
   });

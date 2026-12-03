@@ -20,6 +20,7 @@ import { SettingsForm } from '../../../settings/SettingsForm';
 
 import { ConnectionManagerSettingsComponent } from '../ConnectionManagerSettingsComponent';
 import { C8RUN_DOWNLOAD_URL, C8RUN_TROUBLESHOOTING_URL } from '../constants';
+import { GRPC_URL_TROUBLESHOOTING_URL, NO_REST_API_TROUBLESHOOTING_URL } from '../../deployment-plugin/ConnectionCheckErrors';
 
 const NAME = 'connectionManagerPlugin.c8connections';
 
@@ -36,7 +37,7 @@ const SELF_MANAGED_CONNECTION = {
   id: 'self-managed',
   name: 'Development',
   targetType: 'selfHosted',
-  contactPoint: 'http://localhost:26500',
+  contactPoint: 'http://localhost:8088/v2',
   authType: 'none'
 };
 
@@ -65,7 +66,7 @@ describe('ConnectionManagerSettingsComponent', function() {
       // then
       expect(getItems()).to.eql([
         [ 'Production', 'https://bru-2.zeebe.camunda.io/abc' ],
-        [ 'Development', 'http://localhost:26500' ],
+        [ 'Development', 'http://localhost:8088/v2' ],
         [ 'Unnamed connection', 'Camunda 8 Self-Managed' ]
       ]);
       expect(screen.getAllByRole('button', { name: /^Options for / })).to.have.length(3);
@@ -119,7 +120,7 @@ describe('ConnectionManagerSettingsComponent', function() {
 
       // then
       await waitFor(() => expect(getValues()).to.eql([ SELF_MANAGED_CONNECTION ]));
-      expect(getItems()).to.eql([ [ 'Development', 'http://localhost:26500' ] ]);
+      expect(getItems()).to.eql([ [ 'Development', 'http://localhost:8088/v2' ] ]);
       expect(document.activeElement === screen.getByRole('button', { name: 'Add connection' }), 'focus moved').to.be.true;
     });
 
@@ -288,7 +289,7 @@ describe('ConnectionManagerSettingsComponent', function() {
       // then
       const dialog = getDialog();
 
-      await waitFor(() => expect(within(dialog).getByText('Connection URL must be a valid URL.')).to.exist);
+      await waitFor(() => expect(within(dialog).getByText('Connection URL must be a valid URL starting with "http://" or "https://".')).to.exist);
       expect(within(dialog).getByRole('button', { name: 'Save' }).disabled).to.be.true;
     });
 
@@ -483,6 +484,43 @@ describe('ConnectionManagerSettingsComponent', function() {
       await waitFor(() => expect(within(getStatus()).getByLabelText('error')).to.exist);
       expect(getStatus().textContent).to.contain('Cannot connect to the Camunda 8 instance.');
       expect(screen.queryByTestId('c8run-download-link')).not.to.exist;
+    });
+
+
+    it('should display gRPC error', async function() {
+
+      // given
+      const connectionChecker = createConnectionChecker();
+
+      renderConnections([ SELF_MANAGED_CONNECTION ], { connectionChecker });
+
+      selectAction('Development', 'Edit');
+
+      // when
+      fill('Connection URL', 'grpc://localhost:26500');
+
+      // then
+      await waitFor(() => expect(getStatus().textContent).to.contain('gRPC connections are not supported.'));
+      expect(within(getStatus()).getByRole('link', { name: 'Troubleshoot' }).getAttribute('href')).to.equal(GRPC_URL_TROUBLESHOOTING_URL);
+      expect(connectionChecker.current.stopChecking).to.have.been.called;
+    });
+
+
+    it('should display error for a URL without the REST API', async function() {
+
+      // given
+      const connectionChecker = createConnectionChecker();
+
+      renderConnections([ SELF_MANAGED_CONNECTION ], { connectionChecker });
+
+      selectAction('Development', 'Edit');
+
+      // when
+      connectionChecker.emit({ success: false, reason: 'NO_REST_API' });
+
+      // then
+      await waitFor(() => expect(getStatus().textContent).to.contain('No Camunda 8 REST API found at this URL.'));
+      expect(within(getStatus()).getByRole('link', { name: 'Troubleshoot' }).getAttribute('href')).to.equal(NO_REST_API_TROUBLESHOOTING_URL);
     });
 
 

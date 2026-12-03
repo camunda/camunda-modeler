@@ -330,7 +330,7 @@ describe('<ZeebeAPI>', function() {
         targetType: TARGET_TYPES.CAMUNDA_CLOUD,
         camundaCloudClientId: 'foo',
         camundaCloudClientSecret: 'bar',
-        camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443',
+        camundaCloudClusterUrl: 'https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
         tenantId: 'my-tenant'
       };
 
@@ -362,7 +362,7 @@ describe('<ZeebeAPI>', function() {
         targetType: TARGET_TYPES.CAMUNDA_CLOUD,
         camundaCloudClientId: 'foo',
         camundaCloudClientSecret: 'bar',
-        camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443'
+        camundaCloudClusterUrl: 'https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
       };
 
       // when

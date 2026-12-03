@@ -102,7 +102,7 @@ const {
   c8ctl
 } = bootstrap();
 
-const routeZeebe = createZeebeRouter(c8ctl, zeebeAPI);
+const routeZeebe = createZeebeRouter(c8ctl);
 
 app.flags = flags;
 app.metadata = {

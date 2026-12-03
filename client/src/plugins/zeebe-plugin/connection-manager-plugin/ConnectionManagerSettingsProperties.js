@@ -46,27 +46,22 @@ const VALIDATION_ERROR_MESSAGES = {
   CLIENT_ID_MUST_NOT_BE_EMPTY: 'Client ID must not be empty.',
   CLIENT_SECRET_MUST_NOT_BE_EMPTY: 'Client secret must not be empty.',
   CONNECTION_URL_MUST_BE_VALID_CLOUD_URL: 'Must be a valid Camunda 8 SaaS URL.',
-  CONTACT_POINT_MUST_BE_URL: 'Connection URL must be a valid URL.',
+  CONTACT_POINT_MUST_BE_URL: 'Connection URL must be a valid URL starting with "http://" or "https://".',
   OPERATE_URL_MUST_BE_URL: 'Operate URL must be a valid URL starting with "http://" or "https://".',
   TASKLIST_URL_MUST_BE_URL: 'Tasklist URL must be a valid URL starting with "http://" or "https://".',
   CONTACT_POINT_MUST_NOT_BE_EMPTY: 'URL must not be empty.',
   CONNECTION_URL_MUST_NOT_BE_EMPTY: 'URL must not be empty.',
-  CONNECTION_URL_MUST_START_WITH_PROTOCOL: 'Connection URL must start with "http://", "grpc://", "https://", or "grpcs://".',
   MUST_PROVIDE_A_VALUE: 'Must provide a value.',
   OAUTH_URL_MUST_NOT_BE_EMPTY: 'OAuth URL must not be empty.',
   TENANT_ID_INVALID: 'Logical Tenant ID must be 31 characters or fewer and contain only alphanumeric characters, dots (.), dashes (-), or underscores (_).'
 };
 
 const REGEXES = {
-  URL: /^(http|grpc)s?:\/\//,
+  URL: /^https?:\/\//,
   OPTIONAL_HTTP_URL: /^$|^https?:\/\/\S+$/,
-  CAMUNDA_CLOUD_GRPC_URL: /^((https|grpcs):\/\/|)[a-z\d-]+\.[a-z]+-\d+\.zeebe\.camunda\.io(:443|)\/?$/,
-  CAMUNDA_CLOUD_REST_URL: /^https:\/\/[a-z]+-\d+\.(zeebe|api)\.camunda\.io(:443|)\/[a-z\d-]+(?:\/v2)?\/?$/,
+  CAMUNDA_CLOUD_URL: /^https:\/\/[a-z]+-\d+\.(zeebe|api)\.camunda\.io(:443|)\/[a-z\d-]+(?:\/v2)?\/?$/,
   TENANT_ID: /^$|^[a-zA-Z0-9._-]{1,31}$/
 };
-REGEXES.CAMUNDA_CLOUD_URL = new RegExp(
-  `${REGEXES.CAMUNDA_CLOUD_GRPC_URL.source}|${REGEXES.CAMUNDA_CLOUD_REST_URL.source}`
-);
 
 export const properties = [
   {

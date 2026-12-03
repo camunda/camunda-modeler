@@ -36,13 +36,10 @@ export const DEFAULT_CONFIG = {
 };
 
 export const MIN_SUPPORTED_EXECUTION_PLATFORM_VERSION = '8.8.0';
-export const SUPPORTED_PROTOCOL = 'rest';
 
 export const CANNOT_CONNECT_TITLE = 'Couldn\'t connect to Camunda 8';
-export const CANNOT_CONNECT_DESCRIPTION = 'Configure a REST connection to Camunda 8.';
+export const CANNOT_CONNECT_DESCRIPTION = 'Configure a connection to Camunda 8.';
 
-export const UNSUPPORTED_PROTOCOL_TITLE = 'REST connection required';
-export const UNSUPPORTED_PROTOCOL_DESCRIPTION = 'Validation requires a REST connection. The current connection uses gRPC.';
 
 export const UNSUPPORTED_EXECUTION_PLATFORM_VERSION_TITLE = 'Execution platform version not supported';
 export const UNSUPPORTED_EXECUTION_PLATFORM_VERSION_DESCRIPTION = `Validation requires Camunda ${MIN_SUPPORTED_EXECUTION_PLATFORM_VERSION} or higher`;
@@ -243,8 +240,6 @@ function getErrorTitle(connectionCheckResult, hasLintingErrors) {
     return hasLintingErrors ? LINTING_ERRORS_TITLE : null;
   } else if (!connectionCheckResult.success) {
     return CANNOT_CONNECT_TITLE;
-  } else if (!isProtocolSupported(connectionCheckResult)) {
-    return UNSUPPORTED_PROTOCOL_TITLE;
   } else if (!isExecutionPlatformVersionSupported(connectionCheckResult)) {
     return UNSUPPORTED_EXECUTION_PLATFORM_VERSION_TITLE;
   } else if (hasLintingErrors) {
@@ -258,8 +253,6 @@ function getErrorDescription(connectionCheckResult, hasLintingErrors) {
     return hasLintingErrors ? LINTING_ERRORS_DESCRIPTION : DEFAULT_CONFIGURE_DESCRIPTION;
   } else if (!connectionCheckResult.success) {
     return CANNOT_CONNECT_DESCRIPTION;
-  } else if (!isProtocolSupported(connectionCheckResult)) {
-    return UNSUPPORTED_PROTOCOL_DESCRIPTION;
   } else if (!isExecutionPlatformVersionSupported(connectionCheckResult)) {
     return UNSUPPORTED_EXECUTION_PLATFORM_VERSION_DESCRIPTION;
   } else if (hasLintingErrors) {
@@ -269,15 +262,9 @@ function getErrorDescription(connectionCheckResult, hasLintingErrors) {
 }
 
 function canConnectToCluster(connectionCheckResult) {
-  const protocolSupported = isProtocolSupported(connectionCheckResult);
-
   const gatewayVersionSupported = isExecutionPlatformVersionSupported(connectionCheckResult);
 
-  return connectionCheckResult?.success && protocolSupported && gatewayVersionSupported;
-}
-
-function isProtocolSupported(connectionCheckResult) {
-  return connectionCheckResult?.response?.protocol === SUPPORTED_PROTOCOL;
+  return connectionCheckResult?.success && gatewayVersionSupported;
 }
 
 function isExecutionPlatformVersionSupported(connectionCheckResult) {
