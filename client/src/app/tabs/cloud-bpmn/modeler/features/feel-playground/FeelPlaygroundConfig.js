@@ -99,7 +99,7 @@ export function getFeelPlaygroundConfig(connectionStatus, zeebeApi, onConfigureC
     }
 
     if (reason === REASONS.UNSUPPORTED_ENGINE) {
-      return unavailable('Unsupported Camunda version', 'Select a REST connection to Camunda 8.9 or newer.', 'Select connection');
+      return unavailable('Unsupported Camunda version', 'Select a connection to Camunda 8.9 or newer.', 'Select connection');
     }
 
     if (CONNECTION_HELP[reason]) {
@@ -112,10 +112,6 @@ export function getFeelPlaygroundConfig(connectionStatus, zeebeApi, onConfigureC
 
   if (!endpoint?.id) {
     return unavailable('No connection selected', 'Select a Camunda connection to evaluate expressions.', 'Select connection');
-  }
-
-  if (response?.protocol === 'grpc') {
-    return unavailable('REST connection required', 'This connection uses gRPC. Select a REST connection to Camunda 8.9 or newer.', 'Select connection');
   }
 
   const gatewayVersion = semver.coerce(response?.gatewayVersion);

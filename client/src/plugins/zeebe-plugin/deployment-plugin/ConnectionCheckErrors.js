@@ -18,6 +18,8 @@ import { utmTag } from '../../../util/utmTag';
 
 export const TROUBLESHOOTING_URL = utmTag('https://docs.camunda.io/docs/components/modeler/desktop-modeler/troubleshooting/#i-cannot-connect-to-zeebe');
 
+export const REST_CONNECTION_URL = utmTag('https://docs.camunda.io/docs/components/modeler/desktop-modeler/troubleshooting/#how-to-configure-a-rest-connection');
+
 export const CONNECTION_CHECK_ERROR_REASONS = {
   UNKNOWN: 'UNKNOWN',
   CONTACT_POINT_UNAVAILABLE: 'CONTACT_POINT_UNAVAILABLE',
@@ -30,7 +32,9 @@ export const CONNECTION_CHECK_ERROR_REASONS = {
   INVALID_CLIENT_ID: 'INVALID_CLIENT_ID',
   INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
   NO_CONFIG: 'NO_CONFIG',
-  INVALID_CONFIGURATION: 'INVALID_CONFIGURATION'
+  INVALID_CONFIGURATION: 'INVALID_CONFIGURATION',
+  GRPC_URL: 'GRPC_URL',
+  NO_REST_API: 'NO_REST_API'
 };
 
 export const CONNECTION_CHECK_ERROR_MESSAGES = {
@@ -45,86 +49,10 @@ export const CONNECTION_CHECK_ERROR_MESSAGES = {
   [ CONNECTION_CHECK_ERROR_REASONS.INVALID_CLIENT_ID ]: 'Invalid Client ID.',
   [ CONNECTION_CHECK_ERROR_REASONS.INVALID_CREDENTIALS ]: 'The client secret is not valid for the client ID provided.',
   [ CONNECTION_CHECK_ERROR_REASONS.NO_CONFIG ]: 'No connection configured.',
-  [ CONNECTION_CHECK_ERROR_REASONS.INVALID_CONFIGURATION ]: 'Connection configuration is invalid.'
+  [ CONNECTION_CHECK_ERROR_REASONS.INVALID_CONFIGURATION ]: 'Connection configuration is invalid.',
+  [ CONNECTION_CHECK_ERROR_REASONS.GRPC_URL ]: 'gRPC connections are not supported. Use the REST API URL of your Camunda 8 instance.',
+  [ CONNECTION_CHECK_ERROR_REASONS.NO_REST_API ]: 'No Camunda 8 REST API found at this URL.'
 };
-
-/**
- * Get connection validation error message for field name.
- *
- * @param {string} fieldName
- * @param {ConnectionCheckResult} connectionCheckResult
- *
- * @returns {string|React.ReactNode|null}
- */
-export function getConnectionCheckError(fieldName, connectionCheckResult) {
-  if (!connectionCheckResult) {
-    return null;
-  }
-
-  const {
-    success,
-    reason
-  } = connectionCheckResult;
-
-  if (success) {
-    return null;
-  }
-
-  switch (reason) {
-  case CONNECTION_CHECK_ERROR_REASONS.CONTACT_POINT_UNAVAILABLE:
-    return fieldName === 'endpoint.contactPoint' && (
-      <>
-        { CONNECTION_CHECK_ERROR_MESSAGES[ reason ] } <a href={ TROUBLESHOOTING_URL }>Troubleshoot</a>
-      </>
-    );
-  case CONNECTION_CHECK_ERROR_REASONS.CLUSTER_UNAVAILABLE:
-    return fieldName === 'endpoint.camundaCloudClusterUrl' && (
-      <>
-        { CONNECTION_CHECK_ERROR_MESSAGES[ reason ] } <a href={ TROUBLESHOOTING_URL }>Troubleshoot</a>
-      </>
-    );
-  case CONNECTION_CHECK_ERROR_REASONS.CLUSTER_TEMPORARILY_UNAVAILABLE:
-    return [
-      'endpoint.camundaCloudClusterUrl',
-      'endpoint.contactPoint'
-    ].includes(fieldName) && (
-      <>
-        { CONNECTION_CHECK_ERROR_MESSAGES[ reason ] } <a href={ TROUBLESHOOTING_URL }>Troubleshoot</a>
-      </>
-    );
-  case CONNECTION_CHECK_ERROR_REASONS.UNSUPPORTED_ENGINE:
-    return [
-      'endpoint.camundaCloudClusterUrl',
-      'endpoint.contactPoint'
-    ].includes(fieldName) && CONNECTION_CHECK_ERROR_MESSAGES[ reason ];
-  case CONNECTION_CHECK_ERROR_REASONS.UNAUTHORIZED:
-  case CONNECTION_CHECK_ERROR_REASONS.FORBIDDEN:
-    return [
-      'endpoint.audience',
-      'endpoint.camundaCloudClientId',
-      'endpoint.camundaCloudClientSecret',
-      'endpoint.clientId',
-      'endpoint.clientSecret',
-      'endpoint.scope'
-    ].includes(fieldName) && CONNECTION_CHECK_ERROR_MESSAGES[ reason ];
-  case CONNECTION_CHECK_ERROR_REASONS.OAUTH_URL:
-    return fieldName === 'endpoint.oauthURL' && CONNECTION_CHECK_ERROR_MESSAGES[ reason ];
-  case CONNECTION_CHECK_ERROR_REASONS.UNKNOWN:
-    return [
-      'endpoint.camundaCloudClusterUrl',
-      'endpoint.contactPoint',
-      'endpoint.oauthURL'
-    ].includes(fieldName) && (
-      <>
-        { CONNECTION_CHECK_ERROR_MESSAGES[ reason ] } <a href={ TROUBLESHOOTING_URL }>Troubleshoot</a>
-      </>
-    );
-  case CONNECTION_CHECK_ERROR_REASONS.INVALID_CLIENT_ID:
-    return fieldName === 'endpoint.camundaCloudClientId' && CONNECTION_CHECK_ERROR_MESSAGES[ reason ];
-  case CONNECTION_CHECK_ERROR_REASONS.INVALID_CREDENTIALS:
-    return fieldName === 'endpoint.camundaCloudClientSecret' && CONNECTION_CHECK_ERROR_MESSAGES[ reason ];
-  }
-}
 
 export function getConnectionCheckFieldErrors(connectionCheckResult) {
   if (!connectionCheckResult) {
@@ -147,6 +75,22 @@ export function getConnectionCheckFieldErrors(connectionCheckResult) {
   const errorMessageWithTroubleshootLink = <>{errorMessage} <a href={ TROUBLESHOOTING_URL }>Troubleshoot</a></>;
 
   switch (reason) {
+  case CONNECTION_CHECK_ERROR_REASONS.GRPC_URL: {
+    const errorMessageWithRestLink = <>{errorMessage} <a href={ REST_CONNECTION_URL }>How to configure a REST connection</a></>;
+
+    return {
+      _mainError: errorMessageWithRestLink,
+      camundaCloudClusterUrl: errorMessageWithRestLink,
+      contactPoint: errorMessageWithRestLink
+    };
+  }
+
+  case CONNECTION_CHECK_ERROR_REASONS.NO_REST_API:
+    return {
+      _mainError: errorMessageWithTroubleshootLink,
+      contactPoint: errorMessageWithTroubleshootLink
+    };
+
   case CONNECTION_CHECK_ERROR_REASONS.INVALID_CONFIGURATION:
   case CONNECTION_CHECK_ERROR_REASONS.NO_CONFIG:
     return {

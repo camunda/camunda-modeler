@@ -11,6 +11,7 @@ ___Note:__ Yet to be released changes appear here._
 ## 5.54.0
 
 * `FEAT`: rework the start page ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))
+* `FEAT`: remove support for gRPC connections to Camunda 8. Only connections with the REST API URL are supported (Camunda 8.6 or newer) ([#6355](https://github.com/camunda/camunda-modeler/pull/6355))
 * `FEAT`: rename the _Test_ side panel tab to _Validate_ ([#6207](https://github.com/camunda/camunda-modeler/issues/6207))
 * `FEAT`: improve FEEL built-in function descriptions ([camunda/feel-builtins#47](https://github.com/camunda/feel-builtins/pull/47))
 * `FIX`: improve contrast of the tab bar, panel borders, form controls and resize handles ([#6346](https://github.com/camunda/camunda-modeler/pull/6346))
@@ -20,6 +21,7 @@ ___Note:__ Yet to be released changes appear here._
 * `FIX`: prevent hangs when measuring certain diagram labels ([GHSA-h54p-wcrm-cv7w](https://github.com/bpmn-io/diagram-js/security/advisories/GHSA-h54p-wcrm-cv7w))
 * `FIX`: correctly escape namespace URIs and references in exported XML ([GHSA-7f6h-27xg-f2fh](https://github.com/bpmn-io/moddle-xml/security/advisories/GHSA-7f6h-27xg-f2fh))
 * `DEPS`: update to `electron@45.2.1`
+* `DEPS`: add `@camunda8/cli@4.8.0-alpha.5`
 * `DEPS`: update to `@camunda/feel-playground@1.1.1`
 * `DEPS`: update to `@camunda/task-testing@7.1.0`
 * `DEPS`: update to `@camunda/design-system@1.4.0`

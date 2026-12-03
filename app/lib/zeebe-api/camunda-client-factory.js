@@ -22,19 +22,15 @@ const {
 
 const {
   sanitizeCamundaClientOptions,
-  isGrpcSaasUrl,
-  isRestSaasUrl,
   removeV2OrSlashes
 } = require('./utils');
 
 /**
  * @typedef {import('@camunda8/sdk/dist/c8').Camunda8} Camunda8
  * @typedef {typeof import('@camunda8/sdk').Camunda8} Camunda8Constructor
- * @typedef {import('@camunda8/sdk/dist/zeebe').ZeebeGrpcClient} ZeebeGrpcClient
  * @typedef {import('@camunda8/sdk').CamundaRestClient} CamundaRestClient
  * @typedef {import('@camunda8/sdk/dist/lib').Camunda8ClientConfiguration} Camunda8ClientConfiguration
  * @typedef {import('./endpoints').Endpoint} Endpoint
- * @typedef {'grpc'|'grpcs'|'http'|'https'} Protocol
  */
 
 /**
@@ -67,17 +63,6 @@ class CamundaClientFactory {
 
     /** @type {Endpoint} */
     this._cachedEndpoint = null;
-
-    /** @type {Protocol} */
-    this._cachedProtocol = 'grpc';
-
-    /**
-     * Whether the cached protocol is a fallback guess that no probe could
-     * verify, cf. {@link CamundaClientFactory#_getProtocol}.
-     *
-     * @type {boolean}
-     */
-    this._cachedProtocolIsFallback = false;
   }
 
   /**
@@ -86,22 +71,13 @@ class CamundaClientFactory {
    * @returns {Promise<Camunda8>}
    */
   async getCamundaClient(endpoint) {
-
-    // check the cache before protocol detection, as detection creates
-    // throwaway clients and must not run on every interaction; unverified
-    // fallback protocols are re-probed as they may stem from an unreachable
-    // cluster
-    if (this._isCacheValid(endpoint) && !this._cachedProtocolIsFallback) {
+    if (this._isCacheValid(endpoint)) {
       return this._cachedClient;
     }
 
-    const { protocol, fallback } = await this._getProtocol(endpoint);
-
     this._cachedClient?.closeAllClients();
 
-    this._cachedProtocol = protocol;
-    this._cachedProtocolIsFallback = fallback;
-    this._cachedClient = await this._createCamundaClient(endpoint, protocol);
+    this._cachedClient = await this._createCamundaClient(endpoint);
     this._cachedEndpoint = endpoint;
 
     return this._cachedClient;
@@ -110,103 +86,14 @@ class CamundaClientFactory {
   /**
    * @param {Endpoint} endpoint
    *
-   * @returns {Promise<{ zeebeGrpcClient?: ZeebeGrpcClient, camundaRestClient?: CamundaRestClient}>}
+   * @returns {Promise<{ camundaRestClient?: CamundaRestClient }>}
    */
   async getSupportedCamundaClients(endpoint) {
     const camundaClient = await this.getCamundaClient(endpoint);
 
-    if ([ 'grpc', 'grpcs' ].includes(this._cachedProtocol)) {
-      return {
-        zeebeGrpcClient: camundaClient.getZeebeGrpcApiClient()
-      };
-    }
-    else {
-      const clients = {
-        camundaRestClient: camundaClient.getCamundaRestClient(),
-      };
-      return clients;
-    }
-  }
-
-  /**
-   * Get the appropriate protocol (gRPC or REST) for the endpoint. A
-   * `fallback` protocol was not verified by a probe; the endpoint may simply
-   * be unreachable, so it must be re-probed on subsequent requests.
-   *
-   * @param {Endpoint} endpoint
-   *
-   * @returns {Promise<{ protocol: Protocol, fallback: boolean }>}
-   */
-  async _getProtocol(endpoint) {
-    const matchedProtocol = endpoint.url.match(/^(https?|grpcs?):\/\//)?.[1];
-
-    if (!matchedProtocol) {
-      return { protocol: 'grpc', fallback: false };
-    }
-
-    // Use explicit gRPC protocol from URL
-    if ([ 'grpc', 'grpcs' ].includes(matchedProtocol)) {
-      return { protocol: matchedProtocol, fallback: false };
-    }
-
-    // For SaaS, get protocol from URL
-    if (endpoint.type === ENDPOINT_TYPES.CAMUNDA_CLOUD) {
-      if (isGrpcSaasUrl(endpoint.url)) {
-        return { protocol: 'grpcs', fallback: false };
-      } else if (isRestSaasUrl(endpoint.url)) {
-        return { protocol: 'https', fallback: false };
-      }
-    }
-
-    // Test REST first, then gRPC
-    const isSecure = matchedProtocol === 'https';
-
-    const grpcProtocol = isSecure ? 'grpcs' : 'grpc';
-
-    if (await this._canConnectWithProtocol(endpoint, matchedProtocol)) {
-      return { protocol: matchedProtocol, fallback: false };
-    }
-
-    if (await this._canConnectWithProtocol(endpoint, grpcProtocol)) {
-      return { protocol: grpcProtocol, fallback: false };
-    }
-
-    // Neither protocol could be reached, the endpoint is likely down. Assume
-    // REST (the common case for http(s) endpoints) and flag it as fallback,
-    // so it is re-probed instead of trusted from the cache.
-    return { protocol: matchedProtocol, fallback: true };
-  }
-
-  /**
-   * Check if the endpoint can be connected with the specified protocol.
-   *
-   * @param {Endpoint} endpoint
-   * @param {Protocol} protocol
-   *
-   * @returns {Promise<boolean>}
-   */
-  async _canConnectWithProtocol(endpoint, protocol) {
-    let testClient;
-
-    try {
-
-      // Create a test client with the specific protocol
-      testClient = await this._createCamundaClient(endpoint, protocol);
-
-      if ([ 'grpc', 'grpcs' ].includes(protocol)) {
-        const zeebeClient = testClient.getZeebeGrpcApiClient();
-        await zeebeClient.topology();
-      } else {
-        const restClient = testClient.getCamundaRestClient();
-        await restClient.getTopology();
-      }
-
-      return true;
-    } catch (error) {
-      return false;
-    } finally {
-      testClient?.closeAllClients();
-    }
+    return {
+      camundaRestClient: camundaClient?.getCamundaRestClient()
+    };
   }
 
   /**
@@ -246,11 +133,10 @@ class CamundaClientFactory {
 
   /**
    * @param {Endpoint} endpoint
-   * @param {Protocol} protocol
    *
    * @returns {Promise<Camunda8|undefined>}
    */
-  async _createCamundaClient(endpoint, protocol) {
+  async _createCamundaClient(endpoint) {
     const {
       type,
       authType = AUTH_TYPES.NONE,
@@ -264,7 +150,7 @@ class CamundaClientFactory {
       return;
     }
 
-    const clientConfig = await this._getClientConfig(endpoint, protocol);
+    const clientConfig = await this._getClientConfig(endpoint);
 
     this._log.debug('creating client', {
       url,
@@ -276,11 +162,10 @@ class CamundaClientFactory {
 
   /**
    * @param {Endpoint} endpoint
-   * @param {Protocol} protocol
    *
    * @returns {Promise<Camunda8ClientConfiguration>}
    */
-  async _getClientConfig(endpoint, protocol) {
+  async _getClientConfig(endpoint) {
 
     const {
       type,
@@ -295,21 +180,7 @@ class CamundaClientFactory {
       clientConfig.CAMUNDA_TENANT_ID = endpoint.tenantId;
     }
 
-    switch (protocol) {
-    case 'grpc':
-    case 'grpcs':
-      clientConfig.ZEEBE_GRPC_ADDRESS = url ? overwriteProtocol(url, protocol) : '';
-      clientConfig.zeebeGrpcSettings = {
-        ZEEBE_GRPC_CLIENT_RETRY: false
-      };
-      break;
-
-    case 'http':
-    case 'https':
-    default:
-      clientConfig.ZEEBE_REST_ADDRESS = removeV2OrSlashes(url);
-      break;
-    }
+    clientConfig.ZEEBE_REST_ADDRESS = removeV2OrSlashes(url);
 
     if (authType === AUTH_TYPES.BASIC) {
       clientConfig = {
@@ -418,7 +289,7 @@ class CamundaClientFactory {
 
     return {
       ...options,
-      port: parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'grpcs:' ? '443' : '80'
+      port: parsedUrl.protocol === 'https:' ? '443' : '80'
     };
   }
 
@@ -456,22 +327,6 @@ class CamundaClientFactory {
     return cert;
   }
 
-}
-
-/**
- * Overwrite the protocol (http://, https://, etc.) from a URL.
- *
- * @example
- *
- * overwriteProtocol('https://example.com', 'grpcs') // returns 'grpcs://example.com'
- *
- * @param {string} url
- * @param {'http'|'https'|'grpc'|'grpcs'} protocol
- *
- * @returns {string}
- */
-function overwriteProtocol(url, protocol) {
-  return url.replace(/^(https?:\/\/|grpcs?:\/\/)/, protocol + '://');
 }
 
 module.exports = CamundaClientFactory;
