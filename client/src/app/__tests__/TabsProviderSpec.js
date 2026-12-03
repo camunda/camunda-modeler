@@ -9,6 +9,7 @@
  */
 
 import { expect } from 'chai';
+import * as sinon from 'sinon';
 import TabsProvider from '../TabsProvider';
 
 import Flags, {
@@ -1004,7 +1005,7 @@ describe('TabsProvider', function() {
     });
 
 
-    it('cloud-bpmn should configure element template plugin', async function() {
+    it('cloud-bpmn should configure element templates', async function() {
 
       // given
       const tabsProvider = new TabsProvider().getProvider('cloud-bpmn');
@@ -1031,14 +1032,8 @@ describe('TabsProvider', function() {
       );
 
       // then
-      const plugins = linter.getPlugins();
-
       expect(linter).to.exist;
-      expect(plugins).to.have.length(1);
-
-      const rules = plugins[0].config.rules;
-      expect(rules['element-templates/validate']).to.exist;
-      expect(rules['element-templates/validate'][1].templates).to.eql(templates);
+      expect(linter.getTemplates()).to.eql(templates);
     });
 
 
@@ -1066,29 +1061,68 @@ describe('TabsProvider', function() {
     });
 
 
-    it('cloud-bpmn plugins', async function() {
+    describe('cloud-bpmn plug-ins', function() {
 
-      // given
-      const plugin = {
-        config: {},
-        resolver: {
-          resolveConfig() {},
-          resolveRule() {}
-        }
-      };
+      const FIXTURES = '/base/src/app/linting/bpmn/__tests__/fixtures/lint-rules';
 
-      const tabsProvider = new TabsProvider().getProvider('cloud-bpmn');
+      it('should lint with plug-in lint rules', async function() {
 
-      // when
-      const linter = await tabsProvider.getLinter(
-        [ plugin ],
-        {},
-        () => {}
-      );
+        // given
+        const tabsProvider = new TabsProvider([], null, {
+          lintRules: [ { name: 'fixture', script: `${ FIXTURES }/lint-rules.js` } ]
+        });
 
-      // then
-      expect(linter).to.exist;
-      expect(linter.getPlugins()).to.have.length(2);
+        const linter = await tabsProvider.getProvider('cloud-bpmn').getLinter([], {}, () => {});
+
+        // when
+        const results = await linter.lint('plugin-rules');
+
+        // then
+        expect(results.map(({ id }) => id)).to.include('fixture/rule');
+      });
+
+
+      it('should NOT lint with client plug-in registrations', async function() {
+
+        // given
+        const plugin = {
+          config: { rules: { 'client/rule': 'error' } },
+          resolver: {
+            resolveConfig() {},
+            resolveRule() {}
+          }
+        };
+
+        const linter = await new TabsProvider().getProvider('cloud-bpmn').getLinter([ plugin ], {}, () => {});
+
+        // when
+        const results = await linter.lint('plugin-rules');
+
+        // then
+        expect(results.map(({ id }) => id)).not.to.include('client/rule');
+      });
+
+
+      it('should report plug-in lint rules that failed to load', async function() {
+
+        // given
+        const tabsProvider = new TabsProvider([], null, {
+          lintRules: [ { name: 'missing', script: `${ FIXTURES }/missing.js` } ]
+        });
+
+        const listener = sinon.spy();
+
+        tabsProvider.onLintPluginError(listener);
+
+        const linter = await tabsProvider.getProvider('cloud-bpmn').getLinter([], {}, () => {});
+
+        // when
+        await linter.lint('plugin-rules');
+
+        // then
+        expect(listener).to.have.been.calledOnceWith(sinon.match({ name: 'missing' }));
+      });
+
     });
 
 
