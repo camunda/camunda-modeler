@@ -342,6 +342,8 @@ describe('C8ctl', function() {
       [ 'request-rejected', SELF_MANAGED_ENDPOINT(), 'CLUSTER_TEMPORARILY_UNAVAILABLE', { status: 502 } ],
       [ 'request-rejected', SELF_MANAGED_ENDPOINT(), 'CLUSTER_TEMPORARILY_UNAVAILABLE', { status: 503 } ],
       [ 'request-rejected', SELF_MANAGED_ENDPOINT(), 'CLUSTER_TEMPORARILY_UNAVAILABLE', { status: 504 } ],
+      [ 'not-found', SELF_MANAGED_ENDPOINT(), 'NO_REST_API', { status: 404 } ],
+      [ 'not-found', SAAS_ENDPOINT(), 'UNKNOWN', { status: 404 } ],
       [ 'unknown', SELF_MANAGED_ENDPOINT(), 'UNKNOWN' ]
     ]) {
 
@@ -458,27 +460,20 @@ describe('C8ctl', function() {
 
 describe('createZeebeRouter', function() {
 
-  function createRouter({ rest }) {
+  function createRouter() {
     const c8ctl = {
-      canServe: (endpoint) => !/^grpc/.test(endpoint.url),
       getGatewayVersion: sinon.stub().resolves('c8ctl'),
-      deploy: sinon.stub().resolves('c8ctl'),
-      searchVariables: sinon.stub().resolves('c8ctl')
+      deploy: sinon.stub().resolves('c8ctl')
     };
 
-    const zeebeAPI = {
-      usesRest: sinon.stub().resolves(rest),
-      deploy: sinon.stub().resolves('zeebe-api')
-    };
-
-    return createZeebeRouter(c8ctl, zeebeAPI);
+    return createZeebeRouter(c8ctl);
   }
 
 
-  it('should call c8ctl for an endpoint that resolves to REST', async function() {
+  it('should call c8ctl', async function() {
 
     // given
-    const route = createRouter({ rest: true });
+    const route = createRouter();
 
     // when
     const result = await route('deploy', { endpoint: SELF_MANAGED });
@@ -488,23 +483,10 @@ describe('createZeebeRouter', function() {
   });
 
 
-  it('should call zeebe-api for a gRPC endpoint', async function() {
-
-    // given
-    const route = createRouter({ rest: false });
-
-    // when
-    const result = await route('deploy', { endpoint: { ...SELF_MANAGED, url: 'http://localhost:26500' } });
-
-    // then
-    expect(result).to.eql('zeebe-api');
-  });
-
-
   it('should check a connection through the gateway version', async function() {
 
     // given
-    const route = createRouter({ rest: true });
+    const route = createRouter();
 
     // when
     const result = await route('checkConnection', { endpoint: SELF_MANAGED });
@@ -514,16 +496,50 @@ describe('createZeebeRouter', function() {
   });
 
 
-  it('should fail a REST-only call for a gRPC endpoint', async function() {
+  for (const [ description, endpoint ] of [
+    [ 'a grpc:// URL', { ...SELF_MANAGED_ENDPOINT(), url: 'grpc://localhost:26500' } ],
+    [ 'a grpcs:// URL', { ...SELF_MANAGED_ENDPOINT(), url: 'grpcs://zeebe.example.com' } ],
+    [ 'the gRPC port', { ...SELF_MANAGED_ENDPOINT(), url: 'http://localhost:26500' } ],
+    [ 'a SaaS gRPC URL', { ...SAAS_ENDPOINT(), url: 'https://cluster-id.bru-2.zeebe.camunda.io:443' } ]
+  ]) {
+
+    it(`should reject ${ description } without a request`, async function() {
+
+      // given
+      const c8ctl = {
+        getGatewayVersion: sinon.stub(),
+        deploy: sinon.stub()
+      };
+
+      const route = createZeebeRouter(c8ctl);
+
+      // when
+      const results = [
+        await route('checkConnection', { endpoint }),
+        await route('deploy', { endpoint })
+      ];
+
+      // then
+      expect(results.map(({ success, reason }) => ({ success, reason }))).to.eql([
+        { success: false, reason: 'GRPC_URL' },
+        { success: false, reason: 'GRPC_URL' }
+      ]);
+      expect(c8ctl.getGatewayVersion).not.to.have.been.called;
+      expect(c8ctl.deploy).not.to.have.been.called;
+    });
+  }
+
+
+  it('should accept a SaaS REST URL', async function() {
 
     // given
-    const route = createRouter({ rest: false });
+    const route = createRouter();
 
     // when
-    const result = await route('searchVariables', { endpoint: { ...SELF_MANAGED, url: 'grpc://localhost:26500' } });
+    const result = await route('checkConnection', { endpoint: SAAS_ENDPOINT() });
 
     // then
-    expect(result).to.eql({ success: false, reason: 'UNKNOWN' });
+    expect(result).to.eql('c8ctl');
   });
 
 });

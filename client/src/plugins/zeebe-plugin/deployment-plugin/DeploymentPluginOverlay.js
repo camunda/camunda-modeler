@@ -26,8 +26,6 @@ import {
 } from './DeploymentNotifications';
 
 
-import { getGRPCErrorCode } from '../shared/util';
-
 import { getResourceType } from '../../../app/zeebe/util';
 
 import { ENGINES } from '../../../util/Engines';
@@ -147,10 +145,7 @@ export default function DeploymentPluginOverlay(props) {
         });
       } else {
         emit('deployment.error', {
-          error: {
-            ...deploymentResult.response,
-            code: getGRPCErrorCode(deploymentResult.response)
-          },
+          error: deploymentResult.response,
           context,
           targetType: endpoint.targetType,
           deployedTo: {

@@ -1011,7 +1011,7 @@ function createMockEndpoint(overrides = {}) {
     id: 'foo',
     camundaCloudClientId: 'bar',
     camundaCloudClientSecret: 'baz',
-    camundaCloudClusterUrl: 'https://my-cluster-id.bru-2.zeebe.camunda.io:443',
+    camundaCloudClusterUrl: 'https://bru-2.zeebe.camunda.io/my-cluster-id',
     ...overrides
   };
 }
