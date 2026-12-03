@@ -6,6 +6,8 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 
 ___Note:__ Yet to be released changes appear here._
 
+* `FIX`: do not color Camunda 7 tabs like Camunda 8 project tabs ([#5559](https://github.com/camunda/camunda-modeler/issues/5559))
+
 ## 5.54.0
 
 * `FEAT`: rework the start page ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))

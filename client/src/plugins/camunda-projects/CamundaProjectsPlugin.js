@@ -15,6 +15,7 @@ import CamundaProjectsStatusBar from './CamundaProjectsStatusBar';
 import CamundaProjectsDeploymentPlugin from './CamundaProjectsDeploymentPlugin';
 import CamundaProjectsStartInstancePlugin from './CamundaProjectsStartInstancePlugin';
 import { ResourcesProviderModule } from './ResourcesProvider';
+import { CAMUNDA_PROJECT_TAB_TYPES } from './constants';
 
 import { getTabGroupColors } from '../../app/primitives/TabLinks';
 import { utmTag } from '../../util/utmTag';
@@ -198,7 +199,9 @@ export default function CamundaProjectsPlugin(props) {
 
   const tabGroups = useMemo(() => {
     return tabs.reduce((tabGroups, tab) => {
-      if (!tab.file) {
+
+      // only Camunda 8 tabs can be part of a Camunda project
+      if (!tab.file || !CAMUNDA_PROJECT_TAB_TYPES.includes(tab.type)) {
         return {
           ...tabGroups,
           [ tab.id ]: null
