@@ -37,10 +37,51 @@ const DIAGRAM_FILE = {
   contents: '<?xml version="1.0" encoding="UTF-8"?>'
 };
 
+const DECISION_FILE = {
+  name: 'foo.dmn',
+  uri: 'file:///C:/camunda-project/foo.dmn',
+  path: 'C://camunda-project/foo.dmn',
+  dirname: 'C://camunda-project',
+  contents: '<?xml version="1.0" encoding="UTF-8"?>'
+};
+
+const FORM_FILE = {
+  name: 'foo.form',
+  uri: 'file:///C:/camunda-project/foo.form',
+  path: 'C://camunda-project/foo.form',
+  dirname: 'C://camunda-project',
+  contents: '{}'
+};
+
+const RPA_FILE = {
+  name: 'foo.rpa',
+  uri: 'file:///C:/camunda-project/foo.rpa',
+  path: 'C://camunda-project/foo.rpa',
+  dirname: 'C://camunda-project',
+  contents: '{}'
+};
+
 const CAMUNDA_PROJECT_ITEMS = [
   { file: CAMUNDA_PROJECT_FILE, metadata: { type: 'camundaProject' } },
   { file: DIAGRAM_FILE, metadata: { type: 'bpmn' } }
 ];
+
+const ALL_CAMUNDA_PROJECT_ITEMS = [
+  ...CAMUNDA_PROJECT_ITEMS,
+  { file: DECISION_FILE, metadata: { type: 'dmn' } },
+  { file: FORM_FILE, metadata: { type: 'form' } },
+  { file: RPA_FILE, metadata: { type: 'rpa' } }
+];
+
+const FILES_BY_TAB_TYPE = {
+  'bpmn': DIAGRAM_FILE,
+  'dmn': DECISION_FILE,
+  'form': FORM_FILE,
+  'cloud-bpmn': DIAGRAM_FILE,
+  'cloud-dmn': DECISION_FILE,
+  'cloud-form': FORM_FILE,
+  'rpa': RPA_FILE
+};
 
 const CLOUD_TAB = { id: 'cloud', type: 'cloud-bpmn', file: DIAGRAM_FILE };
 const PLATFORM_TAB = { id: 'platform', type: 'bpmn', file: {} };
@@ -324,6 +365,138 @@ describe('<CamundaProjectsPlugin>', function() {
         });
       });
     });
+
+
+    describe('Camunda project', function() {
+
+      let onItemsChanged;
+
+      afterEach(function() {
+
+        // reset module-level state so it does not leak into subsequent tests
+        if (onItemsChanged) {
+          act(() => onItemsChanged(null, []));
+        }
+
+        onItemsChanged = null;
+      });
+
+      function createPluginInCamundaProject(props) {
+        const plugin = createCamundaProjectsPlugin({
+          ...props,
+          _getGlobal: createGlobals({
+            backend: {
+              on(event, callback) {
+                if (event === 'file-context:changed') {
+                  onItemsChanged = callback;
+                }
+
+                return { cancel() {} };
+              },
+              send() {}
+            }
+          })
+        });
+
+        act(() => onItemsChanged(null, ALL_CAMUNDA_PROJECT_ITEMS));
+
+        return plugin;
+      }
+
+      function createTab(type) {
+        return {
+          id: type,
+          type,
+          file: FILES_BY_TAB_TYPE[ type ]
+        };
+      }
+
+
+      [
+        'cloud-bpmn',
+        'cloud-dmn',
+        'cloud-form',
+        'rpa'
+      ].forEach(type => {
+
+        it(`should group <${ type }> tab`, async function() {
+
+          // given
+          const triggerAction = sinon.spy();
+
+          const { emit } = createPluginInCamundaProject({ triggerAction });
+
+          // when
+          act(() => emit('app.tabsChanged', { tabs: [ createTab(type) ] }));
+
+          // then
+          await waitFor(() => {
+            expect(triggerAction).to.have.been.calledWith('set-tab-groups', {
+              [ type ]: CAMUNDA_PROJECT_FILE.path
+            });
+          });
+        });
+
+      });
+
+
+      [
+        'bpmn',
+        'dmn',
+        'form'
+      ].forEach(type => {
+
+        it(`should NOT group <${ type }> tab`, async function() {
+
+          // given
+          const triggerAction = sinon.spy();
+
+          const { emit } = createPluginInCamundaProject({ triggerAction });
+
+          // when
+          act(() => emit('app.tabsChanged', { tabs: [ createTab(type) ] }));
+
+          // then
+          await waitFor(() => {
+            expect(triggerAction).to.have.been.calledWith('set-tab-groups', {
+              [ type ]: null
+            });
+          });
+
+          expect(triggerAction).not.to.have.been.calledWith('set-tab-groups', {
+            [ type ]: CAMUNDA_PROJECT_FILE.path
+          });
+        });
+
+      });
+
+
+      it('should only group Camunda 8 tabs of the same file', async function() {
+
+        // given
+        const triggerAction = sinon.spy();
+
+        const { emit } = createPluginInCamundaProject({ triggerAction });
+
+        // when
+        act(() => emit('app.tabsChanged', {
+          tabs: [
+            { id: 'camunda-8', type: 'cloud-bpmn', file: DIAGRAM_FILE },
+            { id: 'camunda-7', type: 'bpmn', file: DIAGRAM_FILE }
+          ]
+        }));
+
+        // then
+        await waitFor(() => {
+          expect(triggerAction).to.have.been.calledWith('set-tab-groups', {
+            'camunda-8': CAMUNDA_PROJECT_FILE.path,
+            'camunda-7': null
+          });
+        });
+      });
+
+    });
+
   });
 
 
@@ -430,6 +603,12 @@ function createFileSystem(existingPaths = []) {
 }
 
 function createGlobals({
+  backend = {
+    on() {
+      return { cancel() {} };
+    },
+    send() {}
+  },
   dialog = { showOpenFilesDialog: sinon.stub().resolves([ '/project' ]) },
   fileSystem = createFileSystem()
 } = {}) {
@@ -439,12 +618,7 @@ function createGlobals({
     } else if (name === 'fileSystem') {
       return fileSystem;
     } else if (name === 'backend') {
-      return {
-        on() {
-          return { cancel() {} };
-        },
-        send() {}
-      };
+      return backend;
     } else if (name === 'deployment') {
       return new Deployment({
         async getConnectionForTab() {

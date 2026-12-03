@@ -20,6 +20,7 @@ import CamundaProjectIcon from 'icons/file-types/CamundaProject.svg';
 import DeploymentPluginOverlay from '../zeebe-plugin/deployment-plugin/DeploymentPluginOverlay';
 
 import { getSuccessNotification } from './CamundaProjectsDeploymentNotifications';
+import { CAMUNDA_PROJECT_TAB_TYPES } from './constants';
 
 export default function CamundaProjectsDeploymentPlugin(props) {
   const {
@@ -159,7 +160,7 @@ export default function CamundaProjectsDeploymentPlugin(props) {
 }
 
 function canDeployTab(tab) {
-  return tab && [ 'cloud-bpmn', 'cloud-dmn', 'cloud-form', 'rpa' ].includes(tab.type);
+  return tab && CAMUNDA_PROJECT_TAB_TYPES.includes(tab.type);
 }
 
 export function canDeployItem(item) {

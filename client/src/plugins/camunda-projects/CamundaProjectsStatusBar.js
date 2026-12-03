@@ -22,6 +22,8 @@ import { Overlay, Section } from '../../shared/ui';
 
 import { utmTag } from '../../util/utmTag';
 
+import { CAMUNDA_PROJECT_TAB_TYPES } from './constants';
+
 import CamundaProjectIcon from '../../../resources/icons/file-types/CamundaProject.svg';
 import ErrorIcon from '../../../resources/icons/Error.svg';
 
@@ -210,12 +212,5 @@ function isCamundaProjectAllowed(tab) {
     return false;
   }
 
-  const { type } = tab;
-
-  return [
-    'cloud-bpmn',
-    'cloud-dmn',
-    'cloud-form',
-    'rpa'
-  ].includes(type);
+  return CAMUNDA_PROJECT_TAB_TYPES.includes(tab.type);
 }
