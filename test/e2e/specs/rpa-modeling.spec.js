@@ -120,7 +120,7 @@ test.describe('RPA modeling (Camunda 8)', function() {
 
   test('should expose the worker status and test-script controls', async function({ launch }) {
 
-    // given a new RPA script (no worker running)
+    // given a new RPA script (no worker API token configured)
     const app = await launch({});
 
     const editor = new Modeler(app).rpaEditor;
@@ -129,8 +129,8 @@ test.describe('RPA modeling (Camunda 8)', function() {
     await app.menu('RPA script (Camunda 8)');
     await editor.waitForLoad();
 
-    // then the status bar shows the (disconnected) worker status and the test button
-    await expect(editor.workerStatusButton()).toContainText('not connected');
+    // then the status bar asks for the worker API token and shows the test button
+    await expect(editor.workerStatusButton()).toContainText('API token required');
     await expect(editor.testButton()).toBeVisible();
 
     // when clicking the worker status, the configuration dialog opens
