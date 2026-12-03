@@ -30,6 +30,8 @@ import paletteTracking from 'bpmn-js-tracking/lib/features/palette';
 
 import { BpmnImprovedCanvasModule } from '../../bpmn/modeler/features/improved-canvas';
 
+import workerVariableResolverModule from './features/variable-resolver';
+
 import Flags, {
   DISABLE_ADJUST_ORIGIN,
 } from '../../../../util/Flags';
@@ -78,6 +80,7 @@ CloudBpmnModeler.prototype._modules = [
   globalClipboardModule,
   handToolOnSpaceModule,
   propertiesPanelKeyboardBindingsModule,
+  workerVariableResolverModule,
   lintingAnnotationsModule,
   agentConfigAutofillModule,
   bpmnJSTracking,
