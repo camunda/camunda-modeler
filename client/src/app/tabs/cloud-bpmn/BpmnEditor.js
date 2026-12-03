@@ -62,6 +62,8 @@ import getBpmnWindowMenu from '../bpmn/getBpmnWindowMenu';
 
 import * as css from './BpmnEditor.css';
 
+import TabBreadcrumbs from '../TabBreadcrumbs';
+
 import { svgToImage } from '@bpmn-io/svg-to-image';
 
 import applyDefaultTemplates from '../bpmn-shared/modeler/features/apply-default-templates/applyDefaultTemplates';
@@ -735,6 +737,12 @@ export class BpmnEditor extends CachedComponent {
   }
 
   async importXML(xml) {
+    let importDone;
+
+    this.pendingImport = new Promise(resolve => {
+      importDone = resolve;
+    });
+
     this.setState({
       importing: true
     });
@@ -752,8 +760,14 @@ export class BpmnEditor extends CachedComponent {
       warnings = err.warnings;
     }
 
-    if (this._isMounted) {
-      this.handleImport(error, warnings);
+    try {
+      if (this._isMounted) {
+        await this.handleImport(error, warnings);
+      }
+    } finally {
+      this.pendingImport = null;
+
+      importDone();
     }
   }
 
@@ -766,6 +780,39 @@ export class BpmnEditor extends CachedComponent {
     } = this.getCached();
 
     return modeler;
+  }
+
+  /**
+   * Select element with given ID and scroll it into view.
+   *
+   * @param {string} id
+   */
+  async selectElement(id) {
+
+    // a tab just (re-)opened may still be importing
+    if (this.pendingImport) {
+      await this.pendingImport;
+    }
+
+    const modeler = this.getModeler();
+
+    const element = modeler.get('elementRegistry').get(id);
+
+    if (!element) {
+      return;
+    }
+
+    const canvas = modeler.get('canvas');
+
+    const root = canvas.findRoot(element);
+
+    if (root && root !== canvas.getRootElement()) {
+      canvas.setRootElement(root);
+    }
+
+    canvas.scrollToElement(element);
+
+    modeler.get('selection').select(element);
   }
 
   commitPendingEdits() {
@@ -911,6 +958,10 @@ export class BpmnEditor extends CachedComponent {
       };
     }
 
+    if (action === 'selectElement') {
+      return this.selectElement(context.id);
+    }
+
     if (action === 'showLintError') {
       this.getModeler().get('linting').showError(context);
 
@@ -1049,7 +1100,9 @@ export class BpmnEditor extends CachedComponent {
             ref={ this.ref }
             onFocus={ this.handleChanged }
             onContextMenu={ this.handleContextMenu }
-          ></div>
+          >
+            <TabBreadcrumbs />
+          </div>
 
           <SidePanelGroup panelIds={ [ 'variablesSidePanel', 'sidePanel' ] } layout={ layout } onLayoutChanged={ this.handleLayoutChange }>
             <SidePanelConsumer panelId="variablesSidePanel">

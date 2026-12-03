@@ -57,6 +57,8 @@ import getDmnWindowMenu from '../dmn/getDmnWindowMenu';
 
 import * as css from '../dmn/DmnEditor.css';
 
+import TabBreadcrumbs from '../TabBreadcrumbs';
+
 import { svgToImage } from '@bpmn-io/svg-to-image';
 
 import Metadata from '../../../util/Metadata';
@@ -977,6 +979,7 @@ export class DmnEditor extends CachedComponent {
             <div className="top">
               <Button id="button-edit-drd" variant="secondary" size="sm" onClick={ this.handleEditDrdClick }>Edit DRD</Button>
               <Button id="button-toggle-overview" variant="secondary" size="sm" onClick={ this.toggleOverview }>{ overviewOpen ? 'Close' : 'Open' } overview</Button>
+              <TabBreadcrumbs inline />
             </div>
           )
         }
@@ -1003,6 +1006,7 @@ export class DmnEditor extends CachedComponent {
             onFocus={ this.handleChanged }
             onBlur={ this.handleChanged }
             ref={ this.ref }>
+            { isDrd && <TabBreadcrumbs /> }
           </div>
 
           {

@@ -9,10 +9,18 @@
  */
 
 export class ResourcesProvider {
-  constructor(resourceLoader, camundaProjects) {
+  constructor(resourceLoader, camundaProjects, eventBus) {
     this._camundaProjects = camundaProjects;
 
     resourceLoader.register(this);
+
+    eventBus.on('resources.drilldown', ({ element, resource }) => {
+      if (!resource.filePath) {
+        return;
+      }
+
+      camundaProjects.drilldown({ element, path: resource.filePath });
+    });
   }
 
   getResources() {
@@ -35,7 +43,7 @@ export class ResourcesProvider {
   }
 }
 
-ResourcesProvider.$inject = [ 'resources.resourceLoader', 'camundaProjects' ];
+ResourcesProvider.$inject = [ 'resources.resourceLoader', 'camundaProjects', 'eventBus' ];
 
 export const ResourcesProviderModule = {
   __init__: [ 'resourcesProvider' ],
@@ -43,7 +51,7 @@ export const ResourcesProviderModule = {
 };
 
 /**
- * @param {{ metadata: { ids: string[] } }} item
+ * @param {{ file: { path: string }, metadata: Object }} item
  */
 function handleBpmnItem(item) {
   const metadata = item.metadata;
@@ -51,12 +59,13 @@ function handleBpmnItem(item) {
   return metadata.processes.map((process) => ({
     name: process.name,
     type: 'bpmnProcess',
-    processId: process.id
+    processId: process.id,
+    filePath: item.file.path
   }));
 }
 
 /**
- * @param {{ metadata: { ids: string[] } }} item
+ * @param {{ file: { path: string }, metadata: Object }} item
  */
 function handleDmnItem(item) {
   const metadata = item.metadata;
@@ -64,12 +73,13 @@ function handleDmnItem(item) {
   return metadata.decisions.map((decision) => ({
     name: decision.name,
     type: 'dmnDecision',
-    decisionId: decision.id
+    decisionId: decision.id,
+    filePath: item.file.path
   }));
 }
 
 /**
- * @param {{ metadata: { ids: string[] } }} item
+ * @param {{ file: { path: string }, metadata: Object }} item
  */
 function handleFormItem(item) {
   const metadata = item.metadata;
@@ -77,6 +87,7 @@ function handleFormItem(item) {
   return metadata.forms.map((form) => ({
     name: form.name,
     type: 'form',
-    formId: form.id
+    formId: form.id,
+    filePath: item.file.path
   }));
 }

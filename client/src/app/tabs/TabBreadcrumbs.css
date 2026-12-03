@@ -1,0 +1,22 @@
+:local(.TabBreadcrumbs) {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  z-index: 10;
+  display: flex;
+  pointer-events: none;
+
+  & > * {
+    pointer-events: auto;
+  }
+
+  &:empty {
+    display: none;
+  }
+
+  &.tab-breadcrumbs--inline {
+    position: static;
+    min-width: 0;
+  }
+}

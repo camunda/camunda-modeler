@@ -15,6 +15,8 @@ import React from 'react';
 
 import { act, fireEvent, render, waitFor } from '@testing-library/react';
 
+import { ResourceDrilldownModule } from 'camunda-bpmn-js/lib/camunda-cloud/features/external-resources';
+
 import CamundaProjectsPlugin from '../CamundaProjectsPlugin';
 
 import { Slot, SlotFillRoot } from '../../../app/slot-fill';
@@ -45,6 +47,23 @@ const CAMUNDA_PROJECT_ITEMS = [
 const CLOUD_TAB = { id: 'cloud', type: 'cloud-bpmn', file: DIAGRAM_FILE };
 const PLATFORM_TAB = { id: 'platform', type: 'bpmn', file: {} };
 const EMPTY_TAB = { id: 'empty', type: 'cloud-bpmn', file: null };
+
+const CHILD_FILE = {
+  name: 'child.bpmn',
+  uri: 'file:///C:/camunda-project/child.bpmn',
+  path: 'C://camunda-project/child.bpmn',
+  dirname: 'C://camunda-project',
+  contents: '<?xml version="1.0" encoding="UTF-8"?>'
+};
+
+const CHILD_TAB = { id: 'child', type: 'cloud-bpmn', file: CHILD_FILE };
+
+const CALL_ACTIVITY = {
+  id: 'CallActivity_1',
+  businessObject: {
+    get: () => 'Call child'
+  }
+};
 
 
 describe('<CamundaProjectsPlugin>', function() {
@@ -304,6 +323,106 @@ describe('<CamundaProjectsPlugin>', function() {
   });
 
 
+  describe('drilldown', function() {
+
+    it('should add drilldown module', function() {
+
+      // given
+      const { emit } = createCamundaProjectsPlugin();
+
+      // when
+      const config = configureModeler(emit);
+
+      // then
+      expect(config.additionalModules).to.include(ResourceDrilldownModule);
+    });
+
+
+    it('should open linked file', async function() {
+
+      // given
+      const triggerAction = sinon.stub().resolves();
+
+      const { emit } = createCamundaProjectsPlugin({ triggerAction });
+
+      const helper = getCamundaProjectsHelper(configureModeler(emit));
+
+      // when
+      await act(() => helper.drilldown({ element: CALL_ACTIVITY, path: CHILD_FILE.path }));
+
+      // then
+      expect(triggerAction).to.have.been.calledWith('open-diagram', { path: CHILD_FILE.path });
+    });
+
+
+    it('should show breadcrumbs in linked file', async function() {
+
+      // given
+      const { container } = await drilldownIntoChild();
+
+      // then
+      expect(getBreadcrumbs(container)).to.eql([ 'foo', 'Call child', 'child' ]);
+    });
+
+
+    it('should NOT show breadcrumbs in parent file', async function() {
+
+      // given
+      const { container, emit } = await drilldownIntoChild();
+
+      // when
+      act(() => emit('app.activeTabChanged', { activeTab: CLOUD_TAB }));
+
+      // then
+      expect(getBreadcrumbs(container)).to.be.empty;
+    });
+
+
+    it('should open parent file from breadcrumbs', async function() {
+
+      // given
+      const { getByText, triggerAction } = await drilldownIntoChild();
+
+      triggerAction.resetHistory();
+
+      // when
+      await act(async () => fireEvent.click(getByText('foo')));
+
+      // then
+      expect(triggerAction).to.have.been.calledOnceWith('open-diagram', { path: DIAGRAM_FILE.path });
+    });
+
+
+    it('should select linked element from breadcrumbs', async function() {
+
+      // given
+      const { getByText, triggerAction } = await drilldownIntoChild();
+
+      // when
+      await act(async () => fireEvent.click(getByText('Call child')));
+
+      // then
+      expect(triggerAction).to.have.been.calledWith('selectElement', { id: 'CallActivity_1' });
+    });
+
+
+    it('should forget breadcrumbs when linked file is closed', async function() {
+
+      // given
+      const { container, emit } = await drilldownIntoChild();
+
+      act(() => emit('app.tabsChanged', { tabs: [ CLOUD_TAB ] }));
+
+      // when
+      act(() => emit('app.activeTabChanged', { activeTab: CHILD_TAB }));
+
+      // then
+      expect(getBreadcrumbs(container)).to.be.empty;
+    });
+
+  });
+
+
   describe('set-tab-groups dispatch', function() {
 
     it('should dispatch set-tab-groups with the full tab group map', async function() {
@@ -516,6 +635,9 @@ function createCamundaProjectsPlugin(props = {}) {
 
   const result = render(<SlotFillRoot>
     <Slot name="status-bar__file" />
+    <div className="tab-breadcrumbs">
+      <Slot name="tab-breadcrumbs" />
+    </div>
     <CamundaProjectsPlugin
       _getFromApp={ _getFromApp }
       _getGlobal={ _getGlobal }
@@ -530,4 +652,44 @@ function createCamundaProjectsPlugin(props = {}) {
     ...result,
     emit
   };
+}
+
+function configureModeler(emit) {
+  const middlewares = [];
+
+  emit('bpmn.modeler.configure', { middlewares, tab: CLOUD_TAB });
+
+  return middlewares.reduce((config, middleware) => middleware(config), {});
+}
+
+function getCamundaProjectsHelper(config) {
+  const [ , helper ] = config.additionalModules.find(module => module.camundaProjects).camundaProjects;
+
+  return helper;
+}
+
+async function drilldownIntoChild() {
+  const triggerAction = sinon.stub().resolves();
+
+  const plugin = createCamundaProjectsPlugin({ triggerAction });
+
+  const { emit } = plugin;
+
+  act(() => emit('app.tabsChanged', { tabs: [ CLOUD_TAB, CHILD_TAB ] }));
+  act(() => emit('app.activeTabChanged', { activeTab: CLOUD_TAB }));
+
+  const helper = getCamundaProjectsHelper(configureModeler(emit));
+
+  await act(() => helper.drilldown({ element: CALL_ACTIVITY, path: CHILD_FILE.path }));
+
+  act(() => emit('app.activeTabChanged', { activeTab: CHILD_TAB }));
+
+  return {
+    ...plugin,
+    triggerAction
+  };
+}
+
+function getBreadcrumbs(container) {
+  return Array.from(container.querySelectorAll('.tab-breadcrumbs .crumb-label')).map(label => label.textContent);
 }

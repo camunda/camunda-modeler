@@ -22,6 +22,8 @@ import { Loader } from '../../primitives';
 
 import * as css from './FormEditor.css';
 
+import TabBreadcrumbs from '../TabBreadcrumbs';
+
 import { getFormEditMenu } from './getFormEditMenu';
 
 import { getFormWindowMenu } from './getFormWindowMenu';
@@ -637,6 +639,8 @@ export class FormEditor extends CachedComponent {
     return (
       <div className={ css.FormEditor }>
         <Loader hidden={ !importing } />
+
+        <TabBreadcrumbs inline />
 
         <div
           className="form"

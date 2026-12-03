@@ -1,0 +1,99 @@
+:local(.ResourceBreadcrumbs) {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--foreground);
+  background-color: var(--background);
+  border: solid 1px var(--neutral-border-strong);
+  border-radius: var(--radius);
+
+  /* single line, so elements placed below can rely on its height */
+  ol {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* flatten, so crumb parts shrink against each other across the trail */
+  li {
+    display: contents;
+    white-space: nowrap;
+  }
+
+  li + li::before {
+    content: '\203A';
+    flex: none;
+    padding: 0 6px;
+    color: var(--neutral-foreground-subtle, var(--foreground));
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: none;
+
+    &:hover .crumb-label,
+    &:focus-visible .crumb-label {
+      text-decoration: underline;
+    }
+  }
+
+  .crumb-label {
+    min-width: 0;
+    max-width: 160px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .crumb-icon {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-right: 3px;
+  }
+
+  .crumb-file {
+    color: var(--link-color);
+  }
+
+  .crumb-in {
+    flex: none;
+    padding: 0 4px;
+    color: var(--neutral-foreground-subtle, var(--foreground));
+  }
+
+  .crumb-element,
+  .crumb-more {
+    color: var(--neutral-foreground-subtle, var(--foreground));
+  }
+
+  /* when space runs out, element names shrink before file names */
+  .crumb-element {
+    flex-shrink: 8;
+  }
+
+  .crumb-more {
+    flex: none;
+  }
+
+  .crumb-current {
+    font-weight: 600;
+
+    .crumb-label {
+      flex: none;
+    }
+  }
+}

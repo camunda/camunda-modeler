@@ -12,6 +12,10 @@
     overflow-y: auto;
   }
 
+  & > .tab-breadcrumbs {
+    padding: 10px;
+  }
+
   .form {
     display: flex;
     flex: 1;
