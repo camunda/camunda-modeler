@@ -329,7 +329,7 @@ function tabNeedsConnection(tab) {
 }
 
 /**
- * Checks if the endpoint is a local address (localhost, 127.0.0.1, etc.).
+ * Checks if the endpoint is a local address (localhost, 127.0.0.1, [::1], etc.).
  *
  * @param {string} endpoint - The endpoint URL
  * @returns {boolean} - True if local, false otherwise
@@ -345,7 +345,9 @@ function isLocalEndpoint(endpoint) {
 
     return hostname === 'localhost' ||
            hostname === '127.0.0.1' ||
-           hostname === '0.0.0.0';
+           hostname === '0.0.0.0' ||
+           hostname === '[::1]' ||
+           hostname === '[::]';
   } catch {
 
     // Invalid URL
