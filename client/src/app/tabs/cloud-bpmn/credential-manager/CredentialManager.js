@@ -447,7 +447,7 @@ export default class CredentialManager extends PureComponent {
   };
 
   handleCredentialEditorError = (error) => {
-    log('credential editor error', error);
+    this.props.onError({ error });
   };
 
   getUsedConfigurationTemplates() {

@@ -918,6 +918,24 @@ describe('<CredentialManager>', function() {
   });
 
 
+  it('should report an error when loading saved values fails', async function() {
+
+    // given
+    const error = new Error('network error');
+    const getClusterVariable = sinon.stub().rejects(error);
+    const zeebeApi = createZeebeApi({ getClusterVariable });
+    const { eventBus, onError } = renderManager({ zeebeApi });
+
+    // when
+    eventBus.fire('configuration.edit', createEvent({ instance: { name: 'MY_CRED', metadata: INSTANCE_METADATA } }));
+
+    // then
+    await waitFor(() => {
+      expect(onError).to.have.been.calledOnceWith({ error });
+    });
+  });
+
+
   it('should open the upgrade modal on configuration.upgrade', async function() {
 
     // given
