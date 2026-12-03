@@ -14,13 +14,13 @@ import debug from 'debug';
 
 import { getBusinessObject, is } from 'bpmn-js/lib/util/ModelUtil';
 
-import {
-  CredentialModal,
-  getInitialFieldValues,
-  getVisibleProperties,
-  buildConfig,
-  toFieldValues
-} from '../../../modals/credentials';
+import { TooltipProvider } from '@camunda/design-system';
+
+import { CredentialEditorController } from '@bpmn-io/credential-editor';
+
+import '@bpmn-io/credential-editor/assets/credential-editor.css';
+
+import { KeyboardInteractionTrap } from '../../../../shared/ui/trap';
 
 import { EventsContext } from '../../../EventsContext';
 
@@ -41,22 +41,6 @@ const log = debug('CredentialManager');
  * @property {string} [icon] - configuration-template icon contents
  */
 
-/**
- * @typedef {Object} ConfigurationTemplate
- * @property {string} id
- * @property {number} version
- * @property {Array<Object>} properties
- */
-
-/**
- * @typedef {Object} ChooserEvent
- * @property {Object} element - the diagram element that owns the binding
- * @property {Object} property - the Configuration property being edited
- * @property {ConfigurationInstance} [instance] - the currently bound credential, if any
- * @property {string} configurationTemplate - configuration template ID
- * @property {number} configurationTemplateVersion - minimum template version required
- */
-
 const CONFIGURATION_UNAVAILABLE_MESSAGES = {
   offline: 'Connect to Camunda to manage credentials.',
   unsupportedProtocol: 'Credentials require a REST connection to Camunda. The current connection uses gRPC.',
@@ -66,6 +50,8 @@ const CONFIGURATION_UNAVAILABLE_MESSAGES = {
 const SUPPORTED_PROTOCOL = 'rest';
 
 const SEARCH_PAGE_SIZE = 100;
+
+const CHOOSER_SERVICES = [ 'eventBus', 'configurationInstances', 'configurationTemplates' ];
 
 const CREDENTIAL_REFERENCE_PREFIX = '=camunda.vars.env.';
 
@@ -79,8 +65,8 @@ const CREDENTIAL_UPDATE_FORBIDDEN_MESSAGE =
 
 /**
  * Hosts the element-template credential chooser for a cloud BPMN tab: feeds the
- * `configurationInstances` registry from the connected cluster and drives the
- * create / edit / upgrade modal in response to the chooser's eventBus events.
+ * `configurationInstances` registry from the connected cluster and connects the
+ * shared credential editor to it.
  */
 export default class CredentialManager extends PureComponent {
 
@@ -89,7 +75,9 @@ export default class CredentialManager extends PureComponent {
   constructor(props) {
     super(props);
 
-    this.state = { modal: null };
+    this.state = { editorOpen: false };
+
+    this.host = this.createHost();
 
     this.updateConfigurationInstancesDebounced = debounce(() => this.updateConfigurationInstances());
     this._configurationUpdatePromise = null;
@@ -101,9 +89,6 @@ export default class CredentialManager extends PureComponent {
   componentDidMount() {
     const eventBus = this.getService('eventBus');
 
-    eventBus.on('configuration.create', this.handleConfigurationCreate);
-    eventBus.on('configuration.edit', this.handleConfigurationEdit);
-    eventBus.on('configuration.upgrade', this.handleConfigurationUpgrade);
     eventBus.on('import.done', this.updateConfigurationInstancesDebounced);
     eventBus.on('elementTemplates.changed', this.updateConfigurationInstancesDebounced);
     eventBus.on('elements.changed', this.handleElementsChanged);
@@ -119,9 +104,6 @@ export default class CredentialManager extends PureComponent {
   componentWillUnmount() {
     const eventBus = this.getService('eventBus');
 
-    eventBus.off('configuration.create', this.handleConfigurationCreate);
-    eventBus.off('configuration.edit', this.handleConfigurationEdit);
-    eventBus.off('configuration.upgrade', this.handleConfigurationUpgrade);
     eventBus.off('import.done', this.updateConfigurationInstancesDebounced);
     eventBus.off('elementTemplates.changed', this.updateConfigurationInstancesDebounced);
     eventBus.off('elements.changed', this.handleElementsChanged);
@@ -374,6 +356,84 @@ export default class CredentialManager extends PureComponent {
     this.updateConfigurationInstancesDebounced();
   };
 
+  /**
+   * Connect the credential editor to the cluster the tab is connected to.
+   *
+   * @returns {import('@bpmn-io/credential-editor').CredentialHost}
+   */
+  createHost() {
+    const write = async (operation, forbiddenMessage, fallbackMessage) => {
+      const endpoint = await this.getEndpoint();
+
+      if (!endpoint) {
+        throw new Error('No connection to Camunda 8.');
+      }
+
+      const result = await operation(endpoint);
+
+      if (!result.success) {
+        throw new Error(result.reason === 'FORBIDDEN' ? forbiddenMessage : result.reason || fallbackMessage);
+      }
+    };
+
+    return {
+      getCredential: async name => {
+        const endpoint = await this.getEndpoint();
+
+        if (!endpoint) {
+          throw new Error('No connection to Camunda 8.');
+        }
+
+        const result = await this.props.zeebeApi.getClusterVariable({ endpoint }, name);
+
+        if (!result.success) {
+          throw new Error(result.reason || 'Could not read the credential.');
+        }
+
+        return { value: result.response.value };
+      },
+
+      createCredential: ({ name, value, metadata }) => write(
+        endpoint => this.props.zeebeApi.createClusterVariable(
+          { endpoint },
+          { name, value, kind: CREDENTIAL_VARIABLE_KIND, metadata }
+        ),
+        CREDENTIAL_CREATE_FORBIDDEN_MESSAGE,
+        'Could not create the credential.'
+      ),
+
+      updateCredential: ({ name, value, metadata }) => write(
+        endpoint => this.props.zeebeApi.updateClusterVariable({ endpoint }, name, { value, metadata }),
+        CREDENTIAL_UPDATE_FORBIDDEN_MESSAGE,
+        'Could not update the credential.'
+      ),
+
+      getSecretReferences: async () => {
+        const endpoint = await this.getEndpoint();
+
+        if (!endpoint) {
+          return null;
+        }
+
+        const result = await this.props.zeebeApi.listSecrets({ endpoint });
+
+        return result.success && result.response ? result.response.references : null;
+      }
+    };
+  }
+
+  handleSaved = ({ instance }) => {
+    this.refreshSavedInstance(instance);
+  };
+
+  handleEditorOpenChange = (editorOpen) => {
+    this.setState({ editorOpen });
+  };
+
+  handleCredentialEditorError = (error) => {
+    this.props.onError({ error });
+  };
+
   getUsedConfigurationTemplates() {
     const elementRegistry = this.getService('elementRegistry', false);
 
@@ -381,251 +441,6 @@ export default class CredentialManager extends PureComponent {
       elementRegistry ? elementRegistry.getAll() : [],
       this.getService('elementTemplates', false)
     );
-  }
-
-  handleConfigurationCreate = (event) => {
-    this.openModal('create', event);
-  };
-
-  handleConfigurationEdit = (event) => {
-    this.openModal('edit', event);
-  };
-
-  handleConfigurationUpgrade = (event) => {
-    this.openModal('upgrade', event);
-  };
-
-  /**
-   * Open the credential modal, seeding it with the existing credential's values
-   * when editing or upgrading.
-   *
-   * @param {'create'|'edit'|'upgrade'} mode
-   * @param {ChooserEvent} event
-   */
-  async openModal(mode, event) {
-    const configurationTemplate = this.getConfigurationTemplate(event);
-
-    const properties = getTemplateProperties(configurationTemplate);
-
-    const initialValues = getInitialFieldValues(properties);
-
-    const { instance } = event;
-
-    const configurationInstances = this.getService('configurationInstances', false);
-    const existingCredentials = configurationInstances
-      ? configurationInstances.getSelectableInstances()
-      : [];
-
-    this.setState({
-      modal: {
-        mode,
-        event,
-        configurationTemplate,
-        existingCredentials,
-        initialValues,
-        loading: mode !== 'create' && !!instance,
-        secretReferences: null,
-        displayName: getCredentialDisplayName(mode, instance, event.element),
-        credentialName: getCredentialName(mode, instance)
-      }
-    });
-
-    Promise.all([
-      this.getInitialValues(mode, event, properties, initialValues),
-      this.getSecretReferences(properties)
-    ])
-      .then(([ loadedInitialValues, secretReferences ]) => this.updateModal(event, {
-        initialValues: loadedInitialValues,
-        loading: false,
-        secretReferences
-      }))
-      .catch(error => this.props.onError({ error }));
-  }
-
-  updateModal(event, updates) {
-    this.setState((state) => {
-      if (!state.modal || state.modal.event !== event) {
-        return null;
-      }
-
-      return {
-        modal: {
-          ...state.modal,
-          ...updates
-        }
-      };
-    });
-  }
-
-  /**
-   * List the secret references (`camunda.secrets.<name>`) on the connected
-   * cluster so the modal can flag references that do not exist yet. Returns null
-   * when the template has no secret fields, there is no connection, or the
-   * cluster does not expose the (version-gated) secrets endpoint — in which case
-   * no existence check is performed.
-   *
-   * @param {Array<Object>} properties
-   *
-   * @returns {Promise<string[]|null>}
-   */
-  async getSecretReferences(properties) {
-    if (!properties.some(property => property.secret === true)) {
-      return null;
-    }
-
-    const endpoint = await this.getEndpoint();
-
-    if (!endpoint) {
-      return null;
-    }
-
-    const result = await this.props.zeebeApi.listSecrets({ endpoint });
-
-    if (!result.success || !result.response) {
-      return null;
-    }
-
-    return result.response.references;
-  }
-
-  /**
-   * Resolve the configuration template for a chooser event, preferring the exact
-   * requested version and falling back to the latest.
-   *
-   * @param {ChooserEvent} event
-   *
-   * @returns {ConfigurationTemplate|null}
-   */
-  getConfigurationTemplate(event) {
-    const configurationTemplates = this.getService('configurationTemplates', false);
-
-    if (!configurationTemplates) {
-      return null;
-    }
-
-    return configurationTemplates.get(event.configurationTemplate, event.configurationTemplateVersion)
-      || configurationTemplates.get(event.configurationTemplate);
-  }
-
-  /**
-   * Seed the modal's field values from the bound credential's stored value when
-   * editing or upgrading; falls back to the given defaults otherwise.
-   *
-   * @param {'create'|'edit'|'upgrade'} mode
-   * @param {ChooserEvent} event
-   * @param {Array<Object>} properties
-   * @param {Object} initialValues - default field values
-   *
-   * @returns {Promise<Object>}
-   */
-  async getInitialValues(mode, event, properties, initialValues) {
-    const { instance } = event;
-
-    if (mode === 'create' || !instance) {
-      return initialValues;
-    }
-
-    const endpoint = await this.getEndpoint();
-
-    if (!endpoint) {
-      return initialValues;
-    }
-
-    const result = await this.props.zeebeApi.getClusterVariable({ endpoint }, instance.name);
-
-    if (!result.success) {
-      return initialValues;
-    }
-
-    return {
-      ...initialValues,
-      ...toFieldValues(properties, result.response.value)
-    };
-  }
-
-  closeModal = () => {
-    this.setState({ modal: null });
-  };
-
-  /**
-   * Create or update the credential from the modal's input, then close it.
-   *
-   * @param {{ displayName: string, name: string, values: Object }} formData
-   */
-  handleSubmit = async ({ displayName, name, values }) => {
-    const { mode, event, configurationTemplate } = this.state.modal;
-
-    const endpoint = await this.getEndpoint();
-
-    if (!endpoint) {
-      throw new Error('No connection to Camunda 8.');
-    }
-
-    const value = buildCredentialValue(configurationTemplate, values);
-    const metadata = buildCredentialMetadata({ event, configurationTemplate, displayName });
-
-    if (mode === 'create') {
-      await this.createCredential({ endpoint, event, name, value, metadata });
-    } else {
-      await this.updateCredential({ endpoint, name, value, metadata });
-    }
-
-    this.closeModal();
-  };
-
-  /**
-   * Create a new credential on the cluster, optimistically register it, and
-   * notify the chooser so it can bind the new selection.
-   *
-   * @param {Object} options
-   * @param {Object} options.endpoint
-   * @param {ChooserEvent} options.event
-   * @param {string} options.name
-   * @param {Object} options.value
-   * @param {Object} options.metadata
-   */
-  async createCredential({ endpoint, event, name, value, metadata }) {
-    const variable = { name, value, kind: CREDENTIAL_VARIABLE_KIND, metadata };
-
-    const result = await this.props.zeebeApi.createClusterVariable({ endpoint }, variable);
-
-    if (!result.success) {
-      throw new Error(result.reason === 'FORBIDDEN'
-        ? CREDENTIAL_CREATE_FORBIDDEN_MESSAGE
-        : result.reason || 'Could not create the credential.');
-    }
-
-    const instance = this.withInstanceIcon({ name, metadata });
-
-    this.registerSelectableInstance(instance);
-
-    this.getService('eventBus').fire('configuration.created', {
-      element: event.element,
-      property: event.property,
-      instance
-    });
-  }
-
-  /**
-   * Update an existing credential on the cluster and optimistically refresh its
-   * registry entry.
-   *
-   * @param {Object} options
-   * @param {Object} options.endpoint
-   * @param {string} options.name
-   * @param {Object} options.value
-   * @param {Object} options.metadata
-   */
-  async updateCredential({ endpoint, name, value, metadata }) {
-    const result = await this.props.zeebeApi.updateClusterVariable({ endpoint }, name, { value, metadata });
-
-    if (!result.success) {
-      throw new Error(result.reason === 'FORBIDDEN'
-        ? CREDENTIAL_UPDATE_FORBIDDEN_MESSAGE
-        : result.reason || 'Could not update the credential.');
-    }
-
-    this.refreshSavedInstance(this.withInstanceIcon({ name, metadata }));
   }
 
   /**
@@ -645,25 +460,6 @@ export default class CredentialManager extends PureComponent {
       && configurationTemplates.get(metadata.configurationTemplate, metadata.configurationTemplateVersion);
 
     return { ...instance, icon: template && template.icon && template.icon.contents };
-  }
-
-  /**
-   * Optimistically add a freshly created credential to the selectable instances.
-   * The cluster-variable search is eventually consistent and may not return it
-   * yet, which would otherwise leave the selection showing as "not found".
-   *
-   * @param {ConfigurationInstance} instance
-   */
-  registerSelectableInstance(instance) {
-    const configurationInstances = this.getService('configurationInstances', false);
-
-    if (!configurationInstances) {
-      return;
-    }
-
-    this.setConfigurationInstancesState(configurationInstances, {
-      selectableInstances: upsertInstance(configurationInstances.getSelectableInstances(), instance)
-    });
   }
 
   /**
@@ -690,27 +486,26 @@ export default class CredentialManager extends PureComponent {
     });
   }
 
-  /** Render the credential modal while it is open. */
   render() {
-    const { modal } = this.state;
+    const { injector } = this.props;
 
-    if (!modal) {
+    // the chooser, and with it the credential editor, requires element templates
+    if (!CHOOSER_SERVICES.every(name => this.getService(name, false))) {
       return null;
     }
 
     return (
-      <CredentialModal
-        mode={ modal.mode }
-        configurationTemplate={ modal.configurationTemplate }
-        existingCredentials={ modal.existingCredentials }
-        initialValues={ modal.initialValues }
-        loading={ modal.loading }
-        secretReferences={ modal.secretReferences }
-        displayName={ modal.displayName }
-        credentialName={ modal.credentialName }
-        onSubmit={ this.handleSubmit }
-        onClose={ this.closeModal }
-      />
+      <TooltipProvider>
+        <CredentialEditorController
+          injector={ injector }
+          host={ this.host }
+          onSaved={ this.handleSaved }
+          onError={ this.handleCredentialEditorError }
+          onOpenChange={ this.handleEditorOpenChange }
+        />
+
+        { this.state.editorOpen && <KeyboardInteractionTrap /> }
+      </TooltipProvider>
     );
   }
 }
@@ -865,124 +660,6 @@ function getUnavailableState(endpoint, connectionStatus) {
  */
 function toSelectableInstances(items) {
   return (items || []).map(({ name, metadata }) => ({ name, metadata }));
-}
-
-/**
- * Build the credential's stored value from the visible form fields.
- *
- * @param {ConfigurationTemplate|null} configurationTemplate
- * @param {Object} values - form field values
- *
- * @returns {Object}
- */
-function buildCredentialValue(configurationTemplate, values) {
-  const properties = getTemplateProperties(configurationTemplate);
-
-  return buildConfig(getVisibleProperties(properties, values), values);
-}
-
-/**
- * Build the credential's metadata, stamping the appropriate template version.
- *
- * @param {Object} options
- * @param {ChooserEvent} options.event
- * @param {ConfigurationTemplate|null} options.configurationTemplate
- * @param {string} options.displayName
- *
- * @returns {Object}
- */
-function buildCredentialMetadata({ event, configurationTemplate, displayName }) {
-  return {
-    kind: 'CREDENTIAL',
-    displayName,
-    configurationTemplate: (configurationTemplate && configurationTemplate.id)
-      || (event.instance && event.instance.metadata && event.instance.metadata.configurationTemplate),
-    configurationTemplateVersion: getCredentialVersion(configurationTemplate, event)
-  };
-}
-
-/**
- * The configuration template version to stamp on the credential: always the
- * rendered template's version, so any create, edit or upgrade auto-upgrades the
- * stored version to the template embedded in the element template. Falls back to
- * the floor, then the stored version, then 1 when no template resolves.
- *
- * @param {ConfigurationTemplate|null} configurationTemplate
- * @param {ChooserEvent} event
- *
- * @returns {number}
- */
-function getCredentialVersion(configurationTemplate, event) {
-  return (configurationTemplate && configurationTemplate.version)
-    || event.configurationTemplateVersion
-    || (event.instance && event.instance.metadata
-      && event.instance.metadata.configurationTemplateVersion)
-    || 1;
-}
-
-/**
- * The template's property schema, or an empty list when no template is resolved.
- *
- * @param {ConfigurationTemplate|null} configurationTemplate
- *
- * @returns {Array<Object>}
- */
-function getTemplateProperties(configurationTemplate) {
-  return (configurationTemplate && configurationTemplate.properties) || [];
-}
-
-/**
- * The credential's display name: a suggestion derived from the bound element on
- * create, or the existing credential's name on edit / upgrade.
- *
- * @param {string} mode
- * @param {ConfigurationInstance} [instance]
- * @param {Object} [element] - the element the chooser is on (create only)
- *
- * @returns {string}
- */
-function getCredentialDisplayName(mode, instance, element) {
-  if (mode === 'create') {
-    return getSuggestedCredentialName(element);
-  }
-
-  return (instance && instance.metadata && instance.metadata.displayName) || '';
-}
-
-/**
- * Suggest a credential name from an element: its name in UPPER_SNAKE_CASE, or
- * its ID uppercased when it has no name.
- *
- * @param {Object} [element]
- *
- * @returns {string}
- */
-function getSuggestedCredentialName(element) {
-  if (!element) {
-    return '';
-  }
-
-  const businessObject = getBusinessObject(element);
-
-  const name = businessObject && businessObject.name;
-
-  if (name && name.trim()) {
-    return name.trim();
-  }
-
-  return element.id || '';
-}
-
-/**
- * The existing credential's name, or null for a new credential.
- *
- * @param {string} mode
- * @param {ConfigurationInstance} [instance]
- *
- * @returns {string|null}
- */
-function getCredentialName(mode, instance) {
-  return mode !== 'create' && instance ? instance.name : null;
 }
 
 /**

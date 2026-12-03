@@ -17,6 +17,7 @@ import { render, fireEvent, waitFor } from '@testing-library/react';
 
 import CredentialManager from '../CredentialManager';
 import { EventsContext } from '../../../../EventsContext';
+import { KeyboardInteractionTrapContext } from '../../../../../shared/ui/trap/KeyboardInteractionTrap';
 
 const TEMPLATE = {
   id: 'io.camunda:test:1',
@@ -733,6 +734,75 @@ describe('<CredentialManager>', function() {
   });
 
 
+  describe('keyboard interaction', function() {
+
+    const selectAllEnabled = (triggerAction) => {
+      const call = triggerAction.lastCall;
+
+      return call && call.args[1].editMenu[ 1 ].find(item => item.role === 'selectAll').enabled;
+    };
+
+
+    it('should not touch the native menu while no editor is open', async function() {
+
+      // given
+      const triggerAction = sinon.spy();
+
+      // when
+      const { getByText } = renderManager({ triggerAction });
+
+      // then
+      expect(triggerAction).not.to.have.been.called;
+      expect(() => getByText('Add credential')).to.throw();
+    });
+
+
+    it('should enable select all for the inputs of the open editor', async function() {
+
+      // given
+      const triggerAction = sinon.spy();
+
+      const { eventBus, getByLabelText, getByText } = renderManager({ triggerAction });
+
+      eventBus.fire('configuration.create', createEvent());
+
+      await waitFor(() => expect(getByText('Add credential')).to.exist);
+
+      // when
+      fireEvent.focusIn(getByLabelText('Credential name'));
+
+      // then
+      expect(selectAllEnabled(triggerAction)).to.be.true;
+    });
+
+
+    it('should leave the native menu alone once the editor closed', async function() {
+
+      // given
+      const triggerAction = sinon.spy();
+
+      const { eventBus, getByText, queryByText } = renderManager({ triggerAction });
+
+      eventBus.fire('configuration.create', createEvent());
+
+      await waitFor(() => expect(getByText('Add credential')).to.exist);
+
+      fireEvent.click(getByText('Cancel'));
+
+      await waitFor(() => expect(queryByText('Add credential')).not.to.exist);
+
+      triggerAction.resetHistory();
+
+      // when
+      fireEvent.focusIn(document.body);
+
+      // then
+      expect(triggerAction).not.to.have.been.called;
+    });
+
+  });
+
+
   it('should suggest a display name and credential reference from the element name', async function() {
 
     // given
@@ -844,6 +914,24 @@ describe('<CredentialManager>', function() {
     await waitFor(() => {
       expect(getByText('Edit credential')).to.exist;
       expect(getByRole('button', { name: 'Save' }).disabled).to.be.true;
+    });
+  });
+
+
+  it('should report an error when loading saved values fails', async function() {
+
+    // given
+    const error = new Error('network error');
+    const getClusterVariable = sinon.stub().rejects(error);
+    const zeebeApi = createZeebeApi({ getClusterVariable });
+    const { eventBus, onError } = renderManager({ zeebeApi });
+
+    // when
+    eventBus.fire('configuration.edit', createEvent({ instance: { name: 'MY_CRED', metadata: INSTANCE_METADATA } }));
+
+    // then
+    await waitFor(() => {
+      expect(onError).to.have.been.calledOnceWith({ error });
     });
   });
 
@@ -1174,10 +1262,14 @@ function renderManager(overrides = {}) {
     />
   );
 
+  const withEvents = subscribe
+    ? <EventsContext.Provider value={ { subscribe } }>{ manager }</EventsContext.Provider>
+    : manager;
+
   const result = render(
-    subscribe
-      ? <EventsContext.Provider value={ { subscribe } }>{ manager }</EventsContext.Provider>
-      : manager
+    overrides.triggerAction
+      ? <KeyboardInteractionTrapContext.Provider value={ overrides.triggerAction }>{ withEvents }</KeyboardInteractionTrapContext.Provider>
+      : withEvents
   );
 
   return { eventBus, configurationInstances, configurationTemplates, zeebeApi, deployment, onError, ...result };
