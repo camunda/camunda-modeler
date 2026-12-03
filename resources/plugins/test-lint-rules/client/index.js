@@ -12,5 +12,6 @@ import { registerClientPlugin } from 'camunda-modeler-plugin-helpers';
 
 import { config, resolver } from '../.bpmnlintrc';
 
+// Camunda 7 BPMN is linted in-process, Camunda 8 BPMN rules
+// ship separately in `lint-rules/index.js`
 registerClientPlugin({ config, resolver }, 'lintRules.bpmn');
-registerClientPlugin({ config, resolver }, 'lintRules.cloud-bpmn');
