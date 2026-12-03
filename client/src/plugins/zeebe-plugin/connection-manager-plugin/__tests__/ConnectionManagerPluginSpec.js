@@ -432,6 +432,57 @@ describe('ConnectionManagerPlugin', function() {
       });
 
 
+      [
+        [ 'http://localhost:8080', true ],
+        [ 'http://[::1]:8080', true ],
+        [ 'http://[::]:8080', true ],
+        [ 'http://[2001:db8::1]:8080', false ],
+        [ 'http://example.com:8080', false ]
+      ].forEach(function([ contactPoint, isLocal ]) {
+
+        it(`should report isLocal=${ isLocal } for <${ contactPoint }>`, async function() {
+
+          // given
+          const connection = { ...DEFAULT_CONNECTIONS[0], contactPoint };
+
+          const subscribe = (event, callback) => {
+            if (event === 'app.activeTabChanged') {
+
+              // required as otherwise the config is set to `null` later
+              waitForNextCycle().then(() => callback({
+                activeTab: DEFAULT_ACTIVE_TAB
+              }));
+            }
+            return { cancel: () => {} };
+          };
+
+          const settings = createMockSettings({
+            'connectionManagerPlugin.c8connections': [ connection ]
+          });
+
+          const emit = sinon.spy();
+
+          // when
+          createConnectionManagerPlugin({
+            getConnectionForTab: () => Promise.resolve(connection),
+            subscribe,
+            settings,
+            emit,
+            connectionCheckResult: { success: true }
+          });
+
+          await waitForStatusChanges(clock, emit, 1);
+
+          // then
+          expect(emit).to.have.been.calledWith(
+            'connectionManager.connectionStatusChanged',
+            sinon.match({ isLocal })
+          );
+        });
+
+      });
+
+
       it('should NOT emit event after the checking is paused', async function() {
 
         // given
