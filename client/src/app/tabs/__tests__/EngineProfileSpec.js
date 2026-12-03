@@ -23,7 +23,7 @@ import {
 
 import { EngineProfile, getAnnotatedVersion, getStatusBarLabel, toSemverMinor } from '../EngineProfile';
 
-import { ENGINES, ENGINE_PROFILES } from '../../../util/Engines';
+import { ENGINES, ENGINE_PROFILES, isSupportedVersion } from '../../../util/Engines';
 
 import { DEFAULT_ENGINE_PROFILE as bpmnEngineProfile } from '../bpmn/BpmnEditor';
 import { DEFAULT_ENGINE_PROFILE as cloudBpmnEngineProfile } from '../cloud-bpmn/BpmnEditor';
@@ -122,6 +122,81 @@ describe('<EngineProfile>', function() {
   });
 
 
+  describe('unsupported versions', function() {
+
+    it('should hide unsupported versions', async function() {
+
+      // given
+      const { getByRole } = renderEngineProfile({
+        engineProfile: { ...cloudBpmnEngineProfile, executionPlatformVersion: '8.10.0' },
+        onChange: () => {}
+      });
+
+      fireEvent.click(getByRole('button'));
+
+      // when
+      await userEvent.click(getByRole('combobox'));
+
+      // then
+      expect(getOptionLabels()).to.eql([ '8.11 (alpha)', '8.10', '8.9', '8.8' ]);
+    });
+
+
+    it('should show unsupported versions', async function() {
+
+      // given
+      const { getByRole } = renderEngineProfile({
+        engineProfile: { ...cloudBpmnEngineProfile, executionPlatformVersion: '8.10.0' },
+        onChange: () => {}
+      });
+
+      fireEvent.click(getByRole('button'));
+
+      // when
+      await userEvent.click(getByRole('checkbox', { name: 'Show unsupported versions' }));
+      await userEvent.click(getByRole('combobox'));
+
+      // then
+      expect(getOptionLabels()).to.include.members([ '8.7', '8.0' ]);
+    });
+
+
+    it('should keep selected unsupported version', async function() {
+
+      // given
+      const { getByRole } = renderEngineProfile({
+        engineProfile: { ...cloudBpmnEngineProfile, executionPlatformVersion: '8.6.0' },
+        onChange: () => {}
+      });
+
+      fireEvent.click(getByRole('button'));
+
+      // when
+      await userEvent.click(getByRole('combobox'));
+
+      // then
+      expect(getOptionLabels()).to.eql([ '8.11 (alpha)', '8.10', '8.9', '8.8', '8.6' ]);
+    });
+
+
+    it('should not offer unsupported versions for Camunda 7', function() {
+
+      // given
+      const { getByRole, queryByRole } = renderEngineProfile({
+        engineProfile: bpmnEngineProfile,
+        onChange: () => {}
+      });
+
+      // when
+      fireEvent.click(getByRole('button'));
+
+      // then
+      expect(queryByRole('checkbox')).not.to.exist;
+    });
+
+  });
+
+
   describe('show selected engine profile', function() {
 
     eachProfile((executionPlatform, executionPlatformVersion) => {
@@ -177,6 +252,10 @@ describe('<EngineProfile>', function() {
 
         const button = getByRole('button');
         fireEvent.click(button);
+
+        if (!isSupportedVersion(executionPlatform, executionPlatformVersion)) {
+          await userEvent.click(getByRole('checkbox', { name: 'Show unsupported versions' }));
+        }
 
         // when
         await selectVersion(getByRole('combobox'), executionPlatformVersion, executionPlatform);
@@ -491,4 +570,8 @@ async function selectVersion(select, version, platform) {
 
 function expectVersion(select, version, platform) {
   expect(select.textContent).to.equal(version ? getAnnotatedVersion(version, platform) : '<unset>');
+}
+
+function getOptionLabels() {
+  return screen.getAllByRole('option').map(option => option.textContent);
 }
