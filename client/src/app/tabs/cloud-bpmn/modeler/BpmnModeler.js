@@ -11,6 +11,7 @@
 import BpmnModeler from 'camunda-bpmn-js/lib/camunda-cloud/Modeler';
 
 import addExporterModule from '@bpmn-io/add-exporter';
+import elementTemplateChangelogModule from '@bpmn-io/element-template-changelog';
 
 import completeDirectEditingModule from '../../bpmn/modeler/features/complete-direct-editing';
 import globalClipboardModule from './features/global-clipboard';
@@ -75,6 +76,7 @@ CloudBpmnModeler.prototype._modules = [
   ...defaultModules,
   addExporterModule,
   completeDirectEditingModule,
+  elementTemplateChangelogModule,
   globalClipboardModule,
   handToolOnSpaceModule,
   propertiesPanelKeyboardBindingsModule,
