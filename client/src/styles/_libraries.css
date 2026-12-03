@@ -9,6 +9,7 @@
 @import '~camunda-bpmn-js/dist/assets/properties-panel.css';
 @import '~camunda-bpmn-js/dist/assets/element-templates.css';
 @import '~camunda-bpmn-js/dist/assets/element-template-chooser.css';
+@import '~@bpmn-io/element-template-changelog/assets/element-template-changelog.css';
 @import '~camunda-bpmn-js/dist/assets/color-picker.css';
 @import '~camunda-bpmn-js/dist/assets/popup-menu.css';
 @import '~camunda-dmn-js/dist/assets/dmn-font/css/dmn-embedded.css';

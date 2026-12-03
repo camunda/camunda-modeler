@@ -7,12 +7,14 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 ___Note:__ Yet to be released changes appear here._
 
 * `FIX`: do not color Camunda 7 tabs like Camunda 8 project tabs ([#5559](https://github.com/camunda/camunda-modeler/issues/5559))
+* `DEPS`: update to `@bpmn-io/c4-theme@0.4.0`
 * `DEPS`: update to `bpmn-js-element-templates@2.41.0`
 * `DEPS`: update to `camunda-bpmn-js@5.40.0`
 
 ### BPMN
 
 * `FEAT`: keep user input when updating or migrating element templates that define `updatePaths` ([#6332](https://github.com/camunda/camunda-modeler/issues/6332), [bpmn-io/bpmn-js-element-templates#325](https://github.com/bpmn-io/bpmn-js-element-templates/pull/325))
+* `FEAT`: review the changes of an element template update or migration before applying it ([#6332](https://github.com/camunda/camunda-modeler/issues/6332), [bpmn-io/element-template-changelog#1](https://github.com/bpmn-io/element-template-changelog/pull/1))
 
 ## 5.54.0
 
