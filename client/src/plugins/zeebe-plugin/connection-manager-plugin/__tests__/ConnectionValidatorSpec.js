@@ -146,6 +146,25 @@ describe('ConnectionConfigValidator', function() {
       });
 
 
+      [
+        'http://[::1]:26500',
+        'grpc://[::1]:26500',
+        'http://[fe80::a00:27ff:fe9b:c00a]:26500',
+        'https://[2001:db8::1]'
+      ].forEach(function(contactPoint) {
+
+        it('should accept IPv6 contactPoint ' + contactPoint, function() {
+          const errors = validateConnectionConfig({
+            targetType: TARGET_TYPES.SELF_HOSTED,
+            contactPoint,
+            authType: AUTH_TYPES.NONE
+          });
+
+          expect(errors).not.to.have.property('contactPoint');
+        });
+      });
+
+
       it('should return error for invalid contactPoint URL', function() {
         const errors = validateConnectionConfig({
           targetType: TARGET_TYPES.SELF_HOSTED,
