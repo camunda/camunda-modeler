@@ -33,6 +33,13 @@ export class Linter {
       ];
     }
 
+    // report each configured rule, to verify which plugins are used
+    if (contents === 'plugin-rules') {
+      return this._plugins.flatMap(({ config = {} }) => {
+        return Object.keys(config.rules || {}).map(rule => ({ id: rule, message: 'rule' }));
+      });
+    }
+
     return [];
   }
 }
