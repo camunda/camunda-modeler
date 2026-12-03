@@ -18,7 +18,7 @@ export default class DefaultInputValidator extends BaseInputValidator {
   //
   // This validator is also "forgiving", it means that
   // once the user types anything on a non-validated field
-  // the error dissapears and won't be shown until the form
+  // the error disappears and won't be shown until the form
   // is submitted again.
 
   constructor(fieldName, validateNonEmpty, text) {

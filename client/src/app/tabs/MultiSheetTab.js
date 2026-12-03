@@ -119,7 +119,7 @@ export class MultiSheetTab extends CachedComponent {
   };
 
   /**
-   * Check wether or not tab is dirty.
+   * Check whether or not tab is dirty.
    *
    * @param {Object} state - Editor state.
    *

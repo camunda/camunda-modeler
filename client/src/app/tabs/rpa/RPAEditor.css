@@ -19,7 +19,7 @@
       flex: 1;
       position: relative;
 
-      /* Required to ensure Edior can be resized properly. Without setting position, */
+      /* Required to ensure Editor can be resized properly. Without setting position, */
       /* the editor will never shrink anfter expanding. */
       .monaco-container {
         width: 100%;

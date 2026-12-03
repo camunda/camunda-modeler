@@ -487,7 +487,7 @@ function findAppendElement(menu) {
 }
 
 /**
- * Check wether entry is enabled. If not specified it is enabled.
+ * Check whether entry is enabled. If not specified it is enabled.
  *
  * @param {Object} entry - Entry.
  *

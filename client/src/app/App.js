@@ -202,7 +202,7 @@ export class App extends PureComponent {
     // for testing purposes
     this.__checkFileChanged = this.checkFileChanged;
 
-    // ensure we do not accidently execute the method recursively
+    // ensure we do not accidentally execute the method recursively
     // cf. https://github.com/camunda/camunda-modeler/issues/1118
     this.checkFileChanged = executeOnce(
       (tab) => this.__checkFileChanged(tab),
@@ -2943,15 +2943,15 @@ export function getOpenFileErrorDialog(options) {
     const isFirst = index === 0,
           isLast = index === providerNames.length - 1;
 
-    let seperator = '';
+    let separator = '';
 
     if (isLast && !isFirst) {
-      seperator = ' or ';
+      separator = ' or ';
     } else if (!isFirst) {
-      seperator = ', ';
+      separator = ', ';
     }
 
-    return `${ string }${ seperator }${ providerName }`;
+    return `${ string }${ separator }${ providerName }`;
   }, '');
 
   return {

@@ -52,7 +52,7 @@ export default class OpenDrgElement {
     eventBus.on('drgElementOpened', ({ id }) => {
       let currentOpenDrgElement;
 
-      // (1) remove hightlight from previously open DRG element
+      // (1) remove highlight from previously open DRG element
       if (currentOpenDrgElementId) {
         currentOpenDrgElement = elementRegistry.get(currentOpenDrgElementId);
 
