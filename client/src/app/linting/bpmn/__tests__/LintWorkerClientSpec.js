@@ -34,6 +34,46 @@ describe('linting/bpmn - LintWorkerClient', function() {
   });
 
 
+  it('should load plug-ins on start', async function() {
+
+    // given
+    const worker = new FakeWorker();
+
+    const plugins = [ { name: 'foo', script: 'foo/lint-rules.js' } ];
+
+    const client = new LintWorkerClient(() => worker, { plugins });
+
+    // when
+    await client.lint('linter-1', { templates: [] }, '<a />');
+
+    // then
+    expect(worker.messages[0]).to.eql({ action: 'init', plugins });
+    expect(worker.messages.map(({ action }) => action)).to.eql([ 'init', 'create', 'lint' ]);
+  });
+
+
+  it('should report plug-in error once', async function() {
+
+    // given
+    const worker = new FakeWorker();
+
+    const client = new LintWorkerClient(() => worker);
+
+    const listener = sinon.spy();
+
+    client.onPluginError(listener);
+
+    await client.lint('linter-1', {}, '<xml />');
+
+    // when
+    worker.reportPluginError({ name: 'foo', message: 'failed' });
+    worker.reportPluginError({ name: 'foo', message: 'failed' });
+
+    // then
+    expect(listener).to.have.been.calledOnceWith({ name: 'foo', message: 'failed' });
+  });
+
+
   it('should resolve with results', async function() {
 
     // given
@@ -229,5 +269,11 @@ class FakeWorker extends EventTarget {
 
   fail() {
     this.dispatchEvent(new ErrorEvent('error', { message: 'worker failed' }));
+  }
+
+  reportPluginError(pluginError) {
+    this.dispatchEvent(new MessageEvent('message', {
+      data: { pluginError }
+    }));
   }
 }

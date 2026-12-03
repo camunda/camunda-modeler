@@ -1163,9 +1163,53 @@ export class App extends PureComponent {
   };
 
   lintTab = async (tab, contents) => {
-    const results = await this.linting.lint(tab, contents);
+    let results;
+
+    try {
+      results = await this.linting.lint(tab, contents);
+    } catch (error) {
+      return this.handleLintError(error);
+    }
 
     this.setLintingState(tab, results);
+  };
+
+  /**
+   * Report a failed lint, once per distinct error: a failed lint worker
+   * rejects every subsequent lint.
+   *
+   * @param {Error} error
+   */
+  handleLintError = (error) => {
+    const { message } = error;
+
+    // a failed worker rejects with its cause first, then as disabled
+    const key = error.workerFailed ? 'workerFailed' : message;
+
+    this._reportedLintErrors = this._reportedLintErrors || new Set();
+
+    if (this._reportedLintErrors.has(key)) {
+      return;
+    }
+
+    this._reportedLintErrors.add(key);
+
+    log('linting failed', error);
+
+    this.logEntry(`Linting failed: ${ message }`, 'error');
+
+    this.displayNotification({
+      type: 'error',
+      title: 'Linting failed',
+      content: 'See the log for further details.'
+    });
+  };
+
+  /**
+   * @param { { name: string, message: string } } error
+   */
+  handleLintPluginError = ({ name, message }) => {
+    this.logEntry(`Plug-in <${ name }> failed to load its lint rules: ${ message }`, 'error');
   };
 
   /**
@@ -1393,6 +1437,14 @@ export class App extends PureComponent {
     this.on('tab.activeSheetChanged', () => {
       this.closeNotifications();
     });
+
+    this._unsubscribeLintPluginErrors = this.props.tabsProvider.onLintPluginError?.(this.handleLintPluginError);
+  }
+
+  componentWillUnmount() {
+    if (this._unsubscribeLintPluginErrors) {
+      this._unsubscribeLintPluginErrors();
+    }
   }
 
   componentDidUpdate(prevProps, prevState) {

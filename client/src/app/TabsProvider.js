@@ -23,7 +23,7 @@ import { Bot } from '@camunda/design-system/icons';
 import { Linter as BpmnLinter } from '@camunda/linting';
 import { FormLinter } from '@camunda/form-linting/lib/FormLinter';
 
-import WorkerLinter from './linting/bpmn/WorkerLinter';
+import WorkerLinter, { createLintWorkerClient } from './linting/bpmn/WorkerLinter';
 
 import bpmnDiagram from './tabs/bpmn/diagram.bpmn';
 import cloudBpmnDiagram from './tabs/cloud-bpmn/diagram.bpmn';
@@ -144,9 +144,20 @@ const formLinter = new FormLinter();
  */
 export default class TabsProvider {
 
-  constructor(plugins = [], settings) {
+  /**
+   * @param {Array<Object>} [plugins] tab plug-ins
+   * @param {Object} [settings]
+   * @param {Object} [options]
+   * @param { { name: string, script: string }[] } [options.lintRules] plug-in lint rules scripts
+   */
+  constructor(plugins = [], settings, options = {}) {
     const self = this;
     this.settings = settings;
+
+    // Camunda 8 BPMN is linted in a web worker, including plug-in rules
+    const lintWorkerClient = this._lintWorkerClient = createLintWorkerClient({
+      plugins: options.lintRules
+    });
     this.providers = {
       empty: {
         canOpen(file) {
@@ -219,13 +230,15 @@ export default class TabsProvider {
             action: 'create-cloud-bpmn-diagram'
           } ];
         },
-        async getLinter(plugins = [], tab, getConfig) {
+        async getLinter(plugins, tab, getConfig) {
           const templates = await getConfig('bpmn.elementTemplates', tab.file) || [];
           const cloudTemplates = getCloudTemplates(templates);
 
+          // plug-in rules are loaded into the lint worker (cf. `lintRules` in
+          // the plug-in descriptor), registrations in client scripts are ignored
           return new WorkerLinter({
-            templates: cloudTemplates,
-            plugins
+            client: lintWorkerClient,
+            templates: cloudTemplates
           });
         }
       },
@@ -664,6 +677,17 @@ export default class TabsProvider {
       },
       type
     };
+  }
+
+  /**
+   * Listen to plug-in lint rules that failed to load into the lint worker.
+   *
+   * @param { (error: { name: string, message: string }) => void } listener
+   *
+   * @return {() => void} unsubscribe
+   */
+  onLintPluginError(listener) {
+    return this._lintWorkerClient.onPluginError(listener);
   }
 
   linkSettings(settings) {

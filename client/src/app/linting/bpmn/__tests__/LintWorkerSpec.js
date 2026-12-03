@@ -38,6 +38,65 @@ describe('linting/bpmn - lint.worker', function() {
   });
 
 
+  describe('plug-ins', function() {
+
+    const FIXTURES = '/base/src/app/linting/bpmn/__tests__/fixtures/lint-rules';
+
+    function createClient(plugins) {
+      return new LintWorkerClient(
+        () => new Worker(new URL('../lint.worker.js', import.meta.url)),
+        { plugins }
+      );
+    }
+
+
+    it('should lint with plug-in rules', async function() {
+
+      // given
+      client = createClient([
+        { name: 'fixture', script: `${ FIXTURES }/lint-rules.js` }
+      ]);
+
+      // when
+      const results = await client.lint('linter-1', { templates: [] }, 'plugin-rules');
+
+      // then
+      const ids = results.map(({ id }) => id);
+
+      expect(ids).to.include('fixture/rule');
+      expect(ids).not.to.include('fixture/camunda-7-rule');
+    });
+
+
+    it('should report plug-in that fails to load', async function() {
+
+      // given
+      client = createClient([
+        { name: 'broken', script: `${ FIXTURES }/broken-lint-rules.js` },
+        { name: 'missing', script: `${ FIXTURES }/missing.js` },
+        { name: 'fixture', script: `${ FIXTURES }/lint-rules.js` }
+      ]);
+
+      const errors = [];
+
+      client.onPluginError(error => errors.push(error));
+
+      // when
+      const results = await client.lint('linter-1', { templates: [] }, 'plugin-rules');
+
+      // then
+      expect(errors.map(({ name }) => name)).to.eql([ 'broken', 'missing' ]);
+      expect(errors[0].message).to.include('broken lint rules');
+
+      const ids = results.map(({ id }) => id);
+
+      expect(ids).to.include('fixture/rule');
+      expect(ids).not.to.include('broken/rule');
+    });
+
+  });
+
+
   it('should keep linter across lints', async function() {
 
     // given

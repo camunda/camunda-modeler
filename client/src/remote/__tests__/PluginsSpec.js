@@ -141,6 +141,28 @@ describe('plugins', function() {
   });
 
 
+  describe('#getLintRules', function() {
+
+    it('should get lint rules scripts', function() {
+
+      // given
+      const plugins = new Plugins([
+        { name: 'foo', script: 'foo/client.js' },
+        { name: 'bar', lintRules: 'bar/lint-rules.js' }
+      ]);
+
+      // when
+      const lintRules = plugins.getLintRules();
+
+      // then
+      expect(lintRules).to.eql([
+        { name: 'bar', script: 'bar/lint-rules.js' }
+      ]);
+    });
+
+  });
+
+
   describe('global bindings', function() {
 
     it('should expose plugins protocol for window#getPluginsDirectory', function() {

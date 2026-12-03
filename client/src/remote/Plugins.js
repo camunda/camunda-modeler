@@ -155,6 +155,17 @@ export default class Plugins {
   }
 
   /**
+   * Get the lint rules scripts of plug-ins, to be loaded into the lint worker.
+   *
+   * @returns { { name: string, script: string }[] }
+   */
+  getLintRules() {
+    return (this.getAppPlugins() || [])
+      .filter(appPlugin => appPlugin.lintRules)
+      .map(({ name, lintRules }) => ({ name, script: lintRules }));
+  }
+
+  /**
    * Get plugins of type.
    *
    * @param {string} type - Plugin type.

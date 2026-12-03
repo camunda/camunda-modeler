@@ -16,9 +16,6 @@ import { CloudElementTemplatesLinterPlugin } from 'bpmn-js-element-templates';
 /**
  * Create the linter for Camunda 8 BPMN diagrams.
  *
- * Shared by the lint worker and the in-process fallback, so both lint with
- * the exact same configuration.
- *
  * @param {Object} [options]
  * @param {Array<Object>} [options.templates=[]] Camunda 8 element templates
  * @param {Array<Object>} [options.plugins=[]] bpmnlint plugins

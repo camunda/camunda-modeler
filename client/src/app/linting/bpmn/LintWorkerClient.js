@@ -11,18 +11,25 @@
 /**
  * Talks to the lint worker (cf. `lint.worker.js`).
  *
- * The worker is started lazily and restarted after it crashed. Linters are
- * registered with the worker on first use, so a restarted worker picks them
- * up again transparently. A worker that fails before it ever answered (e.g.
- * it cannot be loaded) is not retried.
+ * The worker is started lazily and restarted after it crashed. Plug-in lint
+ * rules are loaded into it on start, and linters are registered with it on
+ * first use, so a restarted worker picks them up again transparently. A worker
+ * that fails before it ever answered (e.g. it cannot be loaded) is not retried.
  */
 export default class LintWorkerClient {
 
   /**
    * @param {() => Worker} createWorker
+   * @param {Object} [options]
+   * @param { { name: string, script: string }[] } [options.plugins=[]] plug-in lint rules scripts
    */
-  constructor(createWorker) {
+  constructor(createWorker, options = {}) {
     this._createWorker = createWorker;
+
+    this._plugins = options.plugins || [];
+
+    this._pluginErrorListeners = [];
+    this._reportedPluginErrors = new Set();
 
     this._worker = null;
     this._registered = new Set();
@@ -41,6 +48,22 @@ export default class LintWorkerClient {
    */
   isDisabled() {
     return this._disabled;
+  }
+
+  /**
+   * Listen to plug-in lint rules that failed to load. Each failure is
+   * reported once, even if a restarted worker fails to load it again.
+   *
+   * @param { (error: { name: string, message: string }) => void } listener
+   *
+   * @return {() => void} unsubscribe
+   */
+  onPluginError(listener) {
+    this._pluginErrorListeners.push(listener);
+
+    return () => {
+      this._pluginErrorListeners = this._pluginErrorListeners.filter(l => l !== listener);
+    };
   }
 
   /**
@@ -113,10 +136,18 @@ export default class LintWorkerClient {
     this._worker = worker;
     this._registered = new Set();
 
+    if (this._plugins.length) {
+      worker.postMessage({ action: 'init', plugins: this._plugins });
+    }
+
     return worker;
   }
 
-  _handleMessage({ id, results, error, workerFailed: failed }) {
+  _handleMessage({ id, results, error, workerFailed: failed, pluginError }) {
+    if (pluginError) {
+      return this._handlePluginError(pluginError);
+    }
+
     if (failed) {
 
       // the worker cannot lint at all, restarting it would not help
@@ -140,6 +171,18 @@ export default class LintWorkerClient {
     } else {
       pending.resolve(results);
     }
+  }
+
+  _handlePluginError({ name, message }) {
+    const key = `${ name }:${ message }`;
+
+    if (this._reportedPluginErrors.has(key)) {
+      return;
+    }
+
+    this._reportedPluginErrors.add(key);
+
+    this._pluginErrorListeners.forEach(listener => listener({ name, message }));
   }
 
   _handleError(event) {

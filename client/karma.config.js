@@ -67,6 +67,14 @@ module.exports = function(karma) {
         served: true,
         watched: false,
         nocache: true
+      },
+
+      // plug-in scripts loaded at runtime (e.g. into the lint worker)
+      {
+        pattern: 'src/**/__tests__/fixtures/lint-rules/*.js',
+        included: false,
+        served: true,
+        watched: false
       }
     ],
 

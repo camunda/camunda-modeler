@@ -4859,6 +4859,113 @@ describe('<App>', function() {
     });
 
 
+    it('should log lint error', async function() {
+
+      // given
+      const linter = { lint: () => Promise.reject(new Error('lint worker failed')) };
+
+      const tabsProvider = new TabsProvider();
+
+      sinon.stub(tabsProvider.getProvider('cloud-bpmn'), 'getLinter').returns(linter);
+
+      const { app } = createApp({ tabsProvider });
+
+      await app.createDiagram('cloud-bpmn');
+
+      const { activeTab } = app.state;
+
+      // when
+      await app.lintTab(activeTab);
+
+      // then
+      await waitFor(() => {
+        expect(app.state.logEntries).to.eql([
+          { category: 'error', message: 'Linting failed: lint worker failed' }
+        ]);
+      });
+    });
+
+
+    it('should log lint error once', async function() {
+
+      // given
+      const linter = { lint: () => Promise.reject(new Error('lint worker failed')) };
+
+      const tabsProvider = new TabsProvider();
+
+      sinon.stub(tabsProvider.getProvider('cloud-bpmn'), 'getLinter').returns(linter);
+
+      const { app } = createApp({ tabsProvider });
+
+      await app.createDiagram('cloud-bpmn');
+
+      const { activeTab } = app.state;
+
+      await app.lintTab(activeTab);
+
+      // when
+      await app.lintTab(activeTab);
+
+      // then
+      await waitFor(() => {
+        expect(app.state.logEntries).to.have.length(1);
+      });
+    });
+
+
+    it('should log lint worker failure once', async function() {
+
+      // given
+      const errors = [
+        Object.assign(new Error('document is not defined'), { workerFailed: true }),
+        Object.assign(new Error('lint worker disabled'), { workerFailed: true })
+      ];
+
+      const linter = { lint: () => Promise.reject(errors.shift()) };
+
+      const tabsProvider = new TabsProvider();
+
+      sinon.stub(tabsProvider.getProvider('cloud-bpmn'), 'getLinter').returns(linter);
+
+      const { app } = createApp({ tabsProvider });
+
+      await app.createDiagram('cloud-bpmn');
+
+      const { activeTab } = app.state;
+
+      await app.lintTab(activeTab);
+
+      // when
+      await app.lintTab(activeTab);
+
+      // then
+      await waitFor(() => {
+        expect(app.state.logEntries).to.eql([
+          { category: 'error', message: 'Linting failed: document is not defined' }
+        ]);
+      });
+    });
+
+
+    it('should log plug-in lint rules that failed to load', async function() {
+
+      // given
+      const tabsProvider = new TabsProvider();
+
+      const { app } = createApp({ tabsProvider });
+
+      // when
+      tabsProvider.lintPluginErrorListener({ name: 'foo', message: 'failed to load' });
+
+      // then
+      await waitFor(() => {
+        expect(app.state.logEntries).to.eql([
+          { category: 'error', message: 'Plug-in <foo> failed to load its lint rules: failed to load' }
+        ]);
+      });
+    });
+
+
     it('should destroy linter on element-templates-changed', async function() {
 
       // given

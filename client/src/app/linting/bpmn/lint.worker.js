@@ -15,16 +15,23 @@ import sanitizeReports from './sanitizeReports';
  *
  * Protocol (all messages are processed strictly in order):
  *
+ *   { action: 'init', plugins } - load plug-in lint rules scripts ({ name, script }),
+ *                                 replies { pluginError: { name, message } } per failed plug-in
  *   { action: 'create', linterId, options } - register a linter, built lazily
  *   { action: 'lint', id, linterId, contents } - lint XML, replies { id, results } or { id, error }
  *   { action: 'destroy', linterId } - drop a linter
  *
  * The linter implementation is loaded lazily so that this listener is always
  * in place: if loading fails, lint requests are answered with an error flagged
- * `workerFailed`, letting the main thread fall back to linting in-process.
+ * `workerFailed`, letting the main thread know that the worker cannot lint.
  */
 
+const LINT_RULES_TYPE = 'lintRules.cloud-bpmn';
+
 const linters = new Map();
+
+// bpmnlint plug-ins ({ config, resolver }) registered by plug-in scripts
+const lintPlugins = [];
 
 let queue = Promise.resolve();
 
@@ -43,6 +50,12 @@ async function handleMessage(message) {
     id,
     linterId
   } = message;
+
+  if (action === 'init') {
+    loadPlugins(message.plugins);
+
+    return;
+  }
 
   if (action === 'create') {
     linters.set(linterId, { options: message.options });
@@ -82,7 +95,10 @@ async function handleMessage(message) {
     }
 
     if (!entry.linter) {
-      entry.linter = createCloudBpmnLinter(entry.options);
+      entry.linter = createCloudBpmnLinter({
+        ...entry.options,
+        plugins: lintPlugins
+      });
     }
 
     const results = await entry.linter.lint(message.contents);
@@ -93,6 +109,58 @@ async function handleMessage(message) {
       id,
       error: serializeError(error)
     });
+  }
+}
+
+/**
+ * Load plug-in lint rules scripts. These register their rules the way client
+ * scripts do (cf. `camunda-modeler-plugin-helpers#registerClientPlugin`),
+ * so `window.plugins` is provided while they load.
+ *
+ * A plug-in that fails to load is reported and skipped.
+ *
+ * @param { { name: string, script: string }[] } plugins
+ */
+function loadPlugins(plugins = []) {
+  const hadWindow = 'window' in self;
+
+  if (!hadWindow) {
+    self.window = self;
+  }
+
+  self.plugins = self.plugins || [];
+
+  try {
+    plugins.forEach(({ name, script }) => {
+      const count = self.plugins.length;
+
+      try {
+        self.importScripts(script);
+      } catch (error) {
+
+        // drop what a partially executed script registered
+        self.plugins.length = count;
+
+        self.postMessage({
+          pluginError: {
+            name,
+            message: error.message
+          }
+        });
+
+        return;
+      }
+
+      self.plugins.slice(count).forEach(({ type, plugin }) => {
+        if (type === LINT_RULES_TYPE) {
+          lintPlugins.push(plugin);
+        }
+      });
+    });
+  } finally {
+    if (!hadWindow) {
+      delete self.window;
+    }
   }
 }
 
