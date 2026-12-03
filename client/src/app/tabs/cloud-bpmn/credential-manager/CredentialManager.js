@@ -41,22 +41,6 @@ const log = debug('CredentialManager');
  * @property {string} [icon] - configuration-template icon contents
  */
 
-/**
- * @typedef {Object} ConfigurationTemplate
- * @property {string} id
- * @property {number} version
- * @property {Array<Object>} properties
- */
-
-/**
- * @typedef {Object} ChooserEvent
- * @property {Object} element - the diagram element that owns the binding
- * @property {Object} property - the Configuration property being edited
- * @property {ConfigurationInstance} [instance] - the currently bound credential, if any
- * @property {string} configurationTemplate - configuration template ID
- * @property {number} configurationTemplateVersion - minimum template version required
- */
-
 const CONFIGURATION_UNAVAILABLE_MESSAGES = {
   offline: 'Connect to Camunda to manage credentials.',
   unsupportedProtocol: 'Credentials require a REST connection to Camunda. The current connection uses gRPC.',
@@ -81,8 +65,8 @@ const CREDENTIAL_UPDATE_FORBIDDEN_MESSAGE =
 
 /**
  * Hosts the element-template credential chooser for a cloud BPMN tab: feeds the
- * `configurationInstances` registry from the connected cluster and drives the
- * create / edit / upgrade modal in response to the chooser's eventBus events.
+ * `configurationInstances` registry from the connected cluster and connects the
+ * shared credential editor to it.
  */
 export default class CredentialManager extends PureComponent {
 
