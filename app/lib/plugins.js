@@ -110,9 +110,11 @@ class Plugins {
         if (lintRules) {
           const lintRulesPath = path.posix.join(base, lintRules);
 
-          const lintRulesFiles = globFiles(lintRulesPath);
+          if (!isLocalFile(base, lintRules)) {
+            log.error('plug-in %s: <lintRules> must be a path within the plug-in directory, got %s', name, lintRules);
 
-          if (!lintRulesFiles.length) {
+            plugin.error = true;
+          } else if (!globFiles(lintRulesPath).length) {
             plugin.error = true;
           } else {
             plugin.lintRules = lintRulesPath;
@@ -181,3 +183,34 @@ class Plugins {
 }
 
 module.exports = Plugins;
+
+
+/**
+ * Check whether a file referenced by a plug-in descriptor is a path within
+ * the plug-in directory, i.e. not a URL (`https:`, `data:`, ...), not
+ * protocol-relative or absolute, and not escaping the directory.
+ *
+ * @param {string} base plug-in directory
+ * @param {string} file
+ *
+ * @return {boolean}
+ */
+function isLocalFile(base, file) {
+  if (typeof file !== 'string') {
+    return false;
+  }
+
+  // a scheme (including Windows drive letters), protocol-relative or absolute
+  if (/^[a-z][a-z0-9+.-]*:/i.test(file) || /^[\\/]/.test(file)) {
+    return false;
+  }
+
+  const relativePath = path.relative(base, path.resolve(base, file));
+
+  return !!relativePath &&
+    relativePath !== '..' &&
+    !relativePath.startsWith('..' + path.sep) &&
+    !path.isAbsolute(relativePath);
+}
+
+module.exports.isLocalFile = isLocalFile;

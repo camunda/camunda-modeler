@@ -33,6 +33,10 @@ const linters = new Map();
 // bpmnlint plug-ins ({ config, resolver }) registered by plug-in scripts
 const lintPlugins = [];
 
+// plug-in scripts must be local, i.e. share the worker's scheme and host
+// (`file:///` in the app)
+const LOCAL_ROOT = new URL('/', self.location.href).href;
+
 let queue = Promise.resolve();
 
 let linterModule;
@@ -117,7 +121,8 @@ async function handleMessage(message) {
  * scripts do (cf. `camunda-modeler-plugin-helpers#registerClientPlugin`),
  * so `window.plugins` is provided while they load.
  *
- * A plug-in that fails to load is reported and skipped.
+ * Only local scripts are loaded. A plug-in that fails to load is reported
+ * and skipped.
  *
  * @param { { name: string, script: string }[] } plugins
  */
@@ -135,7 +140,13 @@ function loadPlugins(plugins = []) {
       const count = self.plugins.length;
 
       try {
-        self.importScripts(script);
+        const url = new URL(script, self.location.href).href;
+
+        if (!url.startsWith(LOCAL_ROOT)) {
+          throw new Error(`refusing to load non-local script <${ script }>`);
+        }
+
+        self.importScripts(url);
       } catch (error) {
 
         // drop what a partially executed script registered
