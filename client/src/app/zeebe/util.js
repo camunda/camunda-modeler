@@ -191,13 +191,13 @@ export function getTasklistBaseUrl(endpoint) {
   *
   * Supported formats:
   *
-  * https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443
   * https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+  * https://yyy-1.api.camunda.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
   *
   * @example
   *
   * ```javascript
-  * const clusterId = getClusterId('https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443');
+  * const clusterId = getClusterId('https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
   *
   * console.log(clusterId); // 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
   * ```
@@ -218,14 +218,13 @@ function getClusterId(clusterURL) {
  *
  * Supported formats:
  *
- * https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443
  * https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
  * https://yyy-1.api.camunda.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
  *
  * @example
  *
  * ```javascript
- * const clusterRegion = getClusterRegion('https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443');
+ * const clusterRegion = getClusterRegion('https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
  *
  * console.log(clusterRegion); // 'yyy-1'
  * ```
@@ -235,7 +234,7 @@ function getClusterId(clusterURL) {
  * @returns {string} clusterRegion
  */
 function getClusterRegion(clusterURL) {
-  const matches = clusterURL.match(/(?:(?<=\.)|(?<=:\/\/))[a-z]+-\d+(?=\.)/g);
+  const matches = clusterURL.match(/(?<=:\/\/)[a-z]+-\d+(?=\.)/g);
 
   return matches ? matches[0] : null;
 }

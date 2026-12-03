@@ -28,10 +28,6 @@ import {
 import Loader from '../../../app/primitives/Loader';
 
 import {
-  getGRPCErrorCode
-} from '../shared/util';
-
-import {
   getProcessId,
   getResourceType
 } from '../../../app/zeebe/util';
@@ -198,10 +194,7 @@ export default function StartInstancePluginOverlay(props) {
         });
       } else {
         emit('deployment.error', {
-          error: {
-            ...deploymentResult.response,
-            code: getGRPCErrorCode(deploymentResult.response)
-          },
+          error: deploymentResult.response,
           context: 'startInstanceTool',
           targetType: endpoint.targetType,
           deployedTo: {

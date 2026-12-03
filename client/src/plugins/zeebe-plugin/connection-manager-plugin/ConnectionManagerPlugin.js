@@ -298,8 +298,8 @@ export default function ConnectionManagerPlugin(props) {
 
 /**
  * Checks whether two connection check results are equivalent with respect to
- * the data consumers actually rely on (`success`, `reason`, and the gateway
- * `protocol` + `gatewayVersion`). Used to suppress redundant status change
+ * the data consumers actually rely on (`success`, `reason` and the
+ * `gatewayVersion`). Used to suppress redundant status change
  * emissions on periodic re-checks.
  *
  * @param {Object|null} a
@@ -317,7 +317,6 @@ function isSameConnectionCheckResult(a, b) {
 
   return a.success === b.success &&
     a.reason === b.reason &&
-    a.response?.protocol === b.response?.protocol &&
     a.response?.gatewayVersion === b.response?.gatewayVersion;
 }
 

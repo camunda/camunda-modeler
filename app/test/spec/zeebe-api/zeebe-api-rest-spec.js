@@ -178,56 +178,6 @@ describe('ZeebeAPI (REST)', function() {
 
     describe('should return correct error reason on failure', function() {
 
-      it('for <endpoint-unavailable> (Cloud) - error 14', async function() {
-
-        // given
-        const zeebeAPI = createZeebeAPI({
-          CamundaRestClient: {
-            callApiEndpoint: function() {
-              throw new NetworkError('TEST ERROR.', 14);
-            }
-          }
-        });
-
-        const parameters = {
-          endpoint: {
-            type: ENDPOINT_TYPES.CAMUNDA_CLOUD,
-            url: TEST_URL
-          }
-        };
-
-        // when
-        const result = await zeebeAPI.getAuthorizations(parameters);
-
-        expect(result.reason).to.eql('CLUSTER_UNAVAILABLE');
-      });
-
-
-      it('for <endpoint-unavailable> (Cloud) - error 13', async function() {
-
-        // given
-        const zeebeAPI = createZeebeAPI({
-          CamundaRestClient: {
-            callApiEndpoint: function() {
-              throw new NetworkError('TEST ERROR.', 13);
-            }
-          }
-        });
-
-        const parameters = {
-          endpoint: {
-            type: ENDPOINT_TYPES.CAMUNDA_CLOUD,
-            url: TEST_URL
-          }
-        };
-
-        // when
-        const result = await zeebeAPI.getAuthorizations(parameters);
-
-        expect(result.reason).to.eql('CLUSTER_UNAVAILABLE');
-      });
-
-
       it('for <connection-refused> (Self-Managed)', async function() {
 
         // given
@@ -482,33 +432,6 @@ describe('ZeebeAPI (REST)', function() {
         const result = await zeebeAPI.getAuthorizations(parameters);
 
         expect(result.reason).to.eql('UNKNOWN');
-      });
-
-
-      it('for <Method not found>', async function() {
-
-        // given
-        const zeebeAPI = createZeebeAPI({
-          CamundaRestClient: {
-            callApiEndpoint: function() {
-              throw new NetworkError('Method not found', 12);
-            }
-          }
-        });
-
-        const parameters = {
-          endpoint: {
-            type: ENDPOINT_TYPES.CAMUNDA_CLOUD,
-            url: TEST_URL
-          }
-        };
-
-        // when
-        const result = await zeebeAPI.getAuthorizations(parameters);
-
-        // then
-        expect(result.reason).to.eql('UNSUPPORTED_ENGINE');
-
       });
 
     });
@@ -1277,17 +1200,11 @@ describe('ZeebeAPI (REST)', function() {
         endpoint: {
           type: ENDPOINT_TYPES.SELF_HOSTED,
           url: TEST_URL
-        },
-        resourceConfigs: [
-          {
-            path: 'foo.bpmn',
-            type: 'bpmn'
-          }
-        ]
+        }
       };
 
       // when
-      await zeebeAPI.deploy(parameters);
+      await zeebeAPI.listSecrets(parameters);
 
       // then
       expect(usedConfig.ZEEBE_REST_ADDRESS).to.eql(TEST_URL);
@@ -1306,17 +1223,11 @@ describe('ZeebeAPI (REST)', function() {
       const parameters = {
         endpoint: {
           type: 'foo'
-        },
-        resourceConfigs: [
-          {
-            path: 'foo.bpmn',
-            type: 'bpmn'
-          }
-        ]
+        }
       };
 
       // when
-      await zeebeAPI.deploy(parameters);
+      await zeebeAPI.listSecrets(parameters);
 
       // then
       expect(createSpy).to.not.have.been.called;
@@ -1336,19 +1247,13 @@ describe('ZeebeAPI (REST)', function() {
         endpoint: {
           type: ENDPOINT_TYPES.SELF_HOSTED,
           url: TEST_URL
-        },
-        resourceConfigs: [
-          {
-            path: 'foo.bpmn',
-            type: 'bpmn'
-          }
-        ]
+        }
       };
 
       // when
-      await zeebeAPI.deploy(parameters);
+      await zeebeAPI.listSecrets(parameters);
 
-      await zeebeAPI.deploy(parameters);
+      await zeebeAPI.listSecrets(parameters);
 
       // then
       expect(createSpy).to.have.been.called;
@@ -1368,19 +1273,13 @@ describe('ZeebeAPI (REST)', function() {
         endpoint: {
           type: ENDPOINT_TYPES.SELF_HOSTED,
           url: TEST_URL
-        },
-        resourceConfigs: [
-          {
-            path: 'foo.bpmn',
-            type: 'bpmn'
-          }
-        ]
+        }
       };
 
       // when
-      await zeebeAPI.deploy(parameters);
+      await zeebeAPI.listSecrets(parameters);
 
-      await zeebeAPI.deploy({
+      await zeebeAPI.listSecrets({
         ...parameters,
         endpoint: {
           type: ENDPOINT_TYPES.CAMUNDA_CLOUD,
@@ -1409,19 +1308,13 @@ describe('ZeebeAPI (REST)', function() {
         endpoint: {
           type: ENDPOINT_TYPES.CAMUNDA_CLOUD,
           url: TEST_URL
-        },
-        resourceConfigs: [
-          {
-            path: 'foo.bpmn',
-            type: 'bpmn'
-          }
-        ]
+        }
       };
 
       // when
-      await zeebeAPI.deploy(parameters);
+      await zeebeAPI.listSecrets(parameters);
 
-      await zeebeAPI.deploy({
+      await zeebeAPI.listSecrets({
         ...parameters,
         endpoint: {
           type: ENDPOINT_TYPES.CAMUNDA_CLOUD,
@@ -1450,17 +1343,11 @@ describe('ZeebeAPI (REST)', function() {
         endpoint: {
           type: ENDPOINT_TYPES.SELF_HOSTED,
           url: 'http://camunda.com:1337'
-        },
-        resourceConfigs: [
-          {
-            path: 'foo.bpmn',
-            type: 'bpmn'
-          }
-        ]
+        }
       };
 
       // when
-      await zeebeAPI.deploy(parameters);
+      await zeebeAPI.listSecrets(parameters);
 
       // then
       expect(usedConfig).not.to.have.property('port');
@@ -1520,17 +1407,11 @@ describe('ZeebeAPI (REST)', function() {
           endpoint: {
             type: ENDPOINT_TYPES.SELF_HOSTED,
             url: 'grpcs://camunda.com'
-          },
-          resourceConfigs: [
-            {
-              path: 'foo.bpmn',
-              type: 'bpmn'
-            }
-          ]
+          }
         };
 
         // when
-        await zeebeAPI.deploy(parameters);
+        await zeebeAPI.listSecrets(parameters);
 
         // then
         const { CAMUNDA_CUSTOM_ROOT_CERT_STRING } = configSpy.getCall(0).args[0];
@@ -1555,17 +1436,11 @@ describe('ZeebeAPI (REST)', function() {
             type: ENDPOINT_TYPES.SELF_HOSTED,
             authType: AUTH_TYPES.OAUTH,
             url: TEST_URL
-          },
-          resourceConfigs: [
-            {
-              path: 'foo.bpmn',
-              type: 'bpmn'
-            }
-          ]
+          }
         };
 
         // when
-        await zeebeAPI.deploy(parameters);
+        await zeebeAPI.listSecrets(parameters);
 
         // then
         const { CAMUNDA_AUTH_STRATEGY, CAMUNDA_CUSTOM_ROOT_CERT_STRING } = configSpy.getCall(0).args[0];
@@ -1589,17 +1464,11 @@ describe('ZeebeAPI (REST)', function() {
           endpoint: {
             type: ENDPOINT_TYPES.SELF_HOSTED,
             url: TEST_URL
-          },
-          resourceConfigs: [
-            {
-              path: 'foo.bpmn',
-              type: 'bpmn'
-            }
-          ]
+          }
         };
 
         // when
-        await zeebeAPI.deploy(parameters);
+        await zeebeAPI.listSecrets(parameters);
 
         // then
         const { CAMUNDA_CUSTOM_ROOT_CERT_STRING } = configSpy.getCall(0).args[0];
@@ -1623,17 +1492,11 @@ describe('ZeebeAPI (REST)', function() {
           endpoint: {
             type: ENDPOINT_TYPES.SELF_HOSTED,
             url: TEST_URL
-          },
-          resourceConfigs: [
-            {
-              path: 'foo.bpmn',
-              type: 'bpmn'
-            }
-          ]
+          }
         };
 
         // when
-        await zeebeAPI.deploy(parameters);
+        await zeebeAPI.listSecrets(parameters);
 
         // then
         const { CAMUNDA_CUSTOM_ROOT_CERT_STRING } = configSpy.getCall(0).args[0];
@@ -1654,17 +1517,11 @@ describe('ZeebeAPI (REST)', function() {
           endpoint: {
             type: ENDPOINT_TYPES.SELF_HOSTED,
             url: TEST_URL
-          },
-          resourceConfigs: [
-            {
-              path: 'foo.bpmn',
-              type: 'bpmn'
-            }
-          ]
+          }
         };
 
         // when
-        await zeebeAPI.deploy(parameters);
+        await zeebeAPI.listSecrets(parameters);
 
         // then
         expect(log.warn).to.have.been.calledWithMatch('Custom SSL certificate appears to be not a root certificate');
@@ -1683,17 +1540,11 @@ describe('ZeebeAPI (REST)', function() {
           endpoint: {
             type: ENDPOINT_TYPES.SELF_HOSTED,
             url: TEST_URL
-          },
-          resourceConfigs: [
-            {
-              path: 'foo.bpmn',
-              type: 'bpmn'
-            }
-          ]
+          }
         };
 
         // when
-        await zeebeAPI.deploy(parameters);
+        await zeebeAPI.listSecrets(parameters);
 
         // then
         expect(log.warn).to.have.been.called;
@@ -1728,17 +1579,11 @@ describe('ZeebeAPI (REST)', function() {
           basicAuthUsername: 'username',
           basicAuthPassword: 'password',
           url: TEST_URL
-        },
-        resourceConfigs: [
-          {
-            path: 'foo.bpmn',
-            type: 'bpmn'
-          }
-        ]
+        }
       };
 
       // when
-      await zeebeAPI.deploy(parameters);
+      await zeebeAPI.listSecrets(parameters);
 
       // then
       expect(logSpy).to.have.been.called;
@@ -1758,11 +1603,11 @@ describe('ZeebeAPI (REST)', function() {
         }
       });
 
-      const deployCall = logSpy.getCalls().find(call => call.args[ 0 ] === 'deploy');
+      const listSecretsCall = logSpy.getCalls().find(call => call.args[ 0 ] === 'list secrets');
 
-      expect(deployCall).to.exist;
+      expect(listSecretsCall).to.exist;
 
-      expect(deployCall.args[1]).to.eql({
+      expect(listSecretsCall.args[1]).to.eql({
         parameters: {
           endpoint: {
             type: ENDPOINT_TYPES.SELF_HOSTED,
@@ -1770,13 +1615,7 @@ describe('ZeebeAPI (REST)', function() {
             basicAuthUsername: 'username',
             basicAuthPassword: '******',
             url: TEST_URL
-          },
-          resourceConfigs: [
-            {
-              path: 'foo.bpmn',
-              type: 'bpmn'
-            }
-          ]
+          }
         }
       });
     });
@@ -1806,17 +1645,11 @@ describe('ZeebeAPI (REST)', function() {
           scope: 'scope',
           clientId: 'clientId',
           clientSecret: 'clientSecret'
-        },
-        resourceConfigs: [
-          {
-            path: 'foo.bpmn',
-            type: 'bpmn'
-          }
-        ]
+        }
       };
 
       // when
-      await zeebeAPI.deploy(parameters);
+      await zeebeAPI.listSecrets(parameters);
 
       // then
       expect(logSpy).to.have.been.called;
@@ -1840,11 +1673,11 @@ describe('ZeebeAPI (REST)', function() {
         }
       });
 
-      const deployCall = logSpy.getCalls().find(call => call.args[ 0 ] === 'deploy');
+      const listSecretsCall = logSpy.getCalls().find(call => call.args[ 0 ] === 'list secrets');
 
-      expect(deployCall).to.exist;
+      expect(listSecretsCall).to.exist;
 
-      expect(deployCall.args[ 1 ]).to.eql({
+      expect(listSecretsCall.args[ 1 ]).to.eql({
         parameters: {
           endpoint: {
             type: ENDPOINT_TYPES.SELF_HOSTED,
@@ -1855,13 +1688,7 @@ describe('ZeebeAPI (REST)', function() {
             scope: 'scope',
             clientId: 'clientId',
             clientSecret: '******'
-          },
-          resourceConfigs: [
-            {
-              path: 'foo.bpmn',
-              type: 'bpmn'
-            }
-          ]
+          }
         }
       });
     });
@@ -1907,9 +1734,7 @@ function createZeebeAPI(options = {}) {
 
     getCamundaRestClient() {
       return Object.assign({
-        getTopology: () => ({ gatewayVersion: '8.7.0' }),
-        deployResources: () => ({ deployments: [] }),
-        createProcessInstance: noop
+        callApiEndpoint: noop
       }, options.CamundaRestClient);
     }
 

@@ -14,6 +14,7 @@ const tls = require('tls');
 const log = require('../log')('app:c8ctl');
 
 const getSystemCertificates = require('../zeebe-api/get-system-certificates');
+const { isGrpcSaasUrl } = require('../zeebe-api/utils');
 
 const TARGET_TYPES = {
   CAMUNDA_CLOUD: 'camundaCloud',
@@ -28,8 +29,13 @@ const AUTH_TYPES = {
 const SAAS_OAUTH_URL = 'https://login.cloud.camunda.io/oauth/token';
 
 /**
- * The reasons `zeebe-api` reports for failed calls; the renderer shows a
- * message per reason.
+ * The default gRPC port of a Camunda 8 gateway.
+ */
+const GRPC_PORT = '26500';
+
+/**
+ * The reasons reported for failed calls; the renderer shows a message per
+ * reason.
  */
 const ERROR_REASONS = {
   UNKNOWN: 'UNKNOWN',
@@ -39,17 +45,17 @@ const ERROR_REASONS = {
   CLUSTER_TEMPORARILY_UNAVAILABLE: 'CLUSTER_TEMPORARILY_UNAVAILABLE',
   FORBIDDEN: 'FORBIDDEN',
   OAUTH_URL: 'OAUTH_URL',
-  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS'
+  INVALID_CREDENTIALS: 'INVALID_CREDENTIALS',
+  GRPC_URL: 'GRPC_URL',
+  NO_REST_API: 'NO_REST_API'
 };
 
 /**
  * The only module that imports c8ctl. It turns Modeler endpoints into c8ctl
  * targets, passes the Modeler's context (data dir, certificates), and maps
- * c8ctl results and errors to the shapes `zeebe-api` returns, so the
- * renderer does not change.
+ * c8ctl results and errors to the shapes the renderer reads.
  *
- * c8ctl talks to the REST API only; the caller routes gRPC endpoints to
- * `zeebe-api`.
+ * c8ctl talks to the REST API only.
  */
 class C8ctl {
 
@@ -112,16 +118,6 @@ class C8ctl {
     }, await this._context());
 
     return client;
-  }
-
-  /**
-   * Whether c8ctl can serve the endpoint: anything but an explicit gRPC URL.
-   * The caller also checks that the endpoint resolves to REST.
-   */
-  canServe(endpoint) {
-    return !!endpoint
-      && !!endpoint.url
-      && !/^grpcs?:\/\//i.test(endpoint.url);
   }
 
   async deploy({ endpoint, resourceConfigs }) {
@@ -187,13 +183,14 @@ class C8ctl {
       return {
         success: true,
         response: {
-          protocol: 'rest',
           gatewayVersion: topology.gatewayVersion
         }
       };
     } catch (error) {
       return this._failure('get gateway version', error, {
-        reason: toErrorReason(error, endpoint)
+        reason: isNoRestApi(error, endpoint)
+          ? ERROR_REASONS.NO_REST_API
+          : toErrorReason(error, endpoint)
       });
     }
   }
@@ -330,50 +327,67 @@ class C8ctl {
 module.exports = C8ctl;
 
 /**
- * Calls only c8ctl serves; `zeebe-api` has no REST code for them, and gRPC
- * endpoints cannot serve them.
- */
-const C8CTL_ONLY_CALLS = [
-  'searchProcessInstances',
-  'searchVariables',
-  'searchJobs',
-  'searchUserTasks',
-  'searchElementInstances',
-  'searchMessageSubscriptions',
-  'searchIncidents',
-  'evaluateExpression'
-];
-
-/**
- * Route a `zeebe:*` call: c8ctl for endpoints that resolve to REST,
- * `zeebe-api` (SDK) for gRPC.
+ * Route a `zeebe:*` call to c8ctl. A gRPC endpoint fails without a request:
+ * the Modeler connects through the REST API only.
  *
  * @param {C8ctl} c8ctl
- * @param {{ usesRest(endpoint: object): Promise<boolean> }} zeebeAPI
  *
  * @returns {(method: string, options: { endpoint: object }) => Promise<object>}
  */
-module.exports.createZeebeRouter = function createZeebeRouter(c8ctl, zeebeAPI) {
+module.exports.createZeebeRouter = function createZeebeRouter(c8ctl) {
   return async function route(method, options) {
     const { endpoint } = options;
 
-    const useC8ctl = c8ctl.canServe(endpoint) && await zeebeAPI.usesRest(endpoint);
+    if (isGrpcEndpoint(endpoint)) {
+      log.debug(`zeebe:${ method } rejected: gRPC endpoint`);
 
-    log.debug(`zeebe:${ method } via ${ useC8ctl ? 'c8ctl' : 'zeebe-api' }`);
-
-    if (useC8ctl) {
-      return method === 'checkConnection'
-        ? c8ctl.getGatewayVersion(options)
-        : c8ctl[method](options);
+      return {
+        success: false,
+        reason: ERROR_REASONS.GRPC_URL,
+        response: {
+          code: ERROR_REASONS.GRPC_URL,
+          message: 'gRPC connections are not supported. Use the REST API URL.'
+        }
+      };
     }
 
-    if (C8CTL_ONLY_CALLS.includes(method)) {
-      return { success: false, reason: ERROR_REASONS.UNKNOWN };
-    }
-
-    return zeebeAPI[method](options);
+    return method === 'checkConnection'
+      ? c8ctl.getGatewayVersion(options)
+      : c8ctl[method](options);
   };
 };
+
+/**
+ * Whether the endpoint is a gRPC address: a `grpc(s)://` URL, a SaaS gRPC URL
+ * (`<cluster-id>.<region>.zeebe.camunda.io`), or the default gRPC port.
+ */
+function isGrpcEndpoint(endpoint) {
+  const { type, url = '' } = endpoint || {};
+
+  if (/^grpcs?:\/\//i.test(url)) {
+    return true;
+  }
+
+  if (type === TARGET_TYPES.CAMUNDA_CLOUD) {
+    return isGrpcSaasUrl(url);
+  }
+
+  try {
+    return new URL(url).port === GRPC_PORT;
+  } catch (error) {
+    return false;
+  }
+}
+
+
+/**
+ * Whether a self-managed URL answered, but without the REST API. SaaS is
+ * excluded: it also answers 404 for a request without a valid token.
+ */
+function isNoRestApi(error, endpoint) {
+  return endpoint.type !== TARGET_TYPES.CAMUNDA_CLOUD
+    && error.code === 'not-found';
+}
 
 /**
  * Whether two endpoints have the same settings, so one client serves both.
@@ -438,7 +452,7 @@ function toClusterConfig(endpoint) {
 }
 
 /**
- * Map a c8ctl error code to the reason `zeebe-api` would report.
+ * Map a c8ctl error code to the reason the renderer shows a message for.
  */
 function toErrorReason(error, endpoint) {
   const saas = endpoint.type === TARGET_TYPES.CAMUNDA_CLOUD;
@@ -468,17 +482,18 @@ function toErrorReason(error, endpoint) {
 
 /**
  * Map a c8ctl deploy result to the deployment response the renderer uses:
- * the cluster's response plus the gRPC-compatible fields `zeebe-api` adds.
+ * the cluster's response plus the fields of the former gRPC response that
+ * the renderer reads.
  */
 function toDeployResponse({ deployment }) {
   return {
     ...deployment,
     key: deployment.deploymentKey,
-    deployments: deployment.deployments.map(toGrpcCompatibleDeployment)
+    deployments: deployment.deployments.map(toRendererDeployment)
   };
 }
 
-function toGrpcCompatibleDeployment(deployment) {
+function toRendererDeployment(deployment) {
   const {
     processDefinition,
     decisionDefinition,

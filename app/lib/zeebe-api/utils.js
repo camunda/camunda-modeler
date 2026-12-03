@@ -83,24 +83,6 @@ function cloneObjectWithReplacer(obj, replacer) {
 }
 
 /**
- * Checks if the given URL is a SaaS URL.
- *
- * @example
- *
- * isSaasUrl('https://foo.zeebe.camunda.io'); // true
- * isSaasUrl('https://foo.zeebe.camunda.io:443'); // true
- * isSaasUrl('https://foo.zeebe.example.com:443'); // false
- *
- * @param {string} url
- *
- * @returns {boolean}
- */
-function isSaasUrl(url) {
-  return isGrpcSaasUrl(url) || isRestSaasUrl(url);
-}
-module.exports.isSaasUrl = isSaasUrl;
-
-/**
  * Checks if the given URL is a gRPC client SaaS URL.
  *
  * @example
@@ -119,25 +101,6 @@ function isGrpcSaasUrl(url) {
   return /^((https|grpcs):\/\/|)[a-z\d-]+\.[a-z]+-\d+\.zeebe\.camunda\.io(:443|)\/?/.test(url);
 }
 module.exports.isGrpcSaasUrl = isGrpcSaasUrl;
-
-/**
- * Checks if the given URL is a REST client SaaS URL.
- *
- * @example
- *
- * isRestSaasUrl('https://jfk-1.zeebe.camunda.io:443/foo'); // true
- * isRestSaasUrl('https://jfk-1.zeebe.camunda.io/foo'); // true
- * isRestSaasUrl('https://jfk-1.zeebe.camunda.io:443/'); // false
- * isRestSaasUrl('https://bar.zeebe.camunda.io:443/foo'); // false
- *
- * @param {string} url
- *
- * @returns {boolean}
- */
-function isRestSaasUrl(url) {
-  return /^https:\/\/[a-z]+-\d+\.zeebe\.camunda\.io(:443|)\/[a-z\d-]+\/?/.test(url);
-}
-module.exports.isRestSaasUrl = isRestSaasUrl;
 
 /**
  * Remove trailing slashes and '/v2' from a URL. This is mainly used for Camunda 8 REST API endpoints as we are inconsistent if we add /v2 or not.
