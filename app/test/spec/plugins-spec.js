@@ -52,11 +52,48 @@ describe('Plugins', function() {
 
       expect(registeredPlugins.map(({ name, error }) => [ name, error ])).to.eql([
         [ 'broken-menu', true ],
+        [ 'ghost-lint-rules', true ],
         [ 'ghost-paths', true ],
         [ 'OK', undefined ],
+        [ 'with-lint-rules', undefined ],
         [ 'with-script', undefined ],
         [ 'with-style', undefined ]
       ]);
+    });
+
+
+    it('should resolve lint rules', function() {
+
+      // when
+      const plugins = new Plugins({
+        paths: [
+          __dirname + '/../fixtures/plugins/register'
+        ]
+      });
+
+      // then
+      const plugin = plugins.getAll().find(({ name }) => name === 'with-lint-rules');
+
+      expect(plugin.lintRules).to.eql(
+        path.posix.join(plugin.base, './lint-rules.js')
+      );
+    });
+
+
+    it('should not expose missing lint rules', function() {
+
+      // when
+      const plugins = new Plugins({
+        paths: [
+          __dirname + '/../fixtures/plugins/register'
+        ]
+      });
+
+      // then
+      const plugin = plugins.getAll().find(({ name }) => name === 'ghost-lint-rules');
+
+      expect(plugin.error).to.be.true;
+      expect(plugin.lintRules).not.to.exist;
     });
 
   });

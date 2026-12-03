@@ -64,6 +64,7 @@ class Plugins {
           name,
           style,
           script,
+          lintRules,
           menu
         } = require(pluginPath);
 
@@ -102,6 +103,19 @@ class Plugins {
             plugin.error = true;
           } else {
             plugin.script = scriptPath;
+          }
+        }
+
+        // lint rules, loaded in the (DOM-free) lint worker
+        if (lintRules) {
+          const lintRulesPath = path.posix.join(base, lintRules);
+
+          const lintRulesFiles = globFiles(lintRulesPath);
+
+          if (!lintRulesFiles.length) {
+            plugin.error = true;
+          } else {
+            plugin.lintRules = lintRulesPath;
           }
         }
 
