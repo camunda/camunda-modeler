@@ -40,6 +40,7 @@ const WindowManager = require('./window-manager');
 const Workspace = require('./workspace');
 const ZeebeAPI = require('./zeebe-api');
 const C8ctl = require('./c8ctl');
+const ConnectionProfiles = require('./c8ctl/connection-profiles');
 
 const { createZeebeRouter } = C8ctl;
 const { getTemplateSourceConfig } = require('./template-updater/sources');
@@ -495,27 +496,21 @@ renderer.on('zeebe:listSecrets', async function(options, done) {
 
 // config //////////
 
-renderer.on('config:get', function(key, ...args) {
+renderer.on('config:get', async function(key, ...args) {
   const done = args.pop();
 
-  let value;
-
   try {
-    value = config.get(key, ...args);
-
-    done(null, value);
+    done(null, await config.get(key, ...args));
   } catch (error) {
     done(error);
   }
 });
 
-renderer.on('config:set', function(key, value, ...args) {
+renderer.on('config:set', async function(key, value, ...args) {
   const done = args.pop();
 
   try {
-    value = config.set(key, value, ...args);
-
-    done(null, value);
+    done(null, await config.set(key, value, ...args));
   } catch (error) {
     done(error);
   }
@@ -853,8 +848,18 @@ function bootstrap() {
   const settings = new Config({ userPath }).get('settings');
   const { endpoints, ignoredPaths, cleanupTemplateSourcesCache } = getTemplateSourceConfig({ userPath, settings, flags });
 
+  // c8ctl stores the Camunda 8 connections as profiles
+  const c8ctl = new C8ctl({ modelerDir: userPath, flags });
+
+  const connectionProfiles = new ConnectionProfiles(c8ctl);
+
+  connectionProfiles.on('save:failed', (failures) => {
+    renderer.send('client:connections-save-failed', failures);
+  });
+
   const config = new Config({
     appPath,
+    connectionProfiles,
     resourcesPaths,
     userPath,
     ignoredPaths
@@ -887,7 +892,7 @@ function bootstrap() {
   let paths;
 
   // (8) plugins
-  const pluginsDisabled = arePluginsDisabled(flags, config);
+  const pluginsDisabled = arePluginsDisabled(flags, settings);
 
   if (pluginsDisabled) {
     paths = [];
@@ -910,8 +915,6 @@ function bootstrap() {
 
   // (9) zeebe API
   const zeebeAPI = new ZeebeAPI({ readFile }, Camunda8, flags);
-
-  const c8ctl = new C8ctl({ modelerDir: userPath, flags });
 
   // (10) template updater
   const templateUpdater = new TemplateUpdater(userPath, endpoints);
@@ -998,9 +1001,7 @@ function setUserPath(path = DEFAULT_USER_PATH) {
 }
 
 
-function arePluginsDisabled(flags, config) {
-  const settings = config.get('settings');
-
+function arePluginsDisabled(flags, settings) {
   return (
     flags.get('disable-plugins', false) || settings['app.disablePlugins']
   );

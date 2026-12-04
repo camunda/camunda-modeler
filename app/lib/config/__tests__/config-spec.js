@@ -851,6 +851,224 @@ describe('Config', function() {
       });
     });
 
+
+    describe('with connection profiles', function() {
+
+      const CONNECTIONS_KEY = 'connectionManagerPlugin.c8connections';
+      const IMPORTED_KEY = 'connectionManagerPlugin.c8connectionsImported';
+
+      const OLD_CONNECTION = { id: 'old', name: 'Old', camundaCloudClientSecret: 'secret' };
+      const STORED_CONNECTION = { id: 'old', name: 'Old', hasClientSecret: true };
+
+      let userPath, connectionProfiles;
+
+      beforeEach(function() {
+        userPath = fs.mkdtempSync(path.join(os.tmpdir(), 'settings-'));
+
+        connectionProfiles = {
+          list: sinon.stub().resolves([ STORED_CONNECTION ]),
+          import: sinon.stub().resolves(),
+          save: sinon.stub().resolves({ removed: [] })
+        };
+      });
+
+      afterEach(function() {
+        fs.rmSync(userPath, { recursive: true, force: true });
+      });
+
+
+      it('should import the connections once and get them from c8ctl profiles', async function() {
+
+        // given
+        writeSettings({ 'test.setting': 'value', [ CONNECTIONS_KEY ]: [ OLD_CONNECTION ] });
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        // when
+        await config.get('settings');
+        const settings = await config.get('settings');
+
+        // then
+        expect(connectionProfiles.import).to.have.been.calledOnceWith([ OLD_CONNECTION ]);
+        expect(settings).to.eql({
+          'test.setting': 'value',
+          [ CONNECTIONS_KEY ]: [ STORED_CONNECTION ]
+        });
+      });
+
+
+      it('should get no connections before any were imported', async function() {
+
+        // given
+        writeSettings({ 'test.setting': 'value' });
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        // when
+        const settings = await config.get('settings');
+
+        // then
+        expect(settings).to.eql({ 'test.setting': 'value' });
+        expect(connectionProfiles.list).not.to.have.been.called;
+      });
+
+
+      it('should import the first connections that are set', async function() {
+
+        // given
+        writeSettings({});
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        // when
+        await config.set('settings', { [ CONNECTIONS_KEY ]: [ STORED_CONNECTION ] });
+
+        // then
+        expect(connectionProfiles.import).to.have.been.calledOnceWith([ STORED_CONNECTION ]);
+        expect(readSettings()).to.eql({ [ IMPORTED_KEY ]: true });
+      });
+
+
+      it('should save connections to c8ctl profiles, not to the file', async function() {
+
+        // given
+        writeSettings({ [ CONNECTIONS_KEY ]: [ OLD_CONNECTION ], [ IMPORTED_KEY ]: true });
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        const connections = [ { ...STORED_CONNECTION, camundaCloudClientSecret: 'new' } ];
+
+        // when
+        await config.set('settings', { 'test.setting': 'value', [ CONNECTIONS_KEY ]: connections });
+
+        // then
+        expect(connectionProfiles.save).to.have.been.calledOnceWith(connections);
+        expect(readSettings()).to.eql({
+          'test.setting': 'value',
+          [ CONNECTIONS_KEY ]: [ OLD_CONNECTION ],
+          [ IMPORTED_KEY ]: true
+        });
+      });
+
+
+      it('should return the connections as stored after writing them', async function() {
+
+        // given
+        writeSettings({ [ IMPORTED_KEY ]: true });
+
+        connectionProfiles.save.resolves({ removed: [], changed: true });
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        // when
+        const stored = await config.set('settings', {
+          [ CONNECTIONS_KEY ]: [ { ...STORED_CONNECTION, camundaCloudClientSecret: 'entered' } ]
+        });
+
+        // then
+        expect(stored).to.eql({ [ CONNECTIONS_KEY ]: [ STORED_CONNECTION ] });
+      });
+
+
+      it('should return nothing if no connection was written', async function() {
+
+        // given
+        writeSettings({ [ IMPORTED_KEY ]: true });
+
+        connectionProfiles.save.resolves({ removed: [], changed: false });
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        // when
+        const stored = await config.set('settings', { 'test.setting': 'value', [ CONNECTIONS_KEY ]: [] });
+
+        // then
+        expect(stored).not.to.exist;
+        expect(connectionProfiles.list).not.to.have.been.called;
+      });
+
+
+      it('should get the other settings if the connections cannot be read', async function() {
+
+        // given
+        writeSettings({ 'test.setting': 'value', [ IMPORTED_KEY ]: true });
+
+        connectionProfiles.list.rejects(new Error('broken profiles.json'));
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        // when
+        const settings = await config.get('settings');
+
+        // then
+        expect(settings).to.eql({ 'test.setting': 'value' });
+      });
+
+
+      it('should save the other settings if the connections cannot be saved', async function() {
+
+        // given
+        writeSettings({ [ IMPORTED_KEY ]: true });
+
+        connectionProfiles.save.rejects(new Error('broken profiles.json'));
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        // when
+        await config.set('settings', { 'test.setting': 'value', [ CONNECTIONS_KEY ]: [] });
+
+        // then
+        expect(readSettings()).to.eql({ 'test.setting': 'value', [ IMPORTED_KEY ]: true });
+      });
+
+
+      it('should import the old connections, not the default ones, once it can', async function() {
+
+        // given
+        writeSettings({ [ CONNECTIONS_KEY ]: [ OLD_CONNECTION ] });
+
+        connectionProfiles.import.onFirstCall().rejects(new Error('broken profiles.json'));
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        await config.get('settings');
+
+        // when
+        await config.set('settings', { [ CONNECTIONS_KEY ]: [ STORED_CONNECTION ] });
+
+        // then
+        expect(connectionProfiles.import.secondCall).to.have.been.calledWith([ OLD_CONNECTION ]);
+        expect(readSettings()[ IMPORTED_KEY ]).to.be.true;
+      });
+
+
+      it('should remove a removed connection from the file', async function() {
+
+        // given
+        writeSettings({ [ CONNECTIONS_KEY ]: [ OLD_CONNECTION ], [ IMPORTED_KEY ]: true });
+
+        connectionProfiles.save.resolves({ removed: [ 'old' ] });
+
+        const config = new Config({ userPath, connectionProfiles });
+
+        // when
+        await config.set('settings', { [ CONNECTIONS_KEY ]: [] });
+
+        // then
+        expect(readSettings()[ CONNECTIONS_KEY ]).to.eql([]);
+      });
+
+
+      function writeSettings(values) {
+        fs.writeFileSync(path.join(userPath, 'settings.json'), JSON.stringify(values));
+      }
+
+      function readSettings() {
+        return JSON.parse(fs.readFileSync(path.join(userPath, 'settings.json'), 'utf8'));
+      }
+
+    });
+
   });
 });
 
