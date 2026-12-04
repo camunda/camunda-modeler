@@ -10,7 +10,7 @@
 
 import { forEach, reduce } from 'min-dash';
 
-import { mapValues } from 'lodash';
+import { isEqual, mapValues } from 'lodash';
 
 import { Flags } from '../util';
 
@@ -315,8 +315,24 @@ export default class Settings {
 
   /**
    * Save current settings to the `settings.json` file.
+   *
+   * Applies the values the backend returns as stored, e.g. connections
+   * without the secrets the user entered.
    */
-  _save() {
-    this._configProvider.set('settings', this._values);
+  async _save() {
+    const values = { ...this._values };
+
+    const storedValues = await this._configProvider.set('settings', values);
+
+    forEach(storedValues, (value, key) => {
+
+      // a change made in the meantime wins
+      if (this._values[key] !== values[key] || isEqual(this._values[key], value)) {
+        return;
+      }
+
+      this._values[key] = value;
+      this._notify(key);
+    });
   }
 }

@@ -7,6 +7,7 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 ___Note:__ Yet to be released changes appear here._
 
 * `FEAT`: rework the start page ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))
+* `FEAT`: store Camunda 8 connections as `c8ctl` profiles, shared with the `c8ctl` CLI. Stored secrets are no longer shown in the connection settings ([#6375](https://github.com/camunda/camunda-modeler/pull/6375))
 * `FEAT`: remove support for gRPC connections to Camunda 8. Only connections with the REST API URL are supported (Camunda 8.6 or newer) ([#6355](https://github.com/camunda/camunda-modeler/pull/6355))
 * `FEAT`: rename the _Test_ side panel tab to _Validate_ ([#6207](https://github.com/camunda/camunda-modeler/issues/6207))
 * `FEAT`: improve FEEL built-in function descriptions ([camunda/feel-builtins#47](https://github.com/camunda/feel-builtins/pull/47))

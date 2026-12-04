@@ -293,6 +293,71 @@ describe('ConnectionManagerSettingsComponent', function() {
     });
 
 
+    it('should not save a name that is taken', async function() {
+
+      // given
+      renderConnections([ SAAS_CONNECTION, SELF_MANAGED_CONNECTION ]);
+
+      selectAction('Production', 'Edit');
+
+      // when
+      fill('Name', 'Development');
+
+      // then
+      const dialog = getDialog();
+
+      await waitFor(() => expect(within(dialog).getByText('A connection with this name already exists.')).to.exist);
+      expect(within(dialog).getByRole('button', { name: 'Save' }).disabled).to.be.true;
+    });
+
+
+    it('should keep a stored secret', async function() {
+
+      // given
+      const { camundaCloudClientSecret, ...connection } = { ...SAAS_CONNECTION, hasClientSecret: true };
+
+      const { getValues } = renderConnections([ connection ]);
+
+      selectAction('Production', 'Edit');
+
+      const dialog = getDialog();
+
+      // assume
+      expect(getInput('Client secret').value).to.equal('');
+      expect(getInput('Client secret').placeholder).to.equal('Stored. Enter a new value to replace it.');
+
+      // when
+      fill('Name', 'Production EU');
+
+      fireEvent.submit(within(dialog).getByRole('button', { name: 'Save' }).closest('form'));
+
+      // then
+      await waitFor(() => expect(getValues()).to.eql([
+        { ...connection, name: 'Production EU' }
+      ]));
+    });
+
+
+    it('should require the secret again once the URL changes', async function() {
+
+      // given
+      const { camundaCloudClientSecret, ...connection } = { ...SAAS_CONNECTION, hasClientSecret: true };
+
+      renderConnections([ connection ]);
+
+      selectAction('Production', 'Edit');
+
+      // when
+      fill('Connection URL', 'https://bru-2.zeebe.camunda.io/other');
+
+      // then
+      const dialog = getDialog();
+
+      await waitFor(() => expect(within(dialog).getByText('Client secret must not be empty.')).to.exist);
+      expect(within(dialog).getByRole('button', { name: 'Save' }).disabled).to.be.true;
+    });
+
+
     it('should show fields of the selected target', function() {
 
       // given

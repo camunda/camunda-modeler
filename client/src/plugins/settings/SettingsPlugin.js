@@ -110,6 +110,17 @@ export default function SettingsPlugin(props) {
     setValues(values);
   }, [ schema, settings ]);
 
+  // follow changes from elsewhere, e.g. connections as stored after a save
+  useEffect(() => {
+    if (!schema) return;
+
+    const unsubscribes = Object.keys(flattenSchema(schema)).map(key => settings.subscribe(key, ({ value }) => {
+      setValues(values => isEqual(values[key], value) ? values : { ...values, [ key ]: value });
+    }));
+
+    return () => unsubscribes.forEach(unsubscribe => unsubscribe());
+  }, [ schema, settings ]);
+
   const handleSave = (data) => {
     const formikValues = flattenFormikValues(data);
 

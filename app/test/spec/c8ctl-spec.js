@@ -77,6 +77,63 @@ describe('C8ctl', function() {
     });
 
 
+    it('should target the stored profile of a stored connection', async function() {
+
+      // given
+      const api = createApi({ listProfiles: () => ({ items: PROFILES }) });
+      const c8ctl = createC8ctl(api);
+
+      // when
+      await c8ctl.getGatewayVersion({
+        endpoint: { ...SAAS_ENDPOINT(), id: 'saas', clientSecret: undefined }
+      });
+      c8ctl.resetClient();
+      await c8ctl.getGatewayVersion({
+        endpoint: { ...SELF_MANAGED_ENDPOINT(), id: 'headers' }
+      });
+
+      // then
+      expect(api.createClusterClient.firstCall.args[0].target).to.eql({ profile: 'SaaS' });
+      expect(api.createClusterClient.secondCall.args[0].target).to.eql({ profile: 'With headers' });
+    });
+
+
+    it('should target the cluster for a draft that differs from its profile', async function() {
+
+      // given
+      const api = createApi({ listProfiles: () => ({ items: PROFILES }) });
+      const c8ctl = createC8ctl(api);
+
+      // when
+      await c8ctl.getGatewayVersion({
+        endpoint: { ...SELF_MANAGED_ENDPOINT(), id: 'headers', url: 'http://draft/v2' }
+      });
+
+      // then
+      expect(api.createClusterClient.firstCall.args[0].target).to.eql({
+        cluster: { baseUrl: 'http://draft/v2', authStrategy: 'NONE' }
+      });
+    });
+
+
+    it('should create a new client after a reset', async function() {
+
+      // given
+      const api = createApi();
+      const c8ctl = createC8ctl(api);
+
+      await c8ctl.getGatewayVersion({ endpoint: SAAS_ENDPOINT() });
+
+      // when
+      c8ctl.resetClient();
+
+      await c8ctl.getGatewayVersion({ endpoint: SAAS_ENDPOINT() });
+
+      // then
+      expect(api.createClusterClient).to.have.been.calledTwice;
+    });
+
+
     it('should reuse one client until the endpoint settings change', async function() {
 
       // given
@@ -359,6 +416,26 @@ function SAAS_ENDPOINT() {
     clientSecret: 'secret'
   };
 }
+
+const PROFILES = [
+  { name: 'modeler:SaaS', id: 'saas', source: 'modeler' },
+  {
+    name: 'SaaS',
+    id: 'saas',
+    source: 'c8ctl',
+    baseUrl: 'https://bru-2.zeebe.camunda.io/cluster-id',
+    authStrategy: 'OAUTH',
+    clientId: 'client',
+    hasClientSecret: true
+  },
+  {
+    name: 'With headers',
+    id: 'headers',
+    source: 'c8ctl',
+    baseUrl: 'http://localhost:8080/v2',
+    authStrategy: 'NONE'
+  }
+];
 
 function createC8ctl(api) {
   return new C8ctl({

@@ -25,6 +25,7 @@ const { isFunction } = require('min-dash');
 class Config {
   constructor(options) {
     const {
+      connectionProfiles,
       resourcesPaths,
       userPath,
       ignoredPaths = []
@@ -36,7 +37,7 @@ class Config {
       'bpmn.elementTemplates': new ElementTemplatesProvider(resourcesPaths, ignoredPaths, defaultProvider),
       'editor.id': new UUIDProvider(path.join(userPath, '.editorid')),
       'os.info': new OSInfoProvider(),
-      'settings': new SettingsProvider(path.join(userPath, 'settings.json'))
+      'settings': new SettingsProvider(path.join(userPath, 'settings.json'), connectionProfiles)
     };
   }
 

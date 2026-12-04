@@ -23,6 +23,7 @@ const TARGET_TYPES = {
 
 const AUTH_TYPES = {
   BASIC: 'basic',
+  NONE: 'none',
   OAUTH: 'oauth'
 };
 
@@ -114,10 +115,61 @@ class C8ctl {
 
   async _createClient(endpoint) {
     const { client } = await this._getApi().createClusterClient({
-      target: toTarget(endpoint)
+      target: await this._toTarget(endpoint)
     }, await this._context());
 
     return client;
+  }
+
+  /**
+   * A stored connection targets its c8ctl profile: the profile has the
+   * secret the renderer never holds, and settings the Modeler doesn't show,
+   * e.g. headers. An endpoint with an entered secret, or with settings that
+   * differ from the profile (a draft being checked), targets the cluster.
+   */
+  async _toTarget(endpoint) {
+    if (!endpoint.id || hasSecret(endpoint)) {
+      return toTarget(endpoint);
+    }
+
+    const profile = (await this.listProfiles()).find(({ id }) => id === endpoint.id);
+
+    return profile && isProfileEndpoint(profile, endpoint)
+      ? { profile: profile.name }
+      : toTarget(endpoint);
+  }
+
+  /**
+   * Drop the cached client, e.g. after the stored secret of a profile changed.
+   */
+  resetClient() {
+    this._client = null;
+  }
+
+  /**
+   * The c8ctl profiles, without the Modeler connections c8ctl also lists.
+   * Secrets are never returned, only whether one is stored.
+   */
+  async listProfiles() {
+    const { items } = await this._getApi().listProfiles({}, this._profileContext());
+
+    return items.filter(({ source }) => source === 'c8ctl');
+  }
+
+  addProfile(profile) {
+    return this._getApi().addProfile({ profile }, this._profileContext());
+  }
+
+  updateProfile(name, profile) {
+    return this._getApi().updateProfile({ name, profile }, this._profileContext());
+  }
+
+  removeProfile(name) {
+    return this._getApi().removeProfile({ name }, this._profileContext());
+  }
+
+  _profileContext() {
+    return { modelerDir: this._modelerDir };
   }
 
   async deploy({ endpoint, resourceConfigs }) {
@@ -326,6 +378,10 @@ class C8ctl {
 
 module.exports = C8ctl;
 
+module.exports.TARGET_TYPES = TARGET_TYPES;
+module.exports.AUTH_TYPES = AUTH_TYPES;
+module.exports.SAAS_OAUTH_URL = SAAS_OAUTH_URL;
+
 /**
  * Route a `zeebe:*` call to c8ctl. A gRPC endpoint fails without a request:
  * the Modeler connects through the REST API only.
@@ -398,6 +454,34 @@ function isEndpointEqual(endpoint1, endpoint2) {
 
   return keys1.length === keys2.length
     && keys1.every(key => endpoint1[key] === endpoint2[key]);
+}
+
+function hasSecret(endpoint) {
+  return !!(endpoint.clientSecret || endpoint.basicAuthPassword);
+}
+
+/**
+ * Whether the endpoint has the settings of the profile that the Modeler
+ * shows: URL, authentication, and the fields the secret belongs to.
+ */
+function isProfileEndpoint(profile, endpoint) {
+  const config = toClusterConfig(endpoint);
+
+  const keys = [ 'baseUrl', 'authStrategy' ];
+
+  if (config.authStrategy === 'BASIC') {
+    keys.push('username');
+  }
+
+  if (config.authStrategy === 'OAUTH') {
+    keys.push('clientId');
+  }
+
+  if (config.authStrategy === 'OAUTH' && endpoint.type !== TARGET_TYPES.CAMUNDA_CLOUD) {
+    keys.push('oAuthUrl', 'audience', 'scope');
+  }
+
+  return keys.every(key => (config[key] || '') === (profile[key] || ''));
 }
 
 /**

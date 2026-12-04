@@ -648,6 +648,8 @@ describe('ConnectionManagerPlugin', function() {
               });
             } else if (name === 'zeebeAPI') {
               return new ZeebeAPI({ checkConnection });
+            } else if (name === 'backend') {
+              return createBackend();
             }
           };
         }
@@ -1159,6 +1161,28 @@ describe('ConnectionManagerPlugin', function() {
   });
 
 
+  it('should show a notification if a connection could not be saved', async function() {
+
+    // given
+    const backend = createBackend();
+    const displayNotification = sinon.spy();
+
+    createConnectionManagerPlugin({ displayNotification }, { backend });
+
+    // when
+    backend.emit('client:connections-save-failed', [ { name: 'Production', message: 'Profile \'Production\' already exists' } ]);
+
+    // then
+    await waitFor(() => {
+      expect(displayNotification).to.have.been.calledWith({
+        type: 'error',
+        title: 'Could not save connection <Production>',
+        content: 'Profile \'Production\' already exists'
+      });
+    });
+  });
+
+
   describe('settings integration', function() {
 
     it('should initialize settings on mount', async function() {
@@ -1411,6 +1435,8 @@ function createPluginProps(props = {}, globals = {}) {
         });
       } else if (name === 'zeebeAPI') {
         return new ZeebeAPI({ checkConnection: () => connectionCheckResult });
+      } else if (name === 'backend') {
+        return globals.backend || createBackend();
       }
     },
     displayNotification = () => {},
@@ -1440,6 +1466,21 @@ function createPluginProps(props = {}, globals = {}) {
     setConfig,
     connectionCheckResult,
     setConnectionCheckResult
+  };
+}
+
+function createBackend() {
+  const listeners = {};
+
+  return {
+    on(event, callback) {
+      listeners[event] = callback;
+
+      return { cancel: () => delete listeners[event] };
+    },
+    emit(event, ...args) {
+      listeners[event] && listeners[event](null, ...args);
+    }
   };
 }
 
