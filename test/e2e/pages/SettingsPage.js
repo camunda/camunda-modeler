@@ -196,7 +196,7 @@ class SettingsPage {
   }
 
   /**
-   * Wait until the connections are persisted to `settings.json`, and return them.
+   * Wait until the connections are persisted as c8ctl profiles, and return them.
    *
    * Settings are saved with a debounce, so this polls until `predicate` holds.
    *
@@ -217,15 +217,15 @@ class SettingsPage {
   }
 
   /**
-   * @return {Promise<Object[]|null>} saved connections, or `null` if none were saved (yet)
+   * @return {Promise<Object[]|null>} saved profiles, or `null` if none were saved (yet)
    */
   async readConnections() {
     try {
-      const json = await fs.readFile(path.join(this.app.userDataDir, 'settings.json'), 'utf8');
+      const json = await fs.readFile(path.join(this.app.userDataDir, 'c8ctl', 'profiles.json'), 'utf8');
 
-      const connections = JSON.parse(json)['connectionManagerPlugin.c8connections'];
+      const { profiles } = JSON.parse(json);
 
-      return Array.isArray(connections) ? connections : null;
+      return Array.isArray(profiles) ? profiles : null;
     } catch (error) {
       return null;
     }

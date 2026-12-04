@@ -269,6 +269,7 @@ export function getEndpointForTargetType(endpoint) {
     clientId,
     clientSecret,
     contactPoint,
+    id,
     oauthURL,
     scope,
     targetType,
@@ -288,6 +289,7 @@ export function getEndpointForTargetType(endpoint) {
 
     case AUTH_TYPES.NONE:
       return {
+        ...(id ? { id } : {}),
         type: TARGET_TYPES.SELF_HOSTED,
         authType: AUTH_TYPES.NONE,
         url: contactPoint,
@@ -296,6 +298,7 @@ export function getEndpointForTargetType(endpoint) {
 
     case AUTH_TYPES.BASIC:
       return {
+        ...(id ? { id } : {}),
         type: TARGET_TYPES.SELF_HOSTED,
         authType: AUTH_TYPES.BASIC,
         url: contactPoint,
@@ -306,6 +309,7 @@ export function getEndpointForTargetType(endpoint) {
 
     case AUTH_TYPES.OAUTH:
       return {
+        ...(id ? { id } : {}),
         type: TARGET_TYPES.SELF_HOSTED,
         authType: AUTH_TYPES.OAUTH,
         url: contactPoint,
@@ -321,6 +325,7 @@ export function getEndpointForTargetType(endpoint) {
 
   if (targetType === TARGET_TYPES.CAMUNDA_CLOUD) {
     return {
+      ...(id ? { id } : {}),
       type: TARGET_TYPES.CAMUNDA_CLOUD,
       url: camundaCloudClusterUrl,
       clientId: camundaCloudClientId,

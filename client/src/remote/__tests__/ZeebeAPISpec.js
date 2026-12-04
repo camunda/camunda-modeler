@@ -54,6 +54,28 @@ describe('<ZeebeAPI>', function() {
     });
 
 
+    it('should pass the connection id', function() {
+
+      // given
+      const backend = new MockBackend({
+        send: sinon.spy()
+      });
+
+      const zeebeAPI = new ZeebeAPI(backend);
+
+      // when
+      zeebeAPI.checkConnection({
+        id: 'connection',
+        targetType: TARGET_TYPES.SELF_HOSTED,
+        authType: AUTH_TYPES.NONE,
+        contactPoint: 'http://localhost:8080/v2'
+      });
+
+      // then
+      expect(backend.send.firstCall.args[1].endpoint.id).to.equal('connection');
+    });
+
+
     it('should check connection (self-managed, no auth, add protocol)', function() {
 
       // given

@@ -598,6 +598,8 @@ export class Settings extends Mock {
 
   set() {}
 
+  reload() {}
+
   getSchema() {}
 
   subscribe() {}

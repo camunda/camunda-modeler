@@ -60,7 +60,7 @@ test.describe('settings - Camunda 8 connections', function() {
 
     expect(staging).toMatchObject({
       targetType: 'selfHosted',
-      contactPoint: 'http://localhost:1/v2'
+      baseUrl: 'http://localhost:1/v2'
     });
 
     expect(staging.id).toBeTruthy();
@@ -95,7 +95,7 @@ test.describe('settings - Camunda 8 connections', function() {
     expect(connections).toHaveLength(1);
     expect(connections[0]).toMatchObject({
       name: 'Local',
-      contactPoint: 'http://localhost:8080/v2'
+      baseUrl: 'http://localhost:8080/v2'
     });
 
     // the connection keeps its identity, so files linked to it stay linked

@@ -20,7 +20,7 @@ import { Notice, OptionsMenu } from '../../../shared/ui';
 import { SettingsField, validateProperties } from '../../settings/SettingsForm';
 import { SettingsList, SettingsListDialog, SettingsListItem } from '../../settings/SettingsList';
 
-import { generateNewElement, properties } from './ConnectionManagerSettingsProperties';
+import { generateNewElement, properties, SECRET_SCOPE_KEYS } from './ConnectionManagerSettingsProperties';
 
 import * as css from './ConnectionManagerSettingsComponent.css';
 
@@ -33,6 +33,17 @@ import { C8RUN_DOCUMENTATION_URL, C8RUN_DOWNLOAD_URL, C8RUN_TROUBLESHOOTING_URL 
 const DRAFT = 'connection';
 
 const UNNAMED_CONNECTION = 'Unnamed connection';
+
+const STORED_SECRET_FLAGS = [ 'hasClientSecret', 'hasPassword' ];
+
+const NAME_ERRORS = {
+  EMPTY: 'Name must not be empty.',
+  TAKEN: 'A connection with this name already exists.',
+  RESERVED: 'Name must not start with "modeler:".'
+};
+
+// c8ctl reserves the prefix for the connections of earlier Modeler versions
+const RESERVED_NAME_PREFIX = 'modeler:';
 
 
 /**
@@ -144,6 +155,7 @@ export function ConnectionManagerSettingsComponent({ name: fieldName, targetElem
     >Add connection</Button>
     { editing !== null && <ConnectionDialog
       connection={ editing === -1 ? generateNewElement(connections.length) : connections[editing] }
+      otherNames={ connections.filter((_, index) => index !== editing).map(({ name }) => name) }
       adding={ editing === -1 }
       connectionChecker={ connectionChecker }
       onSave={ save }
@@ -152,13 +164,16 @@ export function ConnectionManagerSettingsComponent({ name: fieldName, targetElem
   </div>;
 }
 
-function ConnectionDialog({ connection, adding, connectionChecker, onSave, onClose }) {
+function ConnectionDialog({ connection, otherNames, adding, connectionChecker, onSave, onClose }) {
 
   // a new connection is generated on every render
   const [ initialValues ] = useState(() => ({ [DRAFT]: connection }));
 
   const validate = (values) => {
-    const errors = validateProperties(values[DRAFT], properties);
+    const errors = {
+      ...validateName(values[DRAFT].name, otherNames),
+      ...validateProperties(values[DRAFT], properties)
+    };
 
     return Object.keys(errors).length ? { [DRAFT]: errors } : {};
   };
@@ -173,15 +188,58 @@ function ConnectionDialog({ connection, adding, connectionChecker, onSave, onClo
     onClose={ onClose }
     notice={ <ConnectionCheck connectionChecker={ connectionChecker } /> }
   >
+    <StoredSecrets connection={ connection } />
     <ConnectionNameField select={ adding } />
     {
-      properties.map(property => <SettingsField
-        key={ property.key }
+      properties.map((property, index) => <SettingsField
         name={ `${ DRAFT }.${ property.key }` }
         { ...property }
+
+        // a secret has two properties, one for a stored secret
+        key={ index }
       />)
     }
   </SettingsListDialog>;
+}
+
+/**
+ * A stored secret is kept only while the fields it belongs to are unchanged.
+ * Otherwise, the secret must be entered again.
+ */
+function StoredSecrets({ connection }) {
+  const { values, setFieldValue } = useFormikContext();
+
+  const draft = values[DRAFT];
+
+  useEffect(() => {
+    const unchanged = SECRET_SCOPE_KEYS.every(key => (draft[key] || '') === (connection[key] || ''));
+
+    for (const flag of STORED_SECRET_FLAGS) {
+      const stored = !!connection[flag] && unchanged;
+
+      if (!!draft[flag] !== stored) {
+        setFieldValue(`${ DRAFT }.${ flag }`, stored);
+      }
+    }
+  }, [ connection, draft, setFieldValue ]);
+
+  return null;
+}
+
+function validateName(name, otherNames) {
+  if (!name || !name.trim()) {
+    return { name: NAME_ERRORS.EMPTY };
+  }
+
+  if (otherNames.includes(name)) {
+    return { name: NAME_ERRORS.TAKEN };
+  }
+
+  if (name.startsWith(RESERVED_NAME_PREFIX)) {
+    return { name: NAME_ERRORS.RESERVED };
+  }
+
+  return {};
 }
 
 function ConnectionNameField({ select }) {
