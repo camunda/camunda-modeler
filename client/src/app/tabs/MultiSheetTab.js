@@ -155,7 +155,7 @@ export class MultiSheetTab extends CachedComponent {
     } = tab;
 
     const allowGenerate = isMissingDiagramError(error) &&
-      (type === 'bpmn' || type === 'cloudBpmn');
+      (type === 'bpmn' || type === 'cloud-bpmn');
 
     const { button } = (await onAction('show-dialog', getErrorDialog({
       error,
@@ -181,9 +181,9 @@ export class MultiSheetTab extends CachedComponent {
 
   async generateDiagram() {
     try {
-      const xml = await this.editorRef.current.getXML();
-
       const { layoutProcess } = await import('bpmn-auto-layout');
+
+      const xml = await this.editorRef.current.getXML();
 
       const layoutedXml = await layoutProcess(xml);
 
@@ -565,6 +565,7 @@ function getErrorDialog({
     title: 'Import Error',
     message: 'Import Error',
     buttons,
+    cancelId: allowGenerate ? 1 : 0,
     detail
   };
 }

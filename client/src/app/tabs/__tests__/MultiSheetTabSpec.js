@@ -268,6 +268,11 @@ describe('<MultiSheetTab>', function() {
       type: 'bpmn'
     };
 
+    const cloudBpmnTab = {
+      ...defaultTab,
+      type: 'cloud-bpmn'
+    };
+
     const noDIXML = '<?xml version="1.0" encoding="UTF-8"?>' +
       '<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" ' +
       'id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">' +
@@ -298,6 +303,55 @@ describe('<MultiSheetTab>', function() {
         'close',
         'ask-in-forum'
       ]);
+    });
+
+
+    it('should include generate button for missing diagram error on cloud-bpmn tabs', function() {
+
+      // given
+      const actionSpy = spy(() => ({ button: 'close' }));
+      const { instance } = renderTab({ onAction: actionSpy, tab: cloudBpmnTab });
+
+      // when
+      instance.showImportErrorDialog(missingDiagramError);
+
+      // then
+      const options = dialogOptions(actionSpy);
+      expect(options.buttons.map(({ id }) => id)).to.eql([
+        'generate-diagram',
+        'close',
+        'ask-in-forum'
+      ]);
+    });
+
+
+    it('should cancel with the close button when generate is offered', function() {
+
+      // given
+      const actionSpy = spy(() => ({ button: 'close' }));
+      const { instance } = renderTab({ onAction: actionSpy, tab: bpmnTab });
+
+      // when
+      instance.showImportErrorDialog(missingDiagramError);
+
+      // then
+      const options = dialogOptions(actionSpy);
+      expect(options.buttons[options.cancelId].id).to.eql('close');
+    });
+
+
+    it('should cancel with the close button when generate is not offered', function() {
+
+      // given
+      const actionSpy = spy(() => ({ button: 'close' }));
+      const { instance } = renderTab({ onAction: actionSpy, tab: bpmnTab });
+
+      // when
+      instance.showImportErrorDialog(new Error('error'));
+
+      // then
+      const options = dialogOptions(actionSpy);
+      expect(options.buttons[options.cancelId].id).to.eql('close');
     });
 
 
@@ -357,9 +411,13 @@ describe('<MultiSheetTab>', function() {
         tab: bpmnTab
       });
 
-      instance.editorRef.current.setXML(noDIXML);
-
       instance.openFallback();
+
+      await waitFor(() => {
+        expect(instance.getCached().activeSheet.id).to.equal('fallback');
+      });
+
+      instance.editorRef.current.setXML(noDIXML);
 
       // when
       await instance.showImportErrorDialog(missingDiagramError);
