@@ -70,7 +70,7 @@ export default function TextInput(props) {
       <Control
         { ...field }
         type={ multiline ? undefined : 'text' }
-        value={ fieldValue || '' }
+        value={ fieldValue ?? '' }
         disabled={ form.isSubmitting }
         id={ fieldName }
         placeholder={ hint }
