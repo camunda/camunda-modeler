@@ -995,7 +995,8 @@ export class BpmnEditor extends CachedComponent {
       position: 'absolute',
       changeTemplateCommand: 'propertiesPanel.camunda.changeTemplate',
       colorPicker: {
-        colors: COLORS
+        colors: COLORS,
+        ...options.colorPicker
       },
       linting: {
         active: layout.panel && layout.panel.open && layout.panel.tab === 'linting'
