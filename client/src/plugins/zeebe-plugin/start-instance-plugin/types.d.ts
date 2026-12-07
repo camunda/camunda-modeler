@@ -1,8 +1,12 @@
-import type { CreateProcessInstanceResponse } from '@camunda8/sdk/dist/zeebe/types';
-
 import { DeploymentConfig } from '../deployment-plugin/types';
 
-export type StartInstanceResponse = CreateProcessInstanceResponse;
+export interface StartInstanceResponse {
+  processInstanceKey: string;
+  processDefinitionKey: string;
+  processDefinitionId: string;
+  processDefinitionVersion: number;
+  tenantId?: string;
+}
 
 export interface StartInstanceResult {
   success: boolean;

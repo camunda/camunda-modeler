@@ -8,6 +8,7 @@ ___Note:__ Yet to be released changes appear here._
 
 * `FEAT`: remove support for gRPC connections to Camunda 8. Only connections with the REST API URL are supported (Camunda 8.6 or newer). Connections follow the `HTTP(S)_PROXY` and `NO_PROXY` environment variables ([#6355](https://github.com/camunda/camunda-modeler/pull/6355))
 * `DEPS`: add `@camunda8/cli@4.8.0-alpha.7`
+* `DEPS`: remove `@camunda8/sdk`
 
 ## 5.55.0
 
