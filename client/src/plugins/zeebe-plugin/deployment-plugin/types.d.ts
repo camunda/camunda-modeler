@@ -1,9 +1,6 @@
-import type {
-  Deployment as _Deployment,
-  DeployResourceResponse,
-} from '@camunda8/sdk/dist/zeebe/types';
+import type { DeploymentResponse } from '../../../app/zeebe/Deployment';
 
-export type DeploymentResponse = DeployResourceResponse<_Deployment>;
+export type { DeploymentResponse };
 
 export interface DeploymentResult {
   success: boolean;

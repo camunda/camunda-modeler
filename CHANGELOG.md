@@ -12,6 +12,7 @@ ___Note:__ Yet to be released changes appear here._
 * `DEPS`: update to `bpmn-js-element-templates@2.41.0`
 * `DEPS`: update to `camunda-bpmn-js@5.40.0`
 * `DEPS`: add `@camunda8/cli@4.8.0-alpha.7`
+* `DEPS`: remove `@camunda8/sdk`
 
 ### BPMN
 

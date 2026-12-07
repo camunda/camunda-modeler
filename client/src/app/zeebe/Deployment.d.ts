@@ -1,9 +1,40 @@
-import type {
-  Deployment as _Deployment,
-  DeployResourceResponse,
-} from '@camunda8/sdk/dist/zeebe/types';
+/**
+ * A deployed resource as the c8ctl adapter returns it: the cluster's response
+ * plus the fields of the former gRPC response that the renderer reads.
+ */
+export interface DeployedResource {
+  processDefinition?: object | null;
+  decisionDefinition?: object | null;
+  decisionRequirements?: {
+    decisionRequirementsId: string;
+    decisionRequirementsName: string;
+    dmnDecisionRequirementsId: string;
+    dmnDecisionRequirementsName: string;
+  } | null;
+  form?: object | null;
+  resource?: object | null;
+  process?: {
+    bpmnProcessId: string;
+    version: number;
+    processDefinitionKey: string;
+    resourceName: string;
+    tenantId?: string;
+  };
+  decision?: {
+    decisionId: string;
+    dmnDecisionId: string;
+    dmnDecisionName: string;
+    dmnDecisionRequirementsId: string;
+    decisionKey: string;
+  };
+}
 
-export type DeploymentResponse = DeployResourceResponse<_Deployment>;
+export interface DeploymentResponse {
+  key: string;
+  deploymentKey: string;
+  tenantId?: string;
+  deployments: DeployedResource[];
+}
 
 export interface DeploymentResult {
   success: boolean;

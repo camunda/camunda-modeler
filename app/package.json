@@ -12,7 +12,6 @@
   "license": "MIT",
   "dependencies": {
     "@camunda8/cli": "4.8.0-alpha.7",
-    "@camunda8/sdk": "^8.8.23",
     "@sentry/electron": "^8.2.0",
     "bpmn-moddle": "^10.3.1",
     "chokidar": "^6.0.0",
