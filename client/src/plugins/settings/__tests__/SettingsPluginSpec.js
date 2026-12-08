@@ -229,6 +229,66 @@ describe('SettingsPlugin', function() {
   });
 
 
+  it('should persist a number override as a number', async function() {
+
+    // given
+    const schema = {
+      id: 'test',
+      title: 'Test settings',
+      properties: {
+        'test.maxItems': {
+          type: 'number',
+          label: 'Max Items',
+          default: 7
+        }
+      }
+    };
+
+    const { settings, saved } = await renderSettings({}, schema);
+
+    const field = screen.getByLabelText('Max Items');
+
+    // when
+    fireEvent.change(field, { target: { value: '42' } });
+    await flushSave();
+
+    // then
+    expect(settings.get('test.maxItems')).to.equal(42);
+    expect(saved.lastCall.args[ 1 ]).to.eql({ 'test.maxItems': 42 });
+  });
+
+
+  it('should show a zero number value', async function() {
+
+    // given
+    const schema = {
+      id: 'test',
+      title: 'Test settings',
+      properties: {
+        'test.maxItems': {
+          type: 'number',
+          label: 'Max Items',
+          default: 7
+        }
+      }
+    };
+
+    const { settings } = await renderSettings({ 'test.maxItems': 0 }, schema);
+
+    const field = screen.getByLabelText('Max Items');
+
+    // then
+    expect(field.value).to.equal('0');
+
+    // when
+    fireEvent.change(field, { target: { value: '3' } });
+    await flushSave();
+
+    // then
+    expect(settings.get('test.maxItems')).to.equal(3);
+  });
+
+
   it('should remove a cleared number override', async function() {
 
     // given

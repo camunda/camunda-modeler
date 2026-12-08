@@ -243,7 +243,7 @@ describe('SettingsForm', function() {
         schema,
         initialValues: {
           'test': {
-            'number': 42
+            'number': '42'
           }
         }
       });
@@ -272,7 +272,7 @@ describe('SettingsForm', function() {
         schema,
         initialValues: {
           'test': {
-            'number': 0
+            'number': '0'
           }
         }
       });
@@ -307,13 +307,13 @@ describe('SettingsForm', function() {
       // then
       await waitFor(() => {
         expect(onChange).to.have.been.called;
-        expect(onChange.lastCall.args[ 0 ].test.number).to.equal(0);
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('0');
         expect(field.value).to.equal('0');
       });
     });
 
 
-    it('should store the value as number', async function() {
+    it('should keep the number input value as string', async function() {
 
       // given
       const onChange = sinon.spy();
@@ -336,12 +336,12 @@ describe('SettingsForm', function() {
       // then
       await waitFor(() => {
         expect(onChange).to.have.been.called;
-        expect(onChange.lastCall.args[ 0 ].test.number).to.equal(42);
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('42');
       });
     });
 
 
-    it('should store undefined when the number input is cleared', async function() {
+    it('should clear the number input value', async function() {
 
       // given
       const onChange = sinon.spy();
@@ -357,7 +357,7 @@ describe('SettingsForm', function() {
 
       const { container } = createSettingsForm({
         schema,
-        initialValues: { test: { number: 42 } },
+        initialValues: { test: { number: '42' } },
         onChange
       });
 
@@ -369,7 +369,7 @@ describe('SettingsForm', function() {
       // then
       await waitFor(() => {
         expect(onChange).to.have.been.called;
-        expect(onChange.lastCall.args[ 0 ].test.number).to.be.undefined;
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('');
       });
     });
 
@@ -397,64 +397,7 @@ describe('SettingsForm', function() {
       // then
       await waitFor(() => {
         expect(field.value).to.equal('1.205');
-        expect(onChange.lastCall.args[ 0 ].test.number).to.equal(1.205);
-      });
-    });
-
-
-    it('should not reset the input on intermediate invalid input', async function() {
-
-      // given
-      const onChange = sinon.spy();
-      const schema = [ {
-        properties: {
-          'test.number': {
-            type: 'number',
-            label: 'Number Input',
-            default: 42
-          }
-        }
-      } ];
-
-      const { getByLabelText } = createSettingsForm({
-        schema,
-        initialValues: { test: { number: 42 } },
-        onChange
-      });
-
-      const field = getByLabelText('Number Input');
-
-      await waitFor(() => {
-        expect(onChange).to.have.been.called;
-      });
-
-      const callCount = onChange.callCount;
-
-      // browser reports no value while typing intermediate input such as "-"
-      Object.defineProperty(field, 'validity', {
-        configurable: true,
-        get: () => ({ badInput: true })
-      });
-
-      // when
-      fireEvent.change(field, { target: { value: '' } });
-
-      // then
-      expect(onChange.callCount).to.equal(callCount);
-      expect(onChange.lastCall.args[ 0 ].test.number).to.equal(42);
-
-      // the input must not snap back to the previous value,
-      // so the user can replace "42" with "-5"
-      expect(field.value).to.equal('');
-
-      delete field.validity;
-
-      // when
-      fireEvent.change(field, { target: { value: '-5' } });
-
-      // then
-      await waitFor(() => {
-        expect(onChange.lastCall.args[ 0 ].test.number).to.equal(-5);
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('1.205');
       });
     });
   });

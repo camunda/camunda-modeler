@@ -113,13 +113,26 @@ export default function SettingsPlugin(props) {
   const handleSave = (data) => {
     const formikValues = flattenFormikValues(data);
 
-    // Formik removes keys assigned undefined,
-    // forward cleared number overrides so they are persisted
-    map(flattenSchema(schema), (property, key) => {
-      if (property.type === 'number' && !(key in formikValues)) {
-        formikValues[key] = undefined;
-      }
-    });
+    if (schema) {
+
+      map(flattenSchema(schema), ({ type }, key) => {
+        if (type !== 'number' || !(key in formikValues)) {
+          return;
+        }
+
+        const value = formikValues[key];
+
+        if (value === '') {
+          formikValues[key] = undefined;
+
+          return;
+        }
+
+        const numberValue = Number(value);
+
+        formikValues[key] = Number.isNaN(numberValue) ? undefined : numberValue;
+      });
+    }
 
     const changedValues = omitBy(formikValues, (value, key) => isEqual(values[key], value));
 
@@ -169,7 +182,7 @@ export default function SettingsPlugin(props) {
       <Modal.Body className={ css.SettingsPlugin }>
 
         <Formik
-          initialValues={ unflattenValues(values) }
+          initialValues={ toFormValues(values, schema) }
           enableReinitialize
         >
           <SettingsForm
@@ -227,6 +240,34 @@ function flattenSchema(schema) {
   return reduce(schema, (acc, { properties }) => {
     return { ...acc, ...properties };
   }, {});
+}
+
+/**
+ * Converts flat setting values to nested form values.
+ *
+ * Number fields are edited as strings to preserve the raw input,
+ * e.g. trailing zeros during decimal entry.
+ *
+ * @param {Object} flatValues
+ * @param {Object} schema
+ * @returns {Object}
+ */
+function toFormValues(flatValues, schema) {
+  if (!schema) {
+    return unflattenValues(flatValues);
+  }
+
+  const formValues = { ...flatValues };
+
+  map(flattenSchema(schema), ({ type }, key) => {
+    const value = formValues[key];
+
+    if (type === 'number' && value !== undefined && value !== null) {
+      formValues[key] = String(value);
+    }
+  });
+
+  return unflattenValues(formValues);
 }
 
 /**

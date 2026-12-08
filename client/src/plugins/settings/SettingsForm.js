@@ -8,7 +8,7 @@
  * except in compliance with the MIT License.
  */
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo } from 'react';
 
 import { Field, Form, useFormikContext, getIn } from 'formik';
 
@@ -119,30 +119,6 @@ export function SettingsField(props) {
 
   const { values } = useFormikContext();
 
-  const isNumber = type === 'number';
-
-  const value = isNumber ? getIn(values, name) : undefined;
-
-  // Keep the raw input so incremental decimal entry is not normalized,
-  // e.g. typing "1.20" must not collapse to "1.2" before the next digit
-  const [ numberInput, setNumberInput ] = useState(() => {
-    return value === null || value === undefined ? '' : String(value);
-  });
-
-  useEffect(() => {
-    if (!isNumber) {
-      return;
-    }
-
-    setNumberInput(current => {
-      if (current !== '' && Number(current) === value) {
-        return current;
-      }
-
-      return value === null || value === undefined ? '' : String(value);
-    });
-  }, [ isNumber, value ]);
-
   const flagValue = useMemo(() => {
     return Flags.get(flag);
   }, [ flag ]);
@@ -212,24 +188,9 @@ export function SettingsField(props) {
   return <>
     <Field name={ name } validate={ validate }>
       {({ field, form }) => {
-        const fieldProps = isNumber ? {
+        const fieldProps = type === 'number' ? {
           ...field,
-          value: numberInput,
-          onChange: event => {
-            const { value: inputValue, validity } = event.target;
-
-            // Keep the raw input in state so React does not restore the
-            // previous value while the user types, e.g. replacing "5" with "-5"
-            setNumberInput(inputValue);
-
-            // Intermediate input such as "-" or "1." reports no value,
-            // skip the update so the persisted override is not cleared mid-typing
-            if (validity.badInput) {
-              return;
-            }
-
-            form.setFieldValue(field.name, inputValue === '' ? undefined : Number(inputValue));
-          }
+          onChange: event => form.setFieldValue(field.name, event.target.value)
         } : field;
 
         return (
