@@ -194,19 +194,20 @@ describe('<CamundaProjectsPlugin>', function() {
     });
 
 
-    it('should open the files, the first one last', async function() {
+    it('should open the files at once, the first one last', async function() {
 
       // given
-      const triggerAction = sinon.spy();
+      const openFiles = sinon.spy();
 
-      const { emit } = createCamundaProjectsPlugin({ triggerAction, _getGlobal: createGlobals() });
+      const { emit } = createCamundaProjectsPlugin({ openFiles, _getGlobal: createGlobals() });
 
       // when
       act(() => emit('create-camunda-project', { files: FILES }));
 
       // then
       await waitFor(() => {
-        expect(triggerAction.withArgs('open-diagram').args.map(([ , { path } ]) => path)).to.eql([
+        expect(openFiles).to.have.been.calledOnce;
+        expect(openFiles.firstCall.args[0].map(({ path }) => path)).to.eql([
           '/project/form.form',
           '/project/diagram.bpmn'
         ]);
@@ -286,10 +287,11 @@ describe('<CamundaProjectsPlugin>', function() {
       // given
       const fileSystem = createFileSystem();
       const triggerAction = sinon.spy();
+      const openFiles = sinon.spy();
 
       fileSystem.writeFile.onSecondCall().rejects(new Error('disk full'));
 
-      const { emit } = createCamundaProjectsPlugin({ triggerAction, _getGlobal: createGlobals({ fileSystem }) });
+      const { emit } = createCamundaProjectsPlugin({ triggerAction, openFiles, _getGlobal: createGlobals({ fileSystem }) });
 
       // when
       act(() => emit('create-camunda-project', { files: FILES }));
@@ -303,7 +305,7 @@ describe('<CamundaProjectsPlugin>', function() {
         }));
       });
 
-      expect(triggerAction).not.to.have.been.calledWith('open-diagram');
+      expect(openFiles).not.to.have.been.called;
     });
 
   });
@@ -685,6 +687,14 @@ function createCamundaProjectsPlugin(props = {}) {
   const _getFromApp = (prop) => {
     if (prop === 'props') {
       return { tabsProvider: props.tabsProvider || { hasProvider: () => true } };
+    }
+
+    if (prop === 'readFileList') {
+      return props.readFileList || (async paths => paths.map(path => ({ path })));
+    }
+
+    if (prop === 'openFiles') {
+      return props.openFiles || (async () => []);
     }
   };
 
