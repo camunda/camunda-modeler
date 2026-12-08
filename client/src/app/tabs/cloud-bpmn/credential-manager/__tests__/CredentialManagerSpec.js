@@ -15,6 +15,12 @@ import React from 'react';
 
 import { render, fireEvent, waitFor } from '@testing-library/react';
 
+import { BpmnModdle } from 'bpmn-moddle';
+
+import ZeebeBpmnModdle from 'zeebe-bpmn-moddle/resources/zeebe.json';
+
+import { CloudElementTemplatesCoreModule } from 'bpmn-js-element-templates';
+
 import CredentialManager from '../CredentialManager';
 import { EventsContext } from '../../../../EventsContext';
 import { KeyboardInteractionTrapContext } from '../../../../../shared/ui/trap/KeyboardInteractionTrap';
@@ -42,6 +48,9 @@ const SECRET_TEMPLATE = {
     }
   ]
 };
+
+const [ , ConfigurationInstances ] = CloudElementTemplatesCoreModule.configurationInstances;
+const [ , ElementTemplates ] = CloudElementTemplatesCoreModule.elementTemplates;
 
 const INSTANCE_METADATA = {
   displayName: 'My Cred',
@@ -719,6 +728,107 @@ describe('<CredentialManager>', function() {
   });
 
 
+  describe('problems', function() {
+
+    it('should report a configuration not found on cluster', async function() {
+
+      // given
+      const zeebeApi = createZeebeApi({
+        getClusterVariable: sinon.stub().resolves({ success: false, status: 404 })
+      });
+
+      // when
+      const { onProblemsChanged } = renderWithConfiguration({ zeebeApi });
+
+      // then
+      await waitFor(() => {
+        expect(onProblemsChanged).to.have.been.called;
+        expect(onProblemsChanged.lastCall.args[0]).to.eql([ {
+          id: 'Task_1',
+          name: undefined,
+          category: 'warn',
+          message: 'Configuration <GIBBERISH> not found on cluster',
+          rule: 'camunda/configuration'
+        } ]);
+      });
+    });
+
+
+    it('should report no problems after mount', async function() {
+
+      // given
+      const zeebeApi = createZeebeApi({
+        searchClusterVariables: sinon.stub().resolves({
+          success: true,
+          response: { items: [ { name: 'GIBBERISH', metadata: { ...INSTANCE_METADATA, kind: 'CREDENTIAL' } } ] }
+        })
+      });
+
+      // when
+      const { onProblemsChanged } = renderWithConfiguration({ zeebeApi });
+
+      // then
+      // problems of an earlier mount, still held by the app, are cleared
+      await waitFor(() => {
+        expect(onProblemsChanged).to.have.been.calledWith([]);
+      });
+
+      expect(onProblemsChanged.getCalls().every(call => call.args[0].length === 0)).to.be.true;
+    });
+
+
+    it('should clear problems once a found configuration is chosen', async function() {
+
+      // given
+      const zeebeApi = createZeebeApi({
+        searchClusterVariables: sinon.stub().resolves({
+          success: true,
+          response: { items: [ { name: 'CRED_A', metadata: { ...INSTANCE_METADATA, kind: 'CREDENTIAL' } } ] }
+        }),
+        getClusterVariable: sinon.stub().resolves({ success: false, status: 404 })
+      });
+
+      const { element, eventBus, onProblemsChanged } = renderWithConfiguration({ zeebeApi });
+
+      await waitFor(() => {
+        expect(onProblemsChanged.lastCall.args[0]).to.have.length(1);
+      });
+
+      // when
+      element.businessObject.extensionElements.values[0].inputParameters[0].source = '=camunda.vars.env.CRED_A';
+
+      eventBus.fire('elements.changed', { elements: [ element ] });
+
+      // then
+      expect(onProblemsChanged.lastCall.args[0]).to.eql([]);
+    });
+
+
+    it('should not report unchanged problems', async function() {
+
+      // given
+      const zeebeApi = createZeebeApi({
+        getClusterVariable: sinon.stub().resolves({ success: false, status: 404 })
+      });
+
+      const { eventBus, onProblemsChanged } = renderWithConfiguration({ zeebeApi });
+
+      await waitFor(() => {
+        expect(onProblemsChanged.lastCall.args[0]).to.have.length(1);
+      });
+
+      const callCount = onProblemsChanged.callCount;
+
+      // when
+      eventBus.fire('elements.changed', { elements: [] });
+
+      // then
+      expect(onProblemsChanged).to.have.callCount(callCount);
+    });
+
+  });
+
+
   it('should open the create modal on configuration.create', async function() {
 
     // given
@@ -1193,7 +1303,11 @@ function createElementTemplates(get = () => ({
     configurationTemplate: TEMPLATE.id
   } ]
 })) {
-  return { get };
+  return {
+    get,
+    getPropertyValue: () => undefined,
+    isConditionMet: () => true
+  };
 }
 
 function createZeebeApi(overrides = {}) {
@@ -1227,6 +1341,7 @@ function renderManager(overrides = {}) {
   const zeebeApi = overrides.zeebeApi || createZeebeApi();
   const deployment = overrides.deployment || createDeployment();
   const onError = overrides.onError || sinon.spy();
+  const onProblemsChanged = overrides.onProblemsChanged || sinon.spy();
   const subscribe = overrides.subscribe;
 
   const services = {
@@ -1259,6 +1374,7 @@ function renderManager(overrides = {}) {
       file={ overrides.file || {} }
       tabId={ overrides.tabId }
       onError={ onError }
+      onProblemsChanged={ onProblemsChanged }
     />
   );
 
@@ -1272,7 +1388,62 @@ function renderManager(overrides = {}) {
       : withEvents
   );
 
-  return { eventBus, configurationInstances, configurationTemplates, zeebeApi, deployment, onError, ...result };
+  return { eventBus, configurationInstances, configurationTemplates, zeebeApi, deployment, onError, onProblemsChanged, ...result };
+}
+
+/**
+ * Render the manager for a task whose Configuration property references
+ * `GIBBERISH`, backed by a real `configurationInstances` registry.
+ */
+function renderWithConfiguration(overrides = {}) {
+  const eventBus = createEventBus();
+  const configurationInstances = new ConfigurationInstances(eventBus);
+
+  const moddle = new BpmnModdle({ zeebe: ZeebeBpmnModdle });
+
+  const businessObject = moddle.create('bpmn:ServiceTask', {
+    id: 'Task_1',
+    'zeebe:modelerTemplate': 'io.camunda:rest',
+    'zeebe:modelerTemplateVersion': 1,
+    extensionElements: moddle.create('bpmn:ExtensionElements', {
+      values: [
+        moddle.create('zeebe:IoMapping', {
+          inputParameters: [
+            moddle.create('zeebe:Input', { source: '=camunda.vars.env.GIBBERISH', target: 'authentication' })
+          ]
+        })
+      ]
+    })
+  });
+
+  const element = { id: 'Task_1', type: 'bpmn:ServiceTask', businessObject };
+
+  const elementTemplates = new ElementTemplates(null, null, eventBus, null, null, null, {});
+
+  elementTemplates.set([ {
+    id: 'io.camunda:rest',
+    name: 'REST',
+    version: 1,
+    appliesTo: [ 'bpmn:ServiceTask' ],
+    properties: [ {
+      id: 'authentication',
+      type: 'Configuration',
+      configurationTemplate: INSTANCE_METADATA.configurationTemplate,
+      configurationTemplateVersion: INSTANCE_METADATA.configurationTemplateVersion,
+      binding: { type: 'zeebe:input', name: 'authentication' }
+    } ]
+  } ]);
+
+  return {
+    element,
+    ...renderManager({
+      eventBus,
+      configurationInstances,
+      elementRegistry: { getAll: () => [ element ] },
+      elementTemplates,
+      ...overrides
+    })
+  };
 }
 
 function fedInstancesCall(configurationInstances) {

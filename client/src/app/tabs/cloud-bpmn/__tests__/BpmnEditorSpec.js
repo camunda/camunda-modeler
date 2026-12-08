@@ -2318,6 +2318,25 @@ describe('cloud-bpmn - <BpmnEditor>', function() {
     });
 
 
+    it('should report configuration problems to the app', async function() {
+
+      // given
+      const onActionSpy = sinon.spy();
+
+      const { instance } = await renderEditor(diagramXML, {
+        onAction: onActionSpy
+      });
+
+      const problems = [ { id: 'Task_1', category: 'warn', message: 'foo' } ];
+
+      // when
+      instance.handleConfigurationProblemsChanged(problems);
+
+      // then
+      expect(onActionSpy).to.have.been.calledWith('configuration-problems-changed', { problems });
+    });
+
+
     it('should ONLY load cloud templates', async function() {
 
       // given

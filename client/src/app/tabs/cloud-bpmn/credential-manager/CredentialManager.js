@@ -32,6 +32,8 @@ import {
 
 import { debounce } from '../../../../util';
 
+import { getConfigurationProblems } from './ConfigurationProblems';
+
 const log = debug('CredentialManager');
 
 /**
@@ -84,6 +86,12 @@ export default class CredentialManager extends PureComponent {
     this._configurationUpdatePending = false;
     this._connectionStatus = undefined;
     this._configurationTemplates = new Set();
+
+    this.updateProblemsDebounced = debounce(() => this.updateProblems());
+
+    // the app may still hold problems reported before a remount, so the first
+    // result is always reported
+    this._problems = null;
   }
 
   componentDidMount() {
@@ -92,6 +100,8 @@ export default class CredentialManager extends PureComponent {
     eventBus.on('import.done', this.updateConfigurationInstancesDebounced);
     eventBus.on('elementTemplates.changed', this.updateConfigurationInstancesDebounced);
     eventBus.on('elements.changed', this.handleElementsChanged);
+    eventBus.on('elements.changed', this.updateProblemsDebounced);
+    eventBus.on('configurationInstances.changed', this.updateProblemsDebounced);
 
     this._connectionSubscription = this.context.subscribe(
       'connectionManager.connectionStatusChanged',
@@ -107,8 +117,11 @@ export default class CredentialManager extends PureComponent {
     eventBus.off('import.done', this.updateConfigurationInstancesDebounced);
     eventBus.off('elementTemplates.changed', this.updateConfigurationInstancesDebounced);
     eventBus.off('elements.changed', this.handleElementsChanged);
+    eventBus.off('elements.changed', this.updateProblemsDebounced);
+    eventBus.off('configurationInstances.changed', this.updateProblemsDebounced);
 
     this.updateConfigurationInstancesDebounced.cancel();
+    this.updateProblemsDebounced.cancel();
 
     if (this._connectionSubscription) {
       this._connectionSubscription.cancel();
@@ -420,6 +433,34 @@ export default class CredentialManager extends PureComponent {
         return result.success && result.response ? result.response.references : null;
       }
     };
+  }
+
+  /**
+   * Report the configuration warnings of the diagram, so the problems panel
+   * shows them too, not only the properties panel.
+   */
+  updateProblems() {
+    const configurationInstances = this.getService('configurationInstances', false);
+    const elementRegistry = this.getService('elementRegistry', false);
+
+    if (!configurationInstances || !elementRegistry) {
+      return;
+    }
+
+    const problems = getConfigurationProblems(
+      elementRegistry.getAll(),
+      this.getService('elementTemplates', false),
+      configurationInstances
+    );
+
+    // most changes leave the problems as they are
+    if (JSON.stringify(problems) === JSON.stringify(this._problems)) {
+      return;
+    }
+
+    this._problems = problems;
+
+    this.props.onProblemsChanged(problems);
   }
 
   handleSaved = ({ instance }) => {
