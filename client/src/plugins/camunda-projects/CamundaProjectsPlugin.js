@@ -100,6 +100,8 @@ export default function CamundaProjectsPlugin(props) {
           fileSystem: _getGlobal('fileSystem'),
           backend: _getGlobal('backend'),
           tabsProvider: _getFromApp('props').tabsProvider,
+          readFileList: _getFromApp('readFileList'),
+          openFiles: _getFromApp('openFiles'),
           triggerAction
         });
       }
@@ -296,9 +298,11 @@ function createCamundaProjectFile(contents = {}) {
  * @param {Object} options.fileSystem
  * @param {Object} options.backend
  * @param {Object} options.tabsProvider
+ * @param {Function} options.readFileList
+ * @param {Function} options.openFiles
  * @param {Function} options.triggerAction
  */
-async function createProjectWithFiles({ directoryPath, files, fileSystem, backend, tabsProvider, triggerAction }) {
+async function createProjectWithFiles({ directoryPath, files, fileSystem, backend, tabsProvider, readFileList, openFiles, triggerAction }) {
   const unsupportedFiles = getUnsupportedFiles(tabsProvider, files);
 
   if (unsupportedFiles.length) {
@@ -349,10 +353,10 @@ async function createProjectWithFiles({ directoryPath, files, fileSystem, backen
 
   backend.send('file-context:file-opened', projectFilePath, undefined);
 
-  // the last opened file is shown
-  for (const { name } of [ ...files.slice(1), files[0] ]) {
-    await triggerAction('open-diagram', { path: getPath(name) });
-  }
+  // open all files at once, like the file dialog, so only the main file is shown
+  const projectFiles = await readFileList([ ...files.slice(1), files[0] ].map(({ name }) => getPath(name)));
+
+  await openFiles(projectFiles);
 }
 
 /**

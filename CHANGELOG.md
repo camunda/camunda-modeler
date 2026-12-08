@@ -7,6 +7,7 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 ___Note:__ Yet to be released changes appear here._
 
 * `FIX`: do not color Camunda 7 tabs like Camunda 8 project tabs ([#5559](https://github.com/camunda/camunda-modeler/issues/5559))
+* `FIX`: fix forms of the AI agent blueprint project, created from the welcome page, sometimes opening empty ([#6380](https://github.com/camunda/camunda-modeler/pull/6380))
 * `DEPS`: update to `@bpmn-io/c4-theme@0.4.0`
 * `DEPS`: update to `bpmn-js-element-templates@2.41.0`
 * `DEPS`: update to `camunda-bpmn-js@5.40.0`
