@@ -420,6 +420,19 @@ describe('FileContext', function() {
 
   describe('error handling', function() {
 
+    it('should NOT throw on watcher error', function() {
+
+      // given
+      const error = new Error('EISDIR: illegal operation on a directory, watch \'/foo\'');
+
+      // when
+      const emitError = () => fileContext._watcher._chokidar.emit('error', error);
+
+      // then
+      expect(emitError).not.to.throw();
+    });
+
+
     it('should NOT throw for unrecognized extension', async function() {
 
       // given

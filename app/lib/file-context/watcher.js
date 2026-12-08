@@ -107,6 +107,12 @@ module.exports = class Watcher {
       this._logger.info(event, arg0);
     });
 
+    // without a listener, watch errors (e.g. EISDIR on WSL paths)
+    // surface as unhandled errors in the main process
+    this._chokidar.on('error', error => {
+      this._logger.warn('watcher:error', error);
+    });
+
     this._chokidar.on('ready', () => {
       this._logger.info('watcher:ready');
 
