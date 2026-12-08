@@ -15,6 +15,9 @@ const REACT_RENDER_LOOP_MESSAGES = [
   /Maximum update depth exceeded/
 ];
 
+// quoted strings containing a path separator, e.g. 'C:\\foo\\bar.bpmn'
+const QUOTED_PATH_PATTERN = /(['"])[^'"]*[\\/][^'"]*\1/g;
+
 /**
  * Build a Sentry `beforeSend` callback that caps repeated reports per error
  * signature within a session, with a tighter cap for React render loops.
@@ -58,10 +61,22 @@ function getSignature(event) {
 
   if (values && values.length) {
     const v = values[0] || {};
-    return (v.type || 'Error') + ':' + (v.value || '');
+    return (v.type || 'Error') + ':' + normalizeMessage(v.value || '');
   }
 
-  return (event && event.message) || 'unknown';
+  return normalizeMessage((event && event.message) || 'unknown');
+}
+
+/**
+ * Strip file paths from a message so that the same error
+ * reported for different files shares one signature.
+ *
+ * @param {string} message
+ *
+ * @return {string}
+ */
+function normalizeMessage(message) {
+  return message.replace(QUOTED_PATH_PATTERN, '$1<path>$1');
 }
 
 module.exports = { createThrottler };

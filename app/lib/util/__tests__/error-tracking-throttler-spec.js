@@ -58,6 +58,38 @@ describe('util - error-tracking-throttler', function() {
     });
 
 
+    it('should share signature for the same error on different paths', function() {
+
+      // given
+      const throttle = createThrottler();
+      const make = (path) => makeEvent('Error', `EISDIR: illegal operation on a directory, watch '${ path }'`);
+
+      [ 1, 2, 3, 4, 5 ].forEach(i => throttle(make(`\\\\wsl.localhost\\Ubuntu\\home\\foo${ i }.bpmn`)));
+
+      // when
+      const result = throttle(make('/home/bar.bpmn'));
+
+      // then
+      expect(result).to.be.null;
+    });
+
+
+    it('should keep quoted non-path values in signature', function() {
+
+      // given
+      const throttle = createThrottler();
+      const make = (prop) => makeEvent('TypeError', `Cannot read properties of undefined (reading '${ prop }')`);
+
+      [ 1, 2, 3, 4, 5 ].forEach(() => throttle(make('foo')));
+
+      // when
+      const result = throttle(make('bar'));
+
+      // then
+      expect(result).to.not.be.null;
+    });
+
+
     it('should cap React render-loop signatures at 1 event per session', function() {
 
       // given
