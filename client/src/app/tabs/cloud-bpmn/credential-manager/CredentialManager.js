@@ -123,6 +123,12 @@ export default class CredentialManager extends PureComponent {
     this.updateConfigurationInstancesDebounced.cancel();
     this.updateProblemsDebounced.cancel();
 
+    // nothing keeps reported problems up to date once unmounted, e.g. while
+    // the diagram is edited as XML; they are reported again on mount
+    if (this._problems && this._problems.length) {
+      this.props.onProblemsChanged([]);
+    }
+
     if (this._connectionSubscription) {
       this._connectionSubscription.cancel();
     }

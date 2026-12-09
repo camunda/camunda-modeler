@@ -804,6 +804,29 @@ describe('<CredentialManager>', function() {
     });
 
 
+    it('should clear problems on unmount', async function() {
+
+      // given
+      const zeebeApi = createZeebeApi({
+        getClusterVariable: sinon.stub().resolves({ success: false, status: 404 })
+      });
+
+      const { onProblemsChanged, unmount } = renderWithConfiguration({ zeebeApi });
+
+      await waitFor(() => {
+        expect(onProblemsChanged).to.have.been.called;
+        expect(onProblemsChanged.lastCall.args[0]).to.have.length(1);
+      });
+
+      // when
+      // e.g. switching to the XML sheet, where the diagram may change
+      unmount();
+
+      // then
+      expect(onProblemsChanged.lastCall.args[0]).to.eql([]);
+    });
+
+
     it('should not report unchanged problems', async function() {
 
       // given
