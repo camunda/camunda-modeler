@@ -196,6 +196,19 @@ describe('SettingsPlugin', function() {
   });
 
 
+  it('should show a setting changed elsewhere', async function() {
+
+    // given
+    const { settings } = await renderSettings({ 'app.disableConnectorTemplates': false });
+
+    // when
+    act(() => settings.set({ 'app.disableConnectorTemplates': true }));
+
+    // then
+    expect(screen.getByRole('switch', { name: 'Camunda connectors' }).getAttribute('aria-checked')).to.equal('false');
+  });
+
+
   [ true, false ].forEach(flag => {
     it(`should lock only Camunda connectors when flagged (${ flag })`, async function() {
 

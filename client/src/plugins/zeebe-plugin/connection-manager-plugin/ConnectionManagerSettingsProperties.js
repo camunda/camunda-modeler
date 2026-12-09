@@ -34,6 +34,7 @@ const LABELS = {
 
 const HINTS = {
   CONNECTION_URL: 'http://localhost:8080/v2',
+  STORED_SECRET: 'Stored. Enter a new value to replace it.',
   TENANT_ID: 'Optional',
   OPERATE_URL: 'Optional',
   TASKLIST_URL: 'Optional'
@@ -95,14 +96,13 @@ export const properties = [
       notEmpty: VALIDATION_ERROR_MESSAGES.CLIENT_ID_MUST_NOT_BE_EMPTY
     }
   },
-  { key: 'camundaCloudClientSecret',
-    type: 'password',
+  ...secretProperties({
+    key: 'camundaCloudClientSecret',
     label: LABELS.CLIENT_SECRET,
     condition: { property: 'targetType', equals: TARGET_TYPES.CAMUNDA_CLOUD },
-    constraints: {
-      notEmpty: VALIDATION_ERROR_MESSAGES.CLIENT_SECRET_MUST_NOT_BE_EMPTY
-    }
-  },
+    storedFlag: 'hasClientSecret',
+    emptyMessage: VALIDATION_ERROR_MESSAGES.CLIENT_SECRET_MUST_NOT_BE_EMPTY
+  }),
 
   { key: 'contactPoint',
     type: 'text',
@@ -180,8 +180,8 @@ export const properties = [
       notEmpty: VALIDATION_ERROR_MESSAGES.BASIC_AUTH_USERNAME_MUST_NOT_BE_EMPTY
     }
   },
-  { key: 'basicAuthPassword',
-    type: 'password',
+  ...secretProperties({
+    key: 'basicAuthPassword',
     label: LABELS.BASIC_AUTH_PASSWORD,
     condition: {
       allMatch: [
@@ -189,10 +189,9 @@ export const properties = [
         { property: 'authType', equals: AUTH_TYPES.BASIC }
       ]
     },
-    constraints: {
-      notEmpty: VALIDATION_ERROR_MESSAGES.BASIC_AUTH_PASSWORD_MUST_NOT_BE_EMPTY
-    }
-  },
+    storedFlag: 'hasPassword',
+    emptyMessage: VALIDATION_ERROR_MESSAGES.BASIC_AUTH_PASSWORD_MUST_NOT_BE_EMPTY
+  }),
 
   { key: 'clientId',
     type: 'text',
@@ -207,19 +206,18 @@ export const properties = [
       notEmpty: VALIDATION_ERROR_MESSAGES.CLIENT_ID_MUST_NOT_BE_EMPTY
     }
   },
-  { key: 'clientSecret',
-    type: 'password',
+  ...secretProperties({
+    key: 'clientSecret',
     label: LABELS.CLIENT_SECRET,
     condition: {
       allMatch: [
         { property: 'targetType', equals: TARGET_TYPES.SELF_HOSTED },
-        { property: 'authType', equals: AUTH_TYPES.OAUTH },
+        { property: 'authType', equals: AUTH_TYPES.OAUTH }
       ]
     },
-    constraints: {
-      notEmpty: VALIDATION_ERROR_MESSAGES.CLIENT_SECRET_MUST_NOT_BE_EMPTY
-    }
-  },
+    storedFlag: 'hasClientSecret',
+    emptyMessage: VALIDATION_ERROR_MESSAGES.CLIENT_SECRET_MUST_NOT_BE_EMPTY
+  }),
   { key: 'oauthURL',
     type: 'text',
     label: LABELS.OAUTH_URL,
@@ -257,6 +255,54 @@ export const properties = [
     }
   }
 ];
+
+/**
+ * The connection fields a stored secret belongs to: if one changes, the
+ * secret must be entered again.
+ */
+export const SECRET_SCOPE_KEYS = [
+  'targetType',
+  'camundaCloudClusterUrl',
+  'camundaCloudClientId',
+  'contactPoint',
+  'authType',
+  'basicAuthUsername',
+  'clientId',
+  'oauthURL',
+  'audience',
+  'scope'
+];
+
+/**
+ * A secret field. The Modeler never reads a stored secret back: if one is
+ * stored (`storedFlag`), the field starts empty and may stay empty to keep it.
+ */
+function secretProperties({ key, label, condition, storedFlag, emptyMessage }) {
+  const conditions = condition.allMatch || [ condition ];
+
+  return [
+    {
+      key,
+      type: 'password',
+      label,
+      condition: {
+        allMatch: [ ...conditions, { property: storedFlag, oneOf: [ undefined, false ] } ]
+      },
+      constraints: {
+        notEmpty: emptyMessage
+      }
+    },
+    {
+      key,
+      type: 'password',
+      label,
+      hint: HINTS.STORED_SECRET,
+      condition: {
+        allMatch: [ ...conditions, { property: storedFlag, equals: true } ]
+      }
+    }
+  ];
+}
 
 export function generateNewElement(elementCount = 0) {
   const defaults = properties

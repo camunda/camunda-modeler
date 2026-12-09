@@ -354,6 +354,87 @@ describe('Settings', function() {
     });
 
 
+    it('should apply the values the backend returns as stored', async function() {
+
+      // given
+      const listener = sinon.spy();
+
+      const settings = new Settings({
+        config: {
+          get: sinon.stub().resolves({}),
+          set: sinon.stub().resolves({ 'test.name': 'stored' })
+        }
+      });
+
+      settings.register(settingsMock);
+      settings.subscribe('test.name', listener);
+
+      // when
+      settings.set({ 'test.name': 'entered' });
+
+      await settings._save();
+
+      // then
+      expect(settings.get('test.name')).to.equal('stored');
+      expect(listener).to.have.been.calledWith({ value: 'stored' });
+    });
+
+
+    it('should read the given settings again', async function() {
+
+      // given
+      const listener = sinon.spy();
+      const get = sinon.stub().resolves({});
+
+      const settings = new Settings({
+        config: { get, set: sinon.stub().resolves() }
+      });
+
+      settings.register(settingsMock);
+      settings.subscribe('test.name', listener);
+
+      await settings._load();
+      listener.resetHistory();
+
+      get.resolves({ 'test.name': 'changed', 'test.enabled': false });
+
+      // when
+      await settings.reload([ 'test.name' ]);
+
+      // then
+      expect(settings.get('test.name')).to.equal('changed');
+      expect(settings.get('test.enabled')).to.be.true;
+      expect(listener).to.have.been.calledOnceWith({ value: 'changed' });
+    });
+
+
+    it('should keep a change made while saving', async function() {
+
+      // given
+      const saves = [];
+
+      const settings = new Settings({
+        config: {
+          get: sinon.stub().resolves({}),
+          set: () => new Promise(resolve => saves.push(resolve))
+        }
+      });
+
+      settings.register(settingsMock);
+
+      const saving = settings._save();
+
+      // when
+      settings.set({ 'test.name': 'newer' });
+
+      saves[0]({ 'test.name': 'stored' });
+      await saving;
+
+      // then
+      expect(settings.get('test.name')).to.equal('newer');
+    });
+
+
     it('should NOT fail loading because of a listener of an unregistered setting', async function() {
 
       // given

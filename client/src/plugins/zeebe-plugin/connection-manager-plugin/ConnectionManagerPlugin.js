@@ -54,6 +54,7 @@ export default function ConnectionManagerPlugin(props) {
     settings,
     triggerAction,
     emit,
+    displayNotification,
     _getGlobal,
     connectionCheckResult,
     setConnectionCheckResult
@@ -129,17 +130,41 @@ export default function ConnectionManagerPlugin(props) {
     };
   }, [ subscribe, deployment ]);
 
+  // connections are saved to c8ctl profiles; a failed save keeps the stored state
+  useEffect(() => {
+    const subscription = _getGlobal('backend').on('client:connections-save-failed', (_, failures) => {
+      failures.forEach(({ name, message }) => {
+        displayNotification({
+          type: 'error',
+          title: name ? `Could not save connection <${ name }>` : 'Could not save connections',
+          content: message
+        });
+      });
+    });
+
+    return () => subscription.cancel();
+  }, [ _getGlobal, displayNotification ]);
+
   // pause connection checking when settings are opened
   useEffect(() => {
     const subscription = subscribe('app.settings-open', () => {
       setPaused(true);
       globalConnectionChecker.current.stopChecking(null);
+
+      _getGlobal('settings').reload([ SETTINGS_KEY_CONNECTIONS ]);
     });
 
     return () => {
       subscription.cancel();
     };
-  }, [ subscribe ]);
+  }, [ subscribe, _getGlobal ]);
+
+  // show the connections as stored, e.g. ones added through the CLI
+  useEffect(() => {
+    if (overlayOpen) {
+      _getGlobal('settings').reload([ SETTINGS_KEY_CONNECTIONS ]);
+    }
+  }, [ overlayOpen, _getGlobal ]);
 
   useEffect(() => {
     const subscription = subscribe('settings.closed', () => {

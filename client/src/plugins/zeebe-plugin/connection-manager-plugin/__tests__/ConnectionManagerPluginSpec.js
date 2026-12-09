@@ -648,6 +648,10 @@ describe('ConnectionManagerPlugin', function() {
               });
             } else if (name === 'zeebeAPI') {
               return new ZeebeAPI({ checkConnection });
+            } else if (name === 'backend') {
+              return createBackend();
+            } else if (name === 'settings') {
+              return createMockAppSettings();
             }
           };
         }
@@ -1159,6 +1163,63 @@ describe('ConnectionManagerPlugin', function() {
   });
 
 
+  it('should read the connections again when the picker or the settings open', async function() {
+
+    // given
+    const callbacks = {};
+    const subscribe = (event, callback) => {
+      callbacks[ event ] = callback;
+
+      if (event === 'app.activeTabChanged') {
+        callback({ activeTab: DEFAULT_ACTIVE_TAB });
+      }
+
+      return { cancel: () => {} };
+    };
+    const appSettings = createMockAppSettings();
+
+    const { getByTitle } = createConnectionManagerPlugin({ subscribe }, { settings: appSettings });
+
+    await waitFor(() => expect(getByTitle('Configure Camunda 8 connection')).to.exist);
+
+    // when
+    getByTitle('Configure Camunda 8 connection').click();
+
+    // then
+    await waitFor(() => {
+      expect(appSettings.reload).to.have.been.calledOnceWith([ 'connectionManagerPlugin.c8connections' ]);
+    });
+
+    // when
+    callbacks[ 'app.settings-open' ]();
+
+    // then
+    expect(appSettings.reload).to.have.been.calledTwice;
+  });
+
+
+  it('should show a notification if a connection could not be saved', async function() {
+
+    // given
+    const backend = createBackend();
+    const displayNotification = sinon.spy();
+
+    createConnectionManagerPlugin({ displayNotification }, { backend });
+
+    // when
+    backend.emit('client:connections-save-failed', [ { name: 'Production', message: 'Profile \'Production\' already exists' } ]);
+
+    // then
+    await waitFor(() => {
+      expect(displayNotification).to.have.been.calledWith({
+        type: 'error',
+        title: 'Could not save connection <Production>',
+        content: 'Profile \'Production\' already exists'
+      });
+    });
+  });
+
+
   describe('settings integration', function() {
 
     it('should initialize settings on mount', async function() {
@@ -1367,6 +1428,12 @@ function createMockSettings(initialValues = {}) {
   };
 }
 
+function createMockAppSettings() {
+  return {
+    reload: sinon.spy(() => Promise.resolve())
+  };
+}
+
 function createMockConfig(initialValues = {}) {
   const values = { ...initialValues };
 
@@ -1411,6 +1478,10 @@ function createPluginProps(props = {}, globals = {}) {
         });
       } else if (name === 'zeebeAPI') {
         return new ZeebeAPI({ checkConnection: () => connectionCheckResult });
+      } else if (name === 'backend') {
+        return globals.backend || createBackend();
+      } else if (name === 'settings') {
+        return globals.settings || createMockAppSettings();
       }
     },
     displayNotification = () => {},
@@ -1440,6 +1511,21 @@ function createPluginProps(props = {}, globals = {}) {
     setConfig,
     connectionCheckResult,
     setConnectionCheckResult
+  };
+}
+
+function createBackend() {
+  const listeners = {};
+
+  return {
+    on(event, callback) {
+      listeners[event] = callback;
+
+      return { cancel: () => delete listeners[event] };
+    },
+    emit(event, ...args) {
+      listeners[event] && listeners[event](null, ...args);
+    }
   };
 }
 
