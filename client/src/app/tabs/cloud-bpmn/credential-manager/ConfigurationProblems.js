@@ -32,8 +32,9 @@ export function getConfigurationProblems(elements, elementTemplates, configurati
 
   return elements.flatMap(element => {
 
-    // labels share the business object of the element they belong to
-    if (element.labelTarget) {
+    // labels and subprocess planes share the business object of the element
+    // they belong to
+    if (element.id !== getBusinessObject(element).id) {
       return [];
     }
 

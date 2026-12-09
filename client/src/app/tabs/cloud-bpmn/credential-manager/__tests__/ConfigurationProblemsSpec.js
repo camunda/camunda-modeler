@@ -352,6 +352,26 @@ describe('getConfigurationProblems', function() {
     expect(problems).to.have.length(1);
   });
 
+
+  it('should not report subprocess planes', function() {
+
+    // given
+    const element = createElement({ input: '=camunda.vars.env.GIBBERISH' });
+    const plane = { id: 'Task_1_plane', type: 'bpmn:ServiceTask', businessObject: element.businessObject };
+    const configurationInstances = createConfigurationInstances();
+
+    // when
+    const problems = getConfigurationProblems(
+      [ element, plane ],
+      createElementTemplates(TEMPLATE),
+      configurationInstances
+    );
+
+    // then
+    expect(problems).to.have.length(1);
+    expect(problems[0].id).to.eql('Task_1');
+  });
+
 });
 
 
