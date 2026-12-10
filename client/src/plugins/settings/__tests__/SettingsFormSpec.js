@@ -374,6 +374,41 @@ describe('SettingsForm', function() {
     });
 
 
+    it('should allow replacing a number with a negative one', async function() {
+
+      // given
+      const onChange = sinon.spy();
+      const schema = [ {
+        properties: {
+          'test.number': {
+            type: 'number',
+            label: 'Number Input'
+          }
+        }
+      } ];
+
+      const { getByLabelText } = createSettingsForm({
+        schema,
+        initialValues: { test: { number: '5' } },
+        onChange
+      });
+
+      const field = getByLabelText('Number Input');
+
+      // when
+      await userEvent.type(field, '-5', {
+        initialSelectionStart: 0,
+        initialSelectionEnd: 1
+      });
+
+      // then
+      await waitFor(() => {
+        expect(field.value).to.equal('-5');
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('-5');
+      });
+    });
+
+
     it('should preserve incremental decimal input', async function() {
 
       // given

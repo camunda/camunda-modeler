@@ -111,28 +111,7 @@ export default function SettingsPlugin(props) {
   }, [ schema, settings ]);
 
   const handleSave = (data) => {
-    const formikValues = flattenFormikValues(data);
-
-    if (schema) {
-
-      map(flattenSchema(schema), ({ type }, key) => {
-        if (type !== 'number' || !(key in formikValues)) {
-          return;
-        }
-
-        const value = formikValues[key];
-
-        if (value === '') {
-          formikValues[key] = undefined;
-
-          return;
-        }
-
-        const numberValue = Number(value);
-
-        formikValues[key] = Number.isNaN(numberValue) ? undefined : numberValue;
-      });
-    }
+    const formikValues = fromFormValues(data, schema);
 
     const changedValues = omitBy(formikValues, (value, key) => isEqual(values[key], value));
 
@@ -240,6 +219,43 @@ function flattenSchema(schema) {
   return reduce(schema, (acc, { properties }) => {
     return { ...acc, ...properties };
   }, {});
+}
+
+/**
+ * Converts nested form values to a flat dictionary of setting values.
+ *
+ * Reverts {@link toFormValues}. Empty or unparsable numbers become
+ * `undefined`, i.e. the setting falls back to its default.
+ *
+ * Incomplete input such as `-` is reported as empty by the browser,
+ * so pausing there temporarily stores the default.
+ *
+ * @param {Object} formValues
+ * @param {Object} schema
+ * @returns {Object<string, string|number|boolean>}
+ */
+function fromFormValues(formValues, schema) {
+  const flatValues = flattenFormikValues(formValues);
+
+  map(flattenSchema(schema), ({ type }, key) => {
+    if (type !== 'number' || !(key in flatValues)) {
+      return;
+    }
+
+    const value = flatValues[key];
+
+    if (value === '') {
+      flatValues[key] = undefined;
+
+      return;
+    }
+
+    const numberValue = Number(value);
+
+    flatValues[key] = Number.isNaN(numberValue) ? undefined : numberValue;
+  });
+
+  return flatValues;
 }
 
 /**

@@ -328,6 +328,31 @@ describe('SettingsPlugin', function() {
   });
 
 
+  it('should drop an unparsable persisted number', async function() {
+
+    // given
+    const schema = {
+      id: 'test',
+      title: 'Test settings',
+      properties: {
+        'test.maxItems': {
+          type: 'number',
+          label: 'Max Items',
+          default: 7
+        }
+      }
+    };
+
+    const { settings } = await renderSettings({ 'test.maxItems': 'abc' }, schema);
+
+    // when
+    await flushSave();
+
+    // then
+    expect(settings.get('test.maxItems')).to.equal(7);
+  });
+
+
   it('should not remove a cleared non-number override', async function() {
 
     // given
