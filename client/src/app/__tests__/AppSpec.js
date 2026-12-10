@@ -4676,6 +4676,116 @@ describe('<App>', function() {
     });
 
 
+    it('should lint tab in time slices', async function() {
+
+      // given
+      const linter = { lint: spy(() => []) };
+
+      const tabsProvider = new TabsProvider();
+
+      sinon.stub(tabsProvider.getProvider('cloud-bpmn'), 'getLinter').returns(linter);
+
+      const { app } = createApp({ tabsProvider });
+
+      await app.createDiagram('cloud-bpmn');
+
+      const { activeTab } = app.state;
+
+      const { signal } = new AbortController();
+
+      // when
+      await app.lintTab(activeTab, 'contents', signal);
+
+      // then
+      expect(linter.lint).to.have.been.calledOnceWith('contents', {
+        signal,
+        timeSlice: 5
+      });
+    });
+
+
+    it('should keep linting state if lint was aborted', async function() {
+
+      // given
+      const controller = new AbortController();
+
+      const linter = {
+        lint: (contents, { signal }) => {
+          controller.abort();
+
+          return Promise.reject(signal.reason);
+        }
+      };
+
+      const tabsProvider = new TabsProvider();
+
+      sinon.stub(tabsProvider.getProvider('cloud-bpmn'), 'getLinter').returns(linter);
+
+      const { app } = createApp({ tabsProvider });
+
+      const tab = {
+        id: 'cloud-bpmn-1',
+        type: 'cloud-bpmn',
+        file: { contents: '', path: null }
+      };
+
+      const results = [ { id: 'foo', message: 'bar' } ];
+
+      app.setLintingState(tab, results);
+
+      await waitFor(() => {
+        expect(app.getLintingState(tab)).to.eql(results);
+      });
+
+      // when
+      await app.lintTab(tab, 'contents', controller.signal);
+
+      // then
+      expect(app.getLintingState(tab)).to.eql(results);
+    });
+
+
+    it('should keep linting state if aborted after lint', async function() {
+
+      // given
+      const controller = new AbortController();
+
+      const linter = {
+        lint: () => {
+          controller.abort();
+
+          return [];
+        }
+      };
+
+      const tabsProvider = new TabsProvider();
+
+      sinon.stub(tabsProvider.getProvider('cloud-bpmn'), 'getLinter').returns(linter);
+
+      const { app } = createApp({ tabsProvider });
+
+      const tab = {
+        id: 'cloud-bpmn-1',
+        type: 'cloud-bpmn',
+        file: { contents: '', path: null }
+      };
+
+      const results = [ { id: 'foo', message: 'bar' } ];
+
+      app.setLintingState(tab, results);
+
+      await waitFor(() => {
+        expect(app.getLintingState(tab)).to.eql(results);
+      });
+
+      // when
+      await app.lintTab(tab, 'contents', controller.signal);
+
+      // then
+      expect(app.getLintingState(tab)).to.eql(results);
+    });
+
+
     it('should not lint tab (no linter)', async function() {
 
       // given

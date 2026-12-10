@@ -24,6 +24,9 @@ export const LINTING_DEBOUNCE_WAIT = 300;
  * lets the editor state (e.g. the imported document and its engine profile)
  * settle before it runs.
  *
+ * A lint that is still running when the next one is scheduled is aborted,
+ * as its contents changed. The lint receives an `AbortSignal` for that.
+ *
  * A lint scheduled while the tab is shown is cancelled when the tab is hidden
  * (the editor unmounts) and resumed when it is shown again, so linting never
  * runs for a hidden tab yet an owed lint is not lost.
@@ -38,10 +41,14 @@ export default class LintingHelper {
 
     this._scheduled = false;
 
+    this._controller = null;
+
     this._debounced = debounce(() => {
       this._scheduled = false;
 
-      lint();
+      this._controller = new AbortController();
+
+      lint(this._controller.signal);
     }, timeout);
 
     this.schedule = this.schedule.bind(this);
@@ -51,9 +58,12 @@ export default class LintingHelper {
   }
 
   /**
-   * Schedule a (debounced) lint.
+   * Schedule a (debounced) lint, aborting a lint still running: it would
+   * lint contents that just changed.
    */
   schedule() {
+    this._abort();
+
     this._scheduled = true;
 
     this._debounced();
@@ -86,6 +96,14 @@ export default class LintingHelper {
     this._setCached({ lintingPending: false });
 
     this.schedule();
+  }
+
+  _abort() {
+    if (this._controller) {
+      this._controller.abort();
+
+      this._controller = null;
+    }
   }
 
   /**
