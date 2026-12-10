@@ -91,11 +91,6 @@ const FILTER_ALL_EXTENSIONS = {
 const EMPTY_LINTING_STATE = [];
 
 /**
- * Lint in slices of this many milliseconds, yielding to the UI in between.
- */
-const LINT_TIME_SLICE = 5;
-
-/**
  * Additional lint sources contribute warnings on top of the content linter's
  * results. Unlike content linting - which is expensive and cached per tab -
  * these are cheap, derived purely from app state, and (re)composed with the
@@ -1205,24 +1200,19 @@ export class App extends PureComponent {
       log('linting tab', { tabId: tab.id, path: tab.file?.path });
 
       try {
-        results = await linter.lint(contents, {
-          signal,
-          timeSlice: LINT_TIME_SLICE
-        });
+        results = await linter.lint(contents, { signal });
+
+        log('linted tab', { tabId: tab.id });
       } catch (error) {
-        if (signal && signal.aborted) {
-          log('aborted linting tab', { tabId: tab.id });
-
-          return;
+        if (!signal?.aborted) {
+          throw error;
         }
-
-        throw error;
       }
-
-      log('linted tab', { tabId: tab.id });
     }
 
-    if (signal && signal.aborted) {
+    if (signal?.aborted) {
+      log('aborted linting tab', { tabId: tab.id });
+
       return;
     }
 

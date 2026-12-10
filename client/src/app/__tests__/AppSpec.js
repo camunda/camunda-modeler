@@ -4697,10 +4697,7 @@ describe('<App>', function() {
       await app.lintTab(activeTab, 'contents', signal);
 
       // then
-      expect(linter.lint).to.have.been.calledOnceWith('contents', {
-        signal,
-        timeSlice: 5
-      });
+      expect(linter.lint).to.have.been.calledOnceWith('contents', { signal });
     });
 
 
