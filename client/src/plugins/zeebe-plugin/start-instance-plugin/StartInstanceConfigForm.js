@@ -55,6 +55,7 @@ export default function StartInstanceConfigForm(props) {
     VariablesComponent = JSONInput,
     variablesComponentProps = {},
     connectionCheckResult,
+    error = null,
     hasLintErrors = false,
     handleChangeConnections,
     handleManageConnections,
@@ -180,10 +181,11 @@ export default function StartInstanceConfigForm(props) {
                   <Section.Actions>
                     <Button
                       type="submit"
-                      disabled={ props.isSubmitting }>
+                      disabled={ props.isSubmitting || !!error }>
                       { renderSubmit }
                     </Button>
-                    { connectionCheckResult?.success === false && (
+                    { error && <FormFeedback error={ error } /> }
+                    { !error && connectionCheckResult?.success === false && (
                       <FormFeedback
                         error={ <>
                           Could not establish connection: <br />
@@ -192,7 +194,7 @@ export default function StartInstanceConfigForm(props) {
                         </> }
                       />
                     )}
-                    { connectionCheckResult?.success !== false && hasLintErrors && (
+                    { !error && connectionCheckResult?.success !== false && hasLintErrors && (
                       <FormFeedback
                         error={ <>
                           Diagram has errors. <a href="#" onClick={ handleOpenLintingPanel }>Show errors.</a>

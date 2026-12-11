@@ -6,6 +6,7 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 
 ___Note:__ Yet to be released changes appear here._
 
+* `FEAT`: support `deployResources` in `camunda.json` and `.c8ignore` in projects ([#6365](https://github.com/camunda/camunda-modeler/pull/6365))
 * `FEAT`: remove support for gRPC connections to Camunda 8. Only connections with the REST API URL are supported (Camunda 8.6 or newer) ([#6355](https://github.com/camunda/camunda-modeler/pull/6355))
 * `FIX`: do not color Camunda 7 tabs like Camunda 8 project tabs ([#5559](https://github.com/camunda/camunda-modeler/issues/5559))
 * `FIX`: fix forms of the AI agent blueprint project, created from the welcome page, sometimes opening empty ([#6380](https://github.com/camunda/camunda-modeler/pull/6380))

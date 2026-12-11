@@ -40,6 +40,7 @@ import * as css from './DeploymentPluginOverlay.css';
  * @property {Object} connectionCheckResult - Result of the connection check
  * @property {import('../../../app/zeebe/Deployment').default} deployment - The deployment instance
  * @property {Function} displayNotification - Function to display notifications
+ * @property {string|null} [error] - Why the resources can not be deployed; disables the submit
  * @property {React.ComponentType} [DeploymentConfigForm] - Custom deployment configuration form component
  * @property {Function} [getErrorNotification] - Function to generate error notifications
  * @property {Function} [getResourceConfigs] - Function to get resource configurations
@@ -63,6 +64,7 @@ export default function DeploymentPluginOverlay(props) {
     connectionCheckResult,
     deployment,
     displayNotification,
+    error = null,
     DeploymentConfigForm = DefaultDeploymentConfigForm,
     getErrorNotification = defaultGetErrorNotification,
     getResourceConfigs = defaultGetResourceConfigs,
@@ -169,6 +171,7 @@ export default function DeploymentPluginOverlay(props) {
         renderHeader={ renderHeader }
         renderSubmit={ renderSubmit }
         connectionCheckResult={ connectionCheckResult }
+        error={ error }
         hasLintErrors={ hasLintErrors }
         isSubmitting={ isSubmitting }
         handleChangeConnections={ handleChangeConnections }
