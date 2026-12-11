@@ -63,6 +63,13 @@ module.exports = class Watcher {
       followSymlinks: false
     });
 
+    // errors are environment specific (e.g. `EISDIR` on WSL network paths,
+    // `EPERM` on locked files) and we cannot recover from them; log and
+    // continue watching the remaining files instead of failing unhandled
+    this._chokidar.on('error', error => {
+      this._logger.warn('watcher:error', error.message);
+    });
+
     this._chokidar.on('add', path => {
       if (!isSupported(path)) {
         this._logger.info('watcher:ignore', path);
