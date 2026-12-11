@@ -119,65 +119,6 @@ describe('<CredentialManager>', function() {
   });
 
 
-  it('should load all credential and authorization pages', async function() {
-
-    // given
-    const getAuthorizations = sinon.stub();
-    getAuthorizations.onFirstCall().resolves({
-      success: true,
-      response: {
-        authorizationsEnabled: true,
-        items: [ { permissionTypes: [ 'CREATE' ] } ],
-        page: { endCursor: 'authorizations-page-2' }
-      }
-    });
-    getAuthorizations.onSecondCall().resolves({
-      success: true,
-      response: {
-        authorizationsEnabled: true,
-        items: [ { permissionTypes: [ 'UPDATE' ] } ],
-        page: {}
-      }
-    });
-
-    const searchClusterVariables = sinon.stub();
-    searchClusterVariables.onFirstCall().resolves({
-      success: true,
-      response: {
-        items: [ { name: 'CRED_A', metadata: INSTANCE_METADATA } ],
-        page: { endCursor: 'credentials-page-2' }
-      }
-    });
-    searchClusterVariables.onSecondCall().resolves({
-      success: true,
-      response: {
-        items: [ { name: 'CRED_B', metadata: INSTANCE_METADATA } ],
-        page: {}
-      }
-    });
-
-    const zeebeApi = createZeebeApi({ getAuthorizations, searchClusterVariables });
-    const { configurationInstances } = renderManager({ zeebeApi });
-
-    // then
-    await waitFor(() => {
-      const call = fedInstancesCall(configurationInstances);
-
-      expect(call.selectableInstances.map(instance => instance.name)).to.eql([ 'CRED_A', 'CRED_B' ]);
-      expect(call.permissions).to.eql({ create: true, update: true });
-    });
-
-    expect(getAuthorizations.secondCall.args[2]).to.eql({
-      after: 'authorizations-page-2',
-      limit: 100
-    });
-    expect(searchClusterVariables.secondCall.args[2]).to.eql({
-      after: 'credentials-page-2',
-      limit: 100
-    });
-  });
-
-
   it('should not query credentials without Configuration properties', async function() {
 
     // given
@@ -353,7 +294,7 @@ describe('<CredentialManager>', function() {
   });
 
 
-  it('should stay unavailable for a gRPC connection when a configuration template is added', async function() {
+  it('should stay unavailable for an unreachable connection when a configuration template is added', async function() {
 
     // given
     let connectionStatusListener;
@@ -370,7 +311,7 @@ describe('<CredentialManager>', function() {
     const zeebeApi = createZeebeApi();
     const { configurationInstances, eventBus } = renderManager({ elementRegistry, subscribe, zeebeApi });
 
-    connectionStatusListener({ connectionId: 'cluster', success: true, response: { protocol: 'grpc' } });
+    connectionStatusListener({ connectionId: 'cluster', success: false, reason: 'CONTACT_POINT_UNAVAILABLE' });
 
     await waitFor(() => {
       expect(unavailableCall(configurationInstances)).to.exist;
@@ -387,7 +328,7 @@ describe('<CredentialManager>', function() {
     await waitFor(() => {
       const call = unavailableCall(configurationInstances);
 
-      expect(call.unavailableMessage).to.match(/REST connection/);
+      expect(call.unavailableMessage).to.match(/Connect to Camunda/);
     });
 
     expect(zeebeApi.searchClusterVariables).not.to.have.been.called;
@@ -485,7 +426,7 @@ describe('<CredentialManager>', function() {
   });
 
 
-  it('should mark the chooser unavailable for a gRPC connection', async function() {
+  it('should mark the chooser unavailable for an unreachable connection', async function() {
 
     // given
     let connectionStatusListener;
@@ -501,13 +442,13 @@ describe('<CredentialManager>', function() {
     const { configurationInstances } = renderManager({ subscribe });
 
     // when
-    connectionStatusListener({ connectionId: 'cluster', success: true, response: { protocol: 'grpc' } });
+    connectionStatusListener({ connectionId: 'cluster', success: false, reason: 'CONTACT_POINT_UNAVAILABLE' });
 
     // then
     await waitFor(() => {
       const call = unavailableCall(configurationInstances);
 
-      expect(call.unavailableMessage).to.match(/REST connection/);
+      expect(call.unavailableMessage).to.match(/Connect to Camunda/);
     });
   });
 
@@ -532,7 +473,7 @@ describe('<CredentialManager>', function() {
     });
 
     // when
-    connectionStatusListener({ connectionId: 'other', success: true, response: { protocol: 'grpc' } });
+    connectionStatusListener({ connectionId: 'other', success: false, reason: 'CONTACT_POINT_UNAVAILABLE' });
 
     // then
     await new Promise(resolve => setTimeout(resolve));
@@ -561,7 +502,7 @@ describe('<CredentialManager>', function() {
     const zeebeApi = createZeebeApi();
     const { configurationInstances, eventBus } = renderManager({ deployment, elementRegistry, subscribe, zeebeApi });
 
-    connectionStatusListener({ connectionId: 'cluster', success: true, response: { protocol: 'grpc' } });
+    connectionStatusListener({ connectionId: 'cluster', success: false, reason: 'CONTACT_POINT_UNAVAILABLE' });
 
     await waitFor(() => {
       expect(unavailableCall(configurationInstances)).to.exist;

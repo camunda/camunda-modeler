@@ -29,23 +29,7 @@ describe('operate-url', function() {
       sinon.restore();
     });
 
-    it('should get Camunda Operate URL (gRPC)', function() {
-
-      // given
-      const endpoint = {
-        targetType: TARGET_TYPES.CAMUNDA_CLOUD,
-        camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443'
-      };
-
-      // when
-      const url = getOperateBaseUrl(endpoint);
-
-      // then
-      expect(url).to.eql('https://yyy-1.operate.camunda.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
-    });
-
-
-    it('should get Camunda Operate URL (REST)', function() {
+    it('should get Camunda Operate URL', function() {
 
       // given
       const endpoint = {
@@ -251,7 +235,7 @@ describe('operate-url', function() {
       const endpoint = {
         targetType: TARGET_TYPES.CAMUNDA_CLOUD,
         operateUrl: 'https://operate.example.com',
-        camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443'
+        camundaCloudClusterUrl: 'https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
       };
 
       // when
@@ -266,23 +250,7 @@ describe('operate-url', function() {
 
   describe('getTasklistBaseUrl', function() {
 
-    it('should get Camunda Tasklist URL (gRPC)', function() {
-
-      // given
-      const endpoint = {
-        targetType: TARGET_TYPES.CAMUNDA_CLOUD,
-        camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443'
-      };
-
-      // when
-      const url = getTasklistBaseUrl(endpoint);
-
-      // then
-      expect(url).to.eql('https://yyy-1.tasklist.camunda.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
-    });
-
-
-    it('should get Camunda Tasklist URL (REST)', function() {
+    it('should get Camunda Tasklist URL', function() {
 
       // given
       const endpoint = {
@@ -400,7 +368,7 @@ describe('operate-url', function() {
       const endpoint = {
         targetType: TARGET_TYPES.CAMUNDA_CLOUD,
         tasklistUrl: 'https://tasklist.example.com',
-        camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443'
+        camundaCloudClusterUrl: 'https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
       };
 
       // when
@@ -638,7 +606,7 @@ function createMockEndpoint(overrides = {}) {
     id: 'foo',
     camundaCloudClientId: 'bar',
     camundaCloudClientSecret: 'baz',
-    camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443',
+    camundaCloudClusterUrl: 'https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
     ...overrides
   };
 }

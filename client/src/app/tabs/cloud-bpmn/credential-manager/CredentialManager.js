@@ -43,13 +43,9 @@ const log = debug('CredentialManager');
 
 const CONFIGURATION_UNAVAILABLE_MESSAGES = {
   offline: 'Connect to Camunda to manage credentials.',
-  unsupportedProtocol: 'Credentials require a REST connection to Camunda. The current connection uses gRPC.',
   unsupported: 'Your connection does not support credentials. Camunda 8.10 or later is required.'
 };
 
-const SUPPORTED_PROTOCOL = 'rest';
-
-const SEARCH_PAGE_SIZE = 100;
 
 const CHOOSER_SERVICES = [ 'eventBus', 'configurationInstances', 'configurationTemplates' ];
 
@@ -280,15 +276,11 @@ export default class CredentialManager extends PureComponent {
   }
 
   getAllAuthorizations(endpoint) {
-    return getAllSearchResults(page => {
-      return this.props.zeebeApi.getAuthorizations({ endpoint }, 'CLUSTER_VARIABLE', page);
-    });
+    return this.props.zeebeApi.getAuthorizations({ endpoint }, 'CLUSTER_VARIABLE');
   }
 
   getAllClusterVariables(endpoint, filter) {
-    return getAllSearchResults(page => {
-      return this.props.zeebeApi.searchClusterVariables({ endpoint }, filter, page);
-    });
+    return this.props.zeebeApi.searchClusterVariables({ endpoint }, filter);
   }
 
   /**
@@ -514,48 +506,6 @@ export default class CredentialManager extends PureComponent {
 // helpers //////////
 
 /**
- * Fetch every page from a search endpoint using cursor pagination.
- *
- * @param {Function} search
- * @returns {Promise<Object>}
- */
-async function getAllSearchResults(search) {
-  const items = [];
-  let after;
-  let hasNextPage = true;
-
-  while (hasNextPage) {
-    const page = {
-      limit: SEARCH_PAGE_SIZE,
-      ...(after ? { after } : {})
-    };
-    const result = await search(page);
-
-    if (!result.success) {
-      return result;
-    }
-
-    const responseItems = result.response.items || [];
-    const endCursor = result.response.page && result.response.page.endCursor;
-
-    items.push(...responseItems);
-
-    hasNextPage = responseItems.length > 0 && !!endCursor && endCursor !== after;
-    after = endCursor;
-
-    if (!hasNextPage) {
-      return {
-        ...result,
-        response: {
-          ...result.response,
-          items
-        }
-      };
-    }
-  }
-}
-
-/**
  * Build one server-side credential filter per configuration template.
  *
  * @param {Set<string>} configurationTemplates
@@ -635,16 +585,6 @@ function getUnavailableState(endpoint, connectionStatus) {
       unavailableMessage: unsupported
         ? CONFIGURATION_UNAVAILABLE_MESSAGES.unsupported
         : CONFIGURATION_UNAVAILABLE_MESSAGES.offline
-    };
-  }
-
-  if (connectionStatus?.success
-    && connectionStatus.response?.protocol
-    && connectionStatus.response.protocol !== SUPPORTED_PROTOCOL) {
-    return {
-      available: false,
-      loading: false,
-      unavailableMessage: CONFIGURATION_UNAVAILABLE_MESSAGES.unsupportedProtocol
     };
   }
 
