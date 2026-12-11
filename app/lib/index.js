@@ -142,7 +142,7 @@ renderer.onSync('app:get-plugins', () => {
 
   // expose only necessary properties (e.g. not `menu` function)
   return plugins.getAll()
-    .map(plugin => pick(plugin, [ 'base', 'name', 'pluginPath', 'style', 'script' ]));
+    .map(plugin => pick(plugin, [ 'base', 'name', 'pluginPath', 'style', 'script', 'lintRules' ]));
 });
 
 renderer.onSync('app:get-flags', () => {
