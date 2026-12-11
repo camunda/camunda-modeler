@@ -555,6 +555,32 @@ describe('<MultiSheetTab>', function() {
       // then
       expect(onAction).to.have.been.calledWith('lint-tab', {
         contents: 'FOO',
+        signal: undefined,
+        tab: instance.props.tab
+      });
+    });
+
+
+    it('should forward lint-tab abort signal', async function() {
+
+      // given
+      const onAction = sinon.spy();
+
+      const {
+        instance
+      } = renderTab({
+        onAction
+      });
+
+      const { signal } = new AbortController();
+
+      // when
+      await instance.onAction('lint-tab', { contents: 'FOO', signal });
+
+      // then
+      expect(onAction).to.have.been.calledWith('lint-tab', {
+        contents: 'FOO',
+        signal,
         tab: instance.props.tab
       });
     });

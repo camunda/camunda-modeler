@@ -1179,7 +1179,15 @@ export class App extends PureComponent {
     });
   };
 
-  lintTab = async (tab, contents) => {
+  /**
+   * Lint a tab in time slices, so the UI stays responsive. A lint aborted
+   * through `signal` (its contents changed) leaves the linting state as is.
+   *
+   * @param {Object} tab
+   * @param {any} [contents]
+   * @param {AbortSignal} [signal]
+   */
+  lintTab = async (tab, contents, signal) => {
     const linter = await this.getTabLinter(tab);
 
     let results = [];
@@ -1191,9 +1199,21 @@ export class App extends PureComponent {
 
       log('linting tab', { tabId: tab.id, path: tab.file?.path });
 
-      results = await linter.lint(contents);
+      try {
+        results = await linter.lint(contents, { signal });
 
-      log('linted tab', { tabId: tab.id });
+        log('linted tab', { tabId: tab.id });
+      } catch (error) {
+        if (!signal?.aborted) {
+          throw error;
+        }
+      }
+    }
+
+    if (signal?.aborted) {
+      log('aborted linting tab', { tabId: tab.id });
+
+      return;
     }
 
     this.setLintingState(tab, results);
@@ -2318,10 +2338,11 @@ export class App extends PureComponent {
       if (action === 'lint-tab') {
         const {
           tab,
-          contents
+          contents,
+          signal
         } = options;
 
-        return this.lintTab(tab, contents);
+        return this.lintTab(tab, contents, signal);
       }
 
       if (action === 'element-templates-changed') {

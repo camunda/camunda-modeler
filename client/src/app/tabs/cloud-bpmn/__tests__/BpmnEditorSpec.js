@@ -442,6 +442,22 @@ describe('cloud-bpmn - <BpmnEditor>', function() {
       });
 
 
+      it('should pass abort signal on lint', async function() {
+
+        onActionSpy.resetHistory();
+
+        // when
+        modeler._emit('commandStack.changed');
+
+        instance.linting.flush();
+
+        // then
+        const [ , { signal } ] = onActionSpy.firstCall.args;
+
+        expect(signal).to.be.instanceOf(AbortSignal);
+      });
+
+
       it('should subscribe on mount and unsubscribe on unmount',
         async function() {
 
