@@ -22,16 +22,16 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: 24
         cache: 'npm'
     - name: Install dependencies
       run: npm ci
     - name: Project setup
-      uses: bpmn-io/actions/setup@latest
+      uses: bpmn-io/actions/setup@e0bdf041a43452c080ceb29d7407e672a4541087 # latest
     - name: Build with code coverage
       if: ${{ runner.OS == 'Linux' }}
       run: COVERAGE=1 npm run all -- --x64 --no-compress
@@ -59,7 +59,7 @@ jobs:
     # not allowed to fail the build.
     - name: Upload coverage
       if: ${{ runner.OS == 'Linux' }}
-      uses: codecov/codecov-action@v7
+      uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7
       with:
         fail_ci_if_error: ${{ env.INTERNAL_CONTRIBUTION }}
       env:
@@ -77,16 +77,16 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: 24
         cache: 'npm'
     - name: Install dependencies
       run: npm ci
     - name: Project setup
-      uses: bpmn-io/actions/setup@latest
+      uses: bpmn-io/actions/setup@e0bdf041a43452c080ceb29d7407e672a4541087 # latest
     - name: Build preload
       run: npm run preload:build
     - name: Build client
@@ -102,7 +102,7 @@ jobs:
         fi
     - name: Upload integration test artifacts
       if: ${{ failure() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: e2e-results-${{ matrix.os }}
         path: test/e2e/test-results/
@@ -125,16 +125,16 @@ jobs:
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v7
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
     - name: Use Node.js
-      uses: actions/setup-node@v7
+      uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: 24
         cache: 'npm'
     - name: Install dependencies
       run: npm ci
     - name: Project setup
-      uses: bpmn-io/actions/setup@latest
+      uses: bpmn-io/actions/setup@e0bdf041a43452c080ceb29d7407e672a4541087 # latest
     - name: Build preload
       run: npm run preload:build
     - name: Build client
@@ -152,7 +152,7 @@ jobs:
         echo "etag=$ETAG" >> "$GITHUB_OUTPUT"
     # The archive only — the extracted distribution holds the cluster's database.
     - name: Cache Camunda 8 Run
-      uses: actions/cache@v6
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
       with:
         path: .c8run/camunda8-run-*
         key: c8run-archive-${{ runner.os }}-${{ steps.c8run.outputs.etag }}
@@ -175,7 +175,7 @@ jobs:
       run: npm run c8run:stop
     - name: Upload integration test artifacts
       if: ${{ failure() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: e2e-engine-results-${{ matrix.os }}
         path: test/e2e/test-results/
@@ -183,7 +183,7 @@ jobs:
     # without these a failed boot is undiagnosable from the job log alone
     - name: Upload Camunda 8 Run logs
       if: ${{ failure() }}
-      uses: actions/upload-artifact@v7
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
       with:
         name: e2e-engine-c8run-logs-${{ matrix.os }}
         path: |

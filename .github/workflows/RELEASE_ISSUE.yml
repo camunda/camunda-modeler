@@ -15,7 +15,7 @@ jobs:
     steps:
     - id: create_release_issue
       name: Create new Release Issue
-      uses: bpmn-io/actions/release-issue@latest
+      uses: bpmn-io/actions/release-issue@e0bdf041a43452c080ceb29d7407e672a4541087 # latest
       with:
         moderators-path: 'docs/.project/release-managers.json'
         template-path: 'docs/.project/RELEASE_TEMPLATE.md'
@@ -110,7 +110,7 @@ jobs:
           secret/data/products/desktop-modeler/ci/slack_integration SLACK_BOT_TOKEN;
           secret/data/products/desktop-modeler/ci/slack_integration TEAM_MEMBER_IDS;
     - name: Post to a Slack channel
-      uses: slackapi/slack-github-action@v4
+      uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4
       with:
         method: chat.postMessage
         token: ${{ steps.secrets.outputs.SLACK_BOT_TOKEN }}
