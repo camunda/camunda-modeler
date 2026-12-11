@@ -146,6 +146,27 @@ describe('SettingsForm', function() {
       // then
       expect(getByRole('radiogroup', { name: 'Radio' })).to.exist;
     });
+
+
+    it('number input', function() {
+
+      // given
+      const schema = [ {
+        properties: {
+          'test.number': {
+            type: 'number',
+            label: 'Number Input'
+          }
+        }
+      } ];
+
+      // when
+      const { container } = createSettingsForm({ schema });
+
+      // then
+      const field = container.querySelector('input[type="number"]');
+      expect(field).to.exist;
+    });
   });
 
   describe('values', function() {
@@ -201,6 +222,217 @@ describe('SettingsForm', function() {
         expect(getByRole('checkbox', { name: 'Checkbox' }).getAttribute('aria-checked')).to.equal('true');
         expect(getByRole('combobox', { name: 'Select' }).textContent).to.equal('Two');
         expect(getByRole('radio', { name: 'Two' }).getAttribute('aria-checked')).to.equal('true');
+      });
+    });
+
+
+    it('should show initial number value', async function() {
+
+      // given
+      const schema = [ {
+        properties: {
+          'test.number': {
+            type: 'number',
+            label: 'Number Input'
+          }
+        }
+      } ];
+
+      // when
+      const { getByLabelText } = createSettingsForm({
+        schema,
+        initialValues: {
+          'test': {
+            'number': '42'
+          }
+        }
+      });
+
+      // then
+      await waitFor(() => {
+        expect(getByLabelText('Number Input').value).to.equal('42');
+      });
+    });
+
+
+    it('should show initial zero number value', async function() {
+
+      // given
+      const schema = [ {
+        properties: {
+          'test.number': {
+            type: 'number',
+            label: 'Number Input'
+          }
+        }
+      } ];
+
+      // when
+      const { getByLabelText } = createSettingsForm({
+        schema,
+        initialValues: {
+          'test': {
+            'number': '0'
+          }
+        }
+      });
+
+      // then
+      await waitFor(() => {
+        expect(getByLabelText('Number Input').value).to.equal('0');
+      });
+    });
+
+
+    it('should show zero number value after entering it', async function() {
+
+      // given
+      const onChange = sinon.spy();
+      const schema = [ {
+        properties: {
+          'test.number': {
+            type: 'number',
+            label: 'Number Input'
+          }
+        }
+      } ];
+
+      const { container } = createSettingsForm({ schema, initialValues: { test: {} }, onChange });
+
+      const field = container.querySelector('input[id="test.number"]');
+
+      // when
+      fireEvent.change(field, { target: { value: '0' } });
+
+      // then
+      await waitFor(() => {
+        expect(onChange).to.have.been.called;
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('0');
+        expect(field.value).to.equal('0');
+      });
+    });
+
+
+    it('should keep the number input value as string', async function() {
+
+      // given
+      const onChange = sinon.spy();
+      const schema = [ {
+        properties: {
+          'test.number': {
+            type: 'number',
+            label: 'Number Input'
+          }
+        }
+      } ];
+
+      const { container } = createSettingsForm({ schema, initialValues: { test: {} }, onChange });
+
+      const field = container.querySelector('input[id="test.number"]');
+
+      // when
+      fireEvent.change(field, { target: { value: '42' } });
+
+      // then
+      await waitFor(() => {
+        expect(onChange).to.have.been.called;
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('42');
+      });
+    });
+
+
+    it('should clear the number input value', async function() {
+
+      // given
+      const onChange = sinon.spy();
+      const schema = [ {
+        properties: {
+          'test.number': {
+            type: 'number',
+            label: 'Number Input',
+            default: 42
+          }
+        }
+      } ];
+
+      const { container } = createSettingsForm({
+        schema,
+        initialValues: { test: { number: '42' } },
+        onChange
+      });
+
+      const field = container.querySelector('input[id="test.number"]');
+
+      // when
+      fireEvent.change(field, { target: { value: '' } });
+
+      // then
+      await waitFor(() => {
+        expect(onChange).to.have.been.called;
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('');
+      });
+    });
+
+
+    it('should allow replacing a number with a negative one', async function() {
+
+      // given
+      const onChange = sinon.spy();
+      const schema = [ {
+        properties: {
+          'test.number': {
+            type: 'number',
+            label: 'Number Input'
+          }
+        }
+      } ];
+
+      const { getByLabelText } = createSettingsForm({
+        schema,
+        initialValues: { test: { number: '5' } },
+        onChange
+      });
+
+      const field = getByLabelText('Number Input');
+
+      // when
+      await userEvent.type(field, '-5', {
+        initialSelectionStart: 0,
+        initialSelectionEnd: 1
+      });
+
+      // then
+      await waitFor(() => {
+        expect(field.value).to.equal('-5');
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('-5');
+      });
+    });
+
+
+    it('should preserve incremental decimal input', async function() {
+
+      // given
+      const onChange = sinon.spy();
+      const schema = [ {
+        properties: {
+          'test.number': {
+            type: 'number',
+            label: 'Number Input'
+          }
+        }
+      } ];
+
+      const { getByLabelText } = createSettingsForm({ schema, initialValues: { test: {} }, onChange });
+
+      const field = getByLabelText('Number Input');
+
+      // when
+      await userEvent.type(field, '1.205');
+
+      // then
+      await waitFor(() => {
+        expect(field.value).to.equal('1.205');
+        expect(onChange.lastCall.args[ 0 ].test.number).to.equal('1.205');
       });
     });
   });
