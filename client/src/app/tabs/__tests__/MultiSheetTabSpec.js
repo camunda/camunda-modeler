@@ -602,6 +602,30 @@ describe('<MultiSheetTab>', function() {
       });
     });
 
+
+    it('should inject tab into configuration-problems-changed action', async function() {
+
+      // given
+      const onAction = sinon.spy();
+
+      const {
+        instance
+      } = renderTab({
+        onAction
+      });
+
+      const problems = [ { id: 'Task_1', category: 'warn', message: 'foo' } ];
+
+      // when
+      await instance.onAction('configuration-problems-changed', { problems });
+
+      // then
+      expect(onAction).to.have.been.calledWith('configuration-problems-changed', {
+        problems,
+        tab: instance.props.tab
+      });
+    });
+
   });
 
 

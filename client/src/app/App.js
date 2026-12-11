@@ -101,8 +101,16 @@ const EMPTY_LINTING_STATE = [];
  * Each source is a factory: (appState) => (tab) => LintEntry[].
  */
 const ADDITIONAL_LINT_SOURCES = [
-  VersionMismatchChecker
+  VersionMismatchChecker,
+  ConfigurationProblems
 ];
+
+/**
+ * Lint source for the configuration problems an editor reported for its tab.
+ */
+function ConfigurationProblems({ configurationProblems }) {
+  return (tab) => configurationProblems[ tab.id ] || [];
+}
 
 const INITIAL_STATE = {
   activeTab: EMPTY_TAB,
@@ -116,6 +124,7 @@ const INITIAL_STATE = {
   lintingState: {},
   connectionCheckResult: null,
   engineProfiles: {},
+  configurationProblems: {},
   logEntries: [],
   notifications: [],
   currentModal: null
@@ -734,6 +743,17 @@ export class App extends PureComponent {
       await this.showTab(nextActive, { autoSavePreviousTab: false });
     }
 
+    // remove from the latest state, as other tabs may report their
+    // configuration problems while the next tab is shown
+    this.setState(state => {
+      const {
+        [ tab.id ]: _removedConfigurationProblems,
+        ...configurationProblems
+      } = state.configurationProblems;
+
+      return { configurationProblems };
+    });
+
     return new Promise((resolve) => {
       this.setState({
         tabs: newTabs,
@@ -1261,6 +1281,27 @@ export class App extends PureComponent {
     delete this.linterCache[ tab.id ];
   };
 
+  /**
+   * Record the configuration problems an editor found in its tab; they are
+   * composed into the tab's linting state on read (see getLintingState).
+   *
+   * @param {Object} options
+   * @param {Object} options.tab
+   * @param {Object[]} options.problems
+   */
+  handleConfigurationProblemsChanged = ({ tab, problems }) => {
+    if (!tab) {
+      return;
+    }
+
+    this.setState(state => ({
+      configurationProblems: {
+        ...state.configurationProblems,
+        [ tab.id ]: problems
+      }
+    }));
+  };
+
   _handleConnectionCheckStarted = (connectionStatus) => {
     this._connectionStatus = connectionStatus;
     this.setState({ connectionCheckResult: null });
@@ -1309,7 +1350,8 @@ export class App extends PureComponent {
   getAdditionalLintResults = (tab) => {
     const appState = {
       connectionCheckResult: this.state.connectionCheckResult,
-      engineProfiles: this.state.engineProfiles
+      engineProfiles: this.state.engineProfiles,
+      configurationProblems: this.state.configurationProblems
     };
 
     return ADDITIONAL_LINT_SOURCES.reduce((results, createSource) => {
@@ -2326,6 +2368,10 @@ export class App extends PureComponent {
 
       if (action === 'element-templates-changed') {
         return this.handleElementTemplatesChanged(options.tab);
+      }
+
+      if (action === 'configuration-problems-changed') {
+        return this.handleConfigurationProblemsChanged(options);
       }
 
       if (action === 'select-tab') {

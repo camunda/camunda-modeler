@@ -364,8 +364,8 @@ export class MultiSheetTab extends CachedComponent {
       });
     }
 
-    if (action === 'element-templates-changed') {
-      return onAction('element-templates-changed', {
+    if (action === 'element-templates-changed' || action === 'configuration-problems-changed') {
+      return onAction(action, {
         ...options,
         tab
       });
