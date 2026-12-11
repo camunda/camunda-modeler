@@ -67,6 +67,13 @@ const PLUGIN_SETTINGS = {
         }
       }
     },
+    'testClientPlugin.number': {
+      type: 'number',
+      default: 5,
+      label: 'Number Input',
+      description: 'describing the number input',
+      condition: { property: 'showAllFields', equals: true }
+    },
     'testClientPlugin.boolean': {
       type: 'boolean',
       default: false,
