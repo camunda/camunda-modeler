@@ -56,8 +56,8 @@ class RpaEditorPage {
 
   /**
    * @return {import('@playwright/test').Locator} the status-bar RPA worker
-   *   status button (shows "RPA worker not connected" with no worker; clicking
-   *   it opens the runtime configuration dialog)
+   *   status button (shows "RPA worker API token required" with no token
+   *   configured; clicking it opens the runtime configuration dialog)
    */
   workerStatusButton() {
     return this.page.locator('[title="Configure RPA Runtime"]');

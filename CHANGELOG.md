@@ -22,6 +22,7 @@ ___Note:__ Yet to be released changes appear here._
 * `FEAT`: rework the start page ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))
 * `FEAT`: rename the _Test_ side panel tab to _Validate_ ([#6207](https://github.com/camunda/camunda-modeler/issues/6207))
 * `FEAT`: improve FEEL built-in function descriptions ([camunda/feel-builtins#47](https://github.com/camunda/feel-builtins/pull/47))
+* `FEAT`: authenticate RPA worker connections with an API token; requires RPA worker 1.3.3 or later ([camunda/rpa-frontend@283acc3](https://github.com/camunda/rpa-frontend/commit/283acc3e))
 * `FIX`: improve contrast of the tab bar, panel borders, form controls and resize handles ([#6346](https://github.com/camunda/camunda-modeler/pull/6346))
 * `FIX`: show only the read error when opening a file that was moved or deleted ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))
 * `FIX`: do not show deleted files as recent files ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))
@@ -31,6 +32,7 @@ ___Note:__ Yet to be released changes appear here._
 * `DEPS`: update to `electron@45.2.1`
 * `DEPS`: update to `@camunda/feel-playground@1.1.1`
 * `DEPS`: update to `@camunda/task-testing@7.1.0`
+* `DEPS`: update to `@camunda/rpa-integration@2.1.0`
 * `DEPS`: update to `@camunda/design-system@1.4.0`
 * `DEPS`: update to `@bpmn-io/c4-theme@0.3.5`
 * `DEPS`: update to `@bpmn-io/properties-panel@3.60.2`
