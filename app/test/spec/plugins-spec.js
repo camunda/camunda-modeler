@@ -15,6 +15,8 @@ const proxyquire = require('proxyquire');
 
 const Plugins = require('../../lib/plugins');
 
+const { isLocalFile } = Plugins;
+
 
 describe('Plugins', function() {
 
@@ -52,11 +54,126 @@ describe('Plugins', function() {
 
       expect(registeredPlugins.map(({ name, error }) => [ name, error ])).to.eql([
         [ 'broken-menu', true ],
+        [ 'escaping-lint-rules', true ],
+        [ 'ghost-lint-rules', true ],
         [ 'ghost-paths', true ],
         [ 'OK', undefined ],
+        [ 'remote-lint-rules', true ],
+        [ 'with-lint-rules', undefined ],
         [ 'with-script', undefined ],
         [ 'with-style', undefined ]
       ]);
+    });
+
+
+    it('should resolve lint rules', function() {
+
+      // when
+      const plugins = new Plugins({
+        paths: [
+          __dirname + '/../fixtures/plugins/register'
+        ]
+      });
+
+      // then
+      const plugin = plugins.getAll().find(({ name }) => name === 'with-lint-rules');
+
+      expect(plugin.lintRules).to.eql(
+        path.posix.join(plugin.base, './lint-rules.js')
+      );
+    });
+
+
+    it('should not expose missing lint rules', function() {
+
+      // when
+      const plugins = new Plugins({
+        paths: [
+          __dirname + '/../fixtures/plugins/register'
+        ]
+      });
+
+      // then
+      const plugin = plugins.getAll().find(({ name }) => name === 'ghost-lint-rules');
+
+      expect(plugin.error).to.be.true;
+      expect(plugin.lintRules).not.to.exist;
+    });
+
+  });
+
+
+  describe('lint rules', function() {
+
+    [
+      'escaping-lint-rules',
+      'remote-lint-rules'
+    ].forEach(name => {
+
+      it(`should not expose non-local lint rules (${ name })`, function() {
+
+        // when
+        const plugins = new Plugins({
+          paths: [
+            __dirname + '/../fixtures/plugins/register'
+          ]
+        });
+
+        // then
+        const plugin = plugins.getAll().find(plugin => plugin.name === name);
+
+        expect(plugin.error).to.be.true;
+        expect(plugin.lintRules).not.to.exist;
+      });
+
+    });
+
+  });
+
+
+  describe('isLocalFile', function() {
+
+    const base = path.resolve('/plugins/foo');
+
+    [
+      './dist/lint-rules.js',
+      'dist/lint-rules.js',
+      'dist/../lint-rules.js'
+    ].forEach(file => {
+
+      it(`should accept <${ file }>`, function() {
+
+        // then
+        expect(isLocalFile(base, file)).to.be.true;
+      });
+
+    });
+
+    [
+      'https://example.com/lint-rules.js',
+      'http://localhost/lint-rules.js',
+      'data:text/javascript,alert(1)',
+      'blob:null/abc',
+      'javascript:alert(1)',
+      'file:///plugins/foo/lint-rules.js',
+      'app-plugins://foo/lint-rules.js',
+      '//example.com/lint-rules.js',
+      '\\\\server\\share\\lint-rules.js',
+      '/plugins/foo/lint-rules.js',
+      'C:/plugins/foo/lint-rules.js',
+      '../bar/lint-rules.js',
+      'dist/../../bar/lint-rules.js',
+      '..',
+      '.',
+      ''
+    ].forEach(file => {
+
+      it(`should reject <${ file }>`, function() {
+
+        // then
+        expect(isLocalFile(base, file)).to.be.false;
+      });
+
     });
 
   });
