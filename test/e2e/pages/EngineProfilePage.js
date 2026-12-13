@@ -44,6 +44,16 @@ class EngineProfilePage {
     const select = this.page.locator('select[name="engineProfile.version"]');
 
     await select.waitFor();
+
+    // unsupported versions are listed on demand only
+    const option = select.locator('option', {
+      hasText: new RegExp(`^${ versionLabel.replace(/\./g, '\\.') }$`)
+    });
+
+    if (!await option.count()) {
+      await this.page.getByRole('checkbox', { name: 'Show unsupported versions' }).click();
+    }
+
     await select.selectOption({ label: versionLabel });
   }
 }

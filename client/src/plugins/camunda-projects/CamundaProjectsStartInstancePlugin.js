@@ -22,6 +22,7 @@ import StartInstanceIcon from 'icons/Play.svg';
 import StartInstancePluginOverlay from '../zeebe-plugin/start-instance-plugin/StartInstancePluginOverlay';
 
 import { getSuccessNotification } from './CamundaProjectsStartInstanceNotifications';
+import { CAMUNDA_PROJECT_TAB_TYPES } from './constants';
 
 export default function CamundaProjectsStartInstancePlugin(props) {
   const {
@@ -150,7 +151,7 @@ export default function CamundaProjectsStartInstancePlugin(props) {
 }
 
 function canDeployTab(tab) {
-  return tab && [ 'cloud-bpmn', 'cloud-dmn', 'cloud-form', 'rpa' ].includes(tab.type);
+  return tab && CAMUNDA_PROJECT_TAB_TYPES.includes(tab.type);
 }
 
 function canDeployItem(item) {

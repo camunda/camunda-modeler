@@ -8,7 +8,12 @@
  * except in compliance with the MIT License.
  */
 
-export { default as CredentialModal } from './CredentialModal';
-export { getInitialFieldValues, getVisibleProperties } from './credentialForm';
-export { buildConfig, toFieldValues } from './config';
-export { toCredentialId } from './credentialId';
+/**
+ * Tab types that can be part of a Camunda project (Camunda 8 only).
+ */
+export const CAMUNDA_PROJECT_TAB_TYPES = [
+  'cloud-bpmn',
+  'cloud-dmn',
+  'cloud-form',
+  'rpa'
+];

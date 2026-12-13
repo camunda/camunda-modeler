@@ -111,7 +111,7 @@ export default function SettingsPlugin(props) {
   }, [ schema, settings ]);
 
   const handleSave = (data) => {
-    const formikValues = flattenFormikValues(data);
+    const formikValues = fromFormValues(data, schema);
 
     const changedValues = omitBy(formikValues, (value, key) => isEqual(values[key], value));
 
@@ -161,7 +161,7 @@ export default function SettingsPlugin(props) {
       <Modal.Body className={ css.SettingsPlugin }>
 
         <Formik
-          initialValues={ unflattenValues(values) }
+          initialValues={ toFormValues(values, schema) }
           enableReinitialize
         >
           <SettingsForm
@@ -195,7 +195,7 @@ export default function SettingsPlugin(props) {
  * Settings API uses dots to group settings, but we want a flat dictionary.
  *
  * @param {Object} formikValues
- * @returns {Object<string, string|boolean>}
+ * @returns {Object<string, string|number|boolean>}
  */
 function flattenFormikValues(formikValues) {
 
@@ -219,6 +219,71 @@ function flattenSchema(schema) {
   return reduce(schema, (acc, { properties }) => {
     return { ...acc, ...properties };
   }, {});
+}
+
+/**
+ * Converts nested form values to a flat dictionary of setting values.
+ *
+ * Reverts {@link toFormValues}. Empty or unparsable numbers become
+ * `undefined`, i.e. the setting falls back to its default.
+ *
+ * Incomplete input such as `-` is reported as empty by the browser,
+ * so pausing there temporarily stores the default.
+ *
+ * @param {Object} formValues
+ * @param {Object} schema
+ * @returns {Object<string, string|number|boolean>}
+ */
+function fromFormValues(formValues, schema) {
+  const flatValues = flattenFormikValues(formValues);
+
+  map(flattenSchema(schema), ({ type }, key) => {
+    if (type !== 'number' || !(key in flatValues)) {
+      return;
+    }
+
+    const value = flatValues[key];
+
+    if (value === '') {
+      flatValues[key] = undefined;
+
+      return;
+    }
+
+    const numberValue = Number(value);
+
+    flatValues[key] = Number.isNaN(numberValue) ? undefined : numberValue;
+  });
+
+  return flatValues;
+}
+
+/**
+ * Converts flat setting values to nested form values.
+ *
+ * Number fields are edited as strings to preserve the raw input,
+ * e.g. trailing zeros during decimal entry.
+ *
+ * @param {Object} flatValues
+ * @param {Object} schema
+ * @returns {Object}
+ */
+function toFormValues(flatValues, schema) {
+  if (!schema) {
+    return unflattenValues(flatValues);
+  }
+
+  const formValues = { ...flatValues };
+
+  map(flattenSchema(schema), ({ type }, key) => {
+    const value = formValues[key];
+
+    if (type === 'number' && value !== undefined && value !== null) {
+      formValues[key] = String(value);
+    }
+  });
+
+  return unflattenValues(formValues);
 }
 
 /**

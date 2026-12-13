@@ -14,6 +14,8 @@ import classnames from 'classnames';
 
 import semver from 'semver';
 
+import { Checkbox, Label } from '@camunda/design-system';
+
 import Flags, {
   PLATFORM_ENGINE_VERSION,
   CLOUD_ENGINE_VERSION
@@ -28,7 +30,13 @@ import {
 import { utmTag } from '../../util/utmTag';
 import { Fill } from '../slot-fill';
 
-import { ENGINES, ENGINE_LABELS, ENGINE_PROFILES, getLatestStable } from '../../util/Engines';
+import {
+  ENGINES,
+  ENGINE_LABELS,
+  ENGINE_PROFILES,
+  getLatestStable,
+  isSupportedVersion
+} from '../../util/Engines';
 
 const HELP_LINKS = {
   [ ENGINES.PLATFORM ]: utmTag('https://docs.camunda.org/manual/latest/'),
@@ -119,6 +127,8 @@ function EditableVersionSection(props) {
     onChange
   } = props;
 
+  const [ showUnsupported, setShowUnsupported ] = useState(false);
+
   if (!onChange) {
     throw new Error('<onChange> required');
   }
@@ -152,12 +162,23 @@ function EditableVersionSection(props) {
 
   const versionRecognized = isKnownVersion(engineProfileVersions, engineProfile.executionPlatformVersion);
 
+  const hasUnsupportedVersions = minorVersions.some(
+    version => !isSupportedVersion(executionPlatform, version)
+  );
+
+  // keep the selected version listed even if it is hidden otherwise
+  const visibleVersions = minorVersions.filter(version => (
+    showUnsupported ||
+    version === currentMinorVersion ||
+    isSupportedVersion(executionPlatform, version)
+  ));
+
   const options = [
     ...(versionRecognized ? [] : [ {
       value: currentMinorVersion || '',
       label: currentMinorVersion ? `${currentMinorVersion} (unsupported)` : '<unset>'
     } ]),
-    ...minorVersions.map(version => ({
+    ...visibleVersions.map(version => ({
       value: version,
       label: getAnnotatedVersion(version, executionPlatform)
     }))
@@ -176,6 +197,18 @@ function EditableVersionSection(props) {
             options={ options }
             value={ currentMinorVersion || '' }
           />
+
+          {
+            hasUnsupportedVersions && (
+              <Label className="form-description">
+                <Checkbox
+                  checked={ showUnsupported }
+                  onCheckedChange={ checked => setShowUnsupported(checked === true) }
+                />
+                Show unsupported versions
+              </Label>
+            )
+          }
 
           {(versionRecognized || !currentMinorVersion) ?
             <PlatformHint className="form-description" executionPlatform={ executionPlatform } displayLabel={ engineLabel } /> :

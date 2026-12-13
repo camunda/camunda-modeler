@@ -42,7 +42,7 @@ jobs:
       run: npm ci
     - name: Import Secrets
       id: secrets
-      uses: hashicorp/vault-action@v4.0.0
+      uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
       with:
         url: ${{ secrets.VAULT_ADDR }}
         method: jwt
@@ -60,7 +60,7 @@ jobs:
     - name: Import Secrets (Windows)
       if: ${{ runner.os == 'Windows' }}
       id: windowsSecrets
-      uses: hashicorp/vault-action@v4.0.0
+      uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
       with:
         url: ${{ secrets.VAULT_ADDR }}
         method: jwt
@@ -142,7 +142,7 @@ jobs:
     steps:
     - name: Import Secrets
       id: secrets
-      uses: hashicorp/vault-action@v4.0.0
+      uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
       with:
         url: ${{ secrets.VAULT_ADDR }}
         method: jwt
