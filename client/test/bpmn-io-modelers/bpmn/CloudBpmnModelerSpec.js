@@ -343,6 +343,90 @@ describe('BpmnModeler', function() {
       });
 
 
+      it('should clear a failed probe after saving the corrected credential', async function() {
+
+        // given
+        const { modeler, task, zeebeApi, destroy } = await chooseFailingConnection();
+        const diagnostics = modeler.get('diagnostics');
+        const instances = modeler.get('configurationInstances');
+
+        try {
+          const templateErrors = [];
+          modeler.on('elementTemplates.errors', ({ errors }) => templateErrors.push(...errors));
+
+          modeler.get('elementTemplatesLoader').setTemplates([ {
+            ...ELEMENT_TEMPLATE,
+            configurationTemplates: [ {
+              id: 'test',
+              name: 'Test credential',
+              kind: 'credential',
+              version: 1,
+              properties: [ {
+                id: 'token',
+                label: 'API token',
+                type: 'String',
+                binding: { type: 'property', name: 'token' }
+              } ]
+            } ]
+          } ]);
+
+          expect(templateErrors.map(error => error.message)).to.be.empty;
+          expect(modeler.get('configurationTemplates').get('test', 1)).to.exist;
+
+          zeebeApi.getClusterVariable.resolves({
+            success: true,
+            response: {
+              value: { token: 'invalid' },
+              metadata: { configurationTemplate: 'test', configurationTemplateVersion: 1 }
+            }
+          });
+          zeebeApi.updateClusterVariable = stub().callsFake(async () => {
+            zeebeApi.createProbe.resolves({
+              success: true,
+              response: { outcome: 'OK', data: { status: 'SUCCESS' } }
+            });
+
+            return { success: true };
+          });
+
+          modeler.get('diagnosticsCanvasMarkers').toggle(true);
+          modeler.get('selection').select(task);
+
+          const markerSelector = `[data-container-id="${ task.id }"] .bjs-diagnostics-marker-warning`;
+
+          expect(modelerContainer.querySelector(markerSelector)).to.exist;
+
+          modeler.get('eventBus').fire('configuration.edit', {
+            element: task,
+            configurationTemplate: 'test',
+            configurationTemplateVersion: 1,
+            instance: instances.getReferencedInstanceByName('OTHER')
+          });
+
+          await waitFor(() => expect(screen.getByRole('textbox', { name: /API token/ }).value).to.equal('invalid'));
+
+          // when
+          fireEvent.input(screen.getByRole('textbox', { name: /API token/ }), { target: { value: 'corrected' } });
+          fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+
+          // then
+          await waitFor(() => {
+            expect(zeebeApi.updateClusterVariable).to.have.been.calledOnceWith(
+              match({ endpoint: { id: 'cluster' } }),
+              'OTHER',
+              match({ value: { token: 'corrected' } })
+            );
+            expect(zeebeApi.createProbe).to.have.been.calledTwice;
+            expect(diagnostics.get({ source: 'configuration-validation' })).to.be.empty;
+            expect(modelerContainer.querySelector(markerSelector)).not.to.exist;
+            expect(panelContainer.textContent).not.to.include('Invalid API token');
+          });
+        } finally {
+          destroy();
+        }
+      });
+
+
       it('should not block deployment', async function() {
 
         // given
@@ -360,7 +444,9 @@ describe('BpmnModeler', function() {
           // lint the diagram as the app does; the editor publishes all diagnostics
           const diagnostics = modeler.get('diagnostics');
 
-          diagnostics.set('lint', await new Linter({ modeler: 'desktop', type: 'cloud' }).lint(modeler.getDefinitions()));
+          const { reports: lint, ruleErrors } = await new Linter({ modeler: 'desktop', type: 'cloud' }).lint(modeler.getDefinitions());
+
+          diagnostics.set({ lint, 'lint-rule-errors': ruleErrors });
 
           const reports = diagnostics.get();
 
