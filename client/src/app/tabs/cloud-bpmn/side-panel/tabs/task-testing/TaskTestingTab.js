@@ -63,7 +63,7 @@ export default function TaskTestingTab(props) {
     deployment,
     injector,
     file,
-    linting,
+    diagnostics,
     onAction,
     startInstance,
     tabId,
@@ -181,7 +181,7 @@ export default function TaskTestingTab(props) {
     onAction('open-panel', { tab: 'linting' });
   }, [ onAction ]);
 
-  const hasLintErrors = linting && linting.some(({ category }) => category === 'error');
+  const hasLintErrors = diagnostics && diagnostics.some(({ source, severity }) => source === 'lint' && severity === 'error');
 
   const canConnect = canConnectToCluster(connectionCheckResult);
 

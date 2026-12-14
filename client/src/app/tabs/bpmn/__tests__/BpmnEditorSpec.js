@@ -461,9 +461,9 @@ describe('<BpmnEditor>', function() {
     });
 
 
-    describe('#isLintingActive', function() {
+    describe('canvas markers', function() {
 
-      it('should be active', async function() {
+      it('should show while problems panel is open', async function() {
 
         // when
         const { instance } = await renderEditor(diagramXML, {
@@ -476,11 +476,11 @@ describe('<BpmnEditor>', function() {
         });
 
         // then
-        expect(instance.isLintingActive()).to.be.true;
+        expect(instance.getModeler().get('diagnosticsCanvasMarkers').isVisible()).to.be.true;
       });
 
 
-      it('should not be active (open=false)', async function() {
+      it('should hide while panel is closed', async function() {
 
         // when
         const { instance } = await renderEditor(diagramXML, {
@@ -492,11 +492,11 @@ describe('<BpmnEditor>', function() {
         });
 
         // then
-        expect(instance.isLintingActive()).to.be.false;
+        expect(instance.getModeler().get('diagnosticsCanvasMarkers').isVisible()).to.be.false;
       });
 
 
-      it('should not be active (tab!=linting)', async function() {
+      it('should hide while other panel tab is open', async function() {
 
         // when
         const { instance } = await renderEditor(diagramXML, {
@@ -509,7 +509,7 @@ describe('<BpmnEditor>', function() {
         });
 
         // then
-        expect(instance.isLintingActive()).to.be.false;
+        expect(instance.getModeler().get('diagnosticsCanvasMarkers').isVisible()).to.be.false;
       });
 
     });
@@ -517,97 +517,79 @@ describe('<BpmnEditor>', function() {
 
     describe('linting plugin', function() {
 
-      it('should set errors', async function() {
+      it('should publish all authoritative diagnostics and stop publishing on unmount', async function() {
 
         // given
-        const linting = [
-          {
-            id: 'foo',
-            message: 'Foo'
-          }
-        ];
-
-        const { instance } = await renderEditor(diagramXML, {
-          linting
-        });
-
-        const setErrorsSpy = spy(instance.getModeler().get('linting'), 'setErrors');
+        const onAction = spy();
+        const { instance, unmount } = await renderEditor(diagramXML, { onAction });
+        const diagnostics = instance.getModeler().get('diagnostics');
+        const lint = { id: 'Task_1', severity: 'error', message: 'Lint' };
+        const other = { id: 'Task_1', severity: 'warning', message: 'Other' };
+        diagnostics.set('lint', [ lint ]);
+        onAction.resetHistory();
 
         // when
-        const oldLinting = [
-          {
-            id: 'bar',
-            message: 'Bar'
-          }
-        ];
-
-        // TODO @philippfromme: update props instead of calling lifecycle method directly
-        instance.componentDidUpdate({ ...instance.props, linting: oldLinting });
+        diagnostics.set('other', [ other ]);
 
         // then
-        expect(setErrorsSpy).to.have.been.calledOnce;
-        expect(setErrorsSpy).to.have.been.calledWithMatch(linting);
+        expect(onAction).to.have.been.calledWith('diagnostics-changed', {
+          reports: [ { ...lint, source: 'lint' }, { ...other, source: 'other' } ]
+        });
+
+        // when
+        unmount();
+        onAction.resetHistory();
+        diagnostics.set('other', []);
+
+        // then
+        expect(onAction).not.to.have.been.called;
       });
 
 
-      it('should not set errors', async function() {
+      it('should publish diagnostics on cached remount', async function() {
 
         // given
-        const linting = [
-          {
-            id: 'foo',
-            message: 'Foo'
-          }
-        ];
+        const cache = new Cache();
 
-        const { instance } = await renderEditor(diagramXML, {
-          linting
-        });
+        const { instance, unmount } = await renderEditor(diagramXML, { cache });
 
-        const setErrorsSpy = spy(instance.getModeler().get('linting'), 'setErrors');
+        unmount();
+
+        // diagnostics changed while hidden
+        const report = { id: 'Task_1', severity: 'error', message: 'Lint' };
+
+        instance.getModeler().get('diagnostics').set('lint', [ report ]);
+
+        const onAction = spy();
 
         // when
-        instance.componentDidUpdate({ ...instance.props, linting });
+        await renderEditor(diagramXML, { cache, onAction, waitForImport: false });
 
         // then
-        expect(setErrorsSpy).not.to.have.been.called;
+        expect(onAction).to.have.been.calledWith('diagnostics-changed', {
+          reports: [ { ...report, source: 'lint' } ]
+        });
       });
 
 
-      it('should activate', async function() {
+      it('should set lint result as diagnostics', async function() {
+
+        // given
+        const report = { id: 'Task_1', severity: 'error', message: 'Lint' };
+
+        const onAction = sinon.stub().callsFake(action => action === 'lint-tab' ? [ report ] : undefined);
+
+        const { instance } = await renderEditor(diagramXML, { onAction });
 
         // when
-        const { instance } = await renderEditor(diagramXML, {
-          layout: {
-            panel: {
-              open: true,
-              tab: 'linting'
-            }
-          }
-        });
+        await instance.handleLinting(DEFAULT_ENGINE_PROFILE);
 
         // then
-        expect(instance.getModeler().get('linting').isActive()).to.be.true;
+        expect(instance.getModeler().get('diagnostics').get()).to.eql([ { ...report, source: 'lint' } ]);
       });
 
 
-      it('should deactivate', async function() {
-
-        // when
-        const { instance } = await renderEditor(diagramXML, {
-          layout: {
-            panel: {
-              open: false
-            }
-          }
-        });
-
-        // then
-        expect(instance.getModeler().get('linting').isActive()).to.be.false;
-      });
-
-
-      it('should not activate while importing (#6049)', async function() {
+      it('should not show markers while importing (#6049)', async function() {
 
         // given
         const { instance } = await renderEditor(diagramXML, {
@@ -619,10 +601,7 @@ describe('<BpmnEditor>', function() {
           }
         });
 
-        const linting = instance.getModeler().get('linting');
-
-        const activateSpy = spy(linting, 'activate'),
-              deactivateSpy = spy(linting, 'deactivate');
+        const toggleSpy = spy(instance.getModeler().get('diagnosticsCanvasMarkers'), 'toggle');
 
         // assume a (re-)import is in progress
         await new Promise(resolve => instance.setState({ importing: true }, resolve));
@@ -631,12 +610,11 @@ describe('<BpmnEditor>', function() {
         instance.componentDidUpdate(instance.props);
 
         // then
-        expect(activateSpy).not.to.have.been.called;
-        expect(deactivateSpy).not.to.have.been.called;
+        expect(toggleSpy).not.to.have.been.called;
       });
 
 
-      it('should not deactivate while importing (#6049)', async function() {
+      it('should not hide markers while importing (#6049)', async function() {
 
         // given
         const { instance } = await renderEditor(diagramXML, {
@@ -647,10 +625,7 @@ describe('<BpmnEditor>', function() {
           }
         });
 
-        const linting = instance.getModeler().get('linting');
-
-        const activateSpy = spy(linting, 'activate'),
-              deactivateSpy = spy(linting, 'deactivate');
+        const toggleSpy = spy(instance.getModeler().get('diagnosticsCanvasMarkers'), 'toggle');
 
         // assume a (re-)import is in progress
         await new Promise(resolve => instance.setState({ importing: true }, resolve));
@@ -659,12 +634,11 @@ describe('<BpmnEditor>', function() {
         instance.componentDidUpdate(instance.props);
 
         // then
-        expect(deactivateSpy).not.to.have.been.called;
-        expect(activateSpy).not.to.have.been.called;
+        expect(toggleSpy).not.to.have.been.called;
       });
 
 
-      it('should not toggle while an import is pending (#6049)', async function() {
+      it('should not toggle markers while an import is pending (#6049)', async function() {
 
         // given
         const { instance } = await renderEditor(diagramXML, {
@@ -683,17 +657,13 @@ describe('<BpmnEditor>', function() {
           expect(instance.getCached().lastXML).to.equal('<foo />');
         });
 
-        const linting = instance.getModeler().get('linting');
-
-        const activateSpy = spy(linting, 'activate'),
-              deactivateSpy = spy(linting, 'deactivate');
+        const toggleSpy = spy(instance.getModeler().get('diagnosticsCanvasMarkers'), 'toggle');
 
         // when re-rendered before the pending import completes
         instance.componentDidUpdate({ ...instance.props, xml: 'previous' });
 
         // then
-        expect(activateSpy).not.to.have.been.called;
-        expect(deactivateSpy).not.to.have.been.called;
+        expect(toggleSpy).not.to.have.been.called;
       });
 
     });
@@ -1238,14 +1208,13 @@ describe('<BpmnEditor>', function() {
 
       const { instance } = await renderEditor(diagramXML);
 
-      const showErrorSpy = spy(instance.getModeler().get('linting'), 'showError');
+      const showSpy = spy(instance.getModeler().get('diagnostics'), 'show');
 
       // when
       instance.triggerAction('showLintError', lintError);
 
       // then
-      expect(showErrorSpy).to.have.been.calledOnce;
-      expect(showErrorSpy).to.have.been.calledWithMatch(lintError);
+      expect(showSpy).to.have.been.calledOnceWith(lintError);
     });
 
   });

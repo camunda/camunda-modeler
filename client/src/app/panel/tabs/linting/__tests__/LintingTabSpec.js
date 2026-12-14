@@ -52,17 +52,15 @@ describe('<LintingTab>', function() {
 
     // when
     const { container } = renderLintingTab({
-      linting: [
+      diagnostics: [
         {
-          category: 'error',
+          severity: 'error',
           id: 'foo',
           name: 'Foo',
           message: 'Foo message',
           rule: 'foo-rule',
-          meta: {
-            documentation: {
-              url: 'https://foo.bar'
-            }
+          documentation: {
+            url: 'https://foo.bar'
           }
         }
       ]
@@ -77,24 +75,25 @@ describe('<LintingTab>', function() {
   });
 
 
-  it('should render (rule error)', function() {
+  it('should render (diagram-level report)', function() {
 
     // when
     const { container } = renderLintingTab({
-      linting: [
+      diagnostics: [
         {
-          category: 'rule-error',
           message: 'Bar',
-          rule: 'bar-rule'
+          rule: 'bar-rule',
+          severity: 'warning',
+          source: 'lint'
         }
       ]
     });
 
     // then
     expect(container.querySelectorAll('.linting-tab-item__label')).to.have.length(1);
-    expect(container.querySelector('.linting-tab-item__label').textContent).to.equal('Rule error');
+    expect(container.querySelector('.linting-tab-item__label').textContent).to.equal('bar-rule');
     expect(container.querySelectorAll('.linting-tab-item__content')).to.have.length(1);
-    expect(container.querySelector('.linting-tab-item__content').textContent).to.equal('Rule <bar-rule> errored with the following message: Bar');
+    expect(container.querySelector('.linting-tab-item__content').textContent).to.equal('Bar');
   });
 
 
@@ -102,7 +101,7 @@ describe('<LintingTab>', function() {
 
     // when
     const { container } = renderLintingTab({
-      linting: []
+      diagnostics: []
     });
 
     // then
@@ -122,49 +121,49 @@ describe('<LintingTab>', function() {
 
     // when
     const { container } = renderLintingTab({
-      linting: [
+      diagnostics: [
         {
-          category: 'error',
+          severity: 'error',
           id: 'foo',
           name: 'Foo',
           message: 'foo error',
           rule: 'foo-rule'
         },
         {
-          category: 'error',
+          severity: 'error',
           id: 'bar',
           name: 'Bar 1',
           message: 'bar 1 error',
           rule: 'foo-rule'
         },
         {
-          category: 'rule-error',
-          message: 'Baz',
-          rule: 'baz-rule'
-        },
-        {
-          category: 'error',
+          severity: 'error',
           id: 'bar',
           name: 'Bar 2',
           message: 'bar 2 error',
           rule: 'bar-rule'
         },
         {
-          category: 'warn',
+          severity: 'warning',
           id: 'baz',
           message: 'baz 1 warning',
           rule: 'bar-rule'
         },
         {
-          category: 'error',
+          severity: 'error',
           id: 'baz',
           message: 'baz 2 error',
           rule: 'baz-rule'
         },
         {
-          category: 'info',
+          severity: 'info',
           id: 'baz',
           message: 'baz 1 info',
+          rule: 'baz-rule'
+        },
+        {
+          severity: 'warning',
+          message: 'Baz',
           rule: 'baz-rule'
         }
       ]
@@ -192,22 +191,21 @@ describe('<LintingTab>', function() {
     expect(labels[4].textContent).to.equal('baz');
     expect(contents[4].textContent).to.equal('baz 1 warning');
 
-    expect(labels[5].textContent).to.equal('baz');
-    expect(contents[5].textContent).to.equal('baz 1 info');
+    expect(labels[5].textContent).to.equal('baz-rule');
+    expect(contents[5].textContent).to.equal('Baz');
 
-    expect(labels[6].textContent).to.equal('Rule error');
-    expect(contents[6].textContent).to.equal('Rule <baz-rule> errored with the following message: Baz');
+    expect(labels[6].textContent).to.equal('baz');
+    expect(contents[6].textContent).to.equal('baz 1 info');
   });
 
-  it('should render when report is missing id and name', function() {
+  it('should render when report is missing id, name and rule', function() {
 
     // when
     const { container } = renderLintingTab({
-      linting: [
+      diagnostics: [
         {
-          category: 'error',
-          message: 'foo error',
-          rule: 'foo-rule'
+          severity: 'error',
+          message: 'foo error'
         }
       ]
     });
@@ -226,9 +224,9 @@ describe('<LintingTab>', function() {
 
     // when
     const { getByRole } = renderLintingTab({
-      linting: [
+      diagnostics: [
         {
-          category: 'warn',
+          severity: 'warning',
           id: 'foo',
           name: 'Engine profile',
           message: 'This file targets Camunda 8.7, but you are connected to Camunda 8.8.',
@@ -258,9 +256,9 @@ describe('<LintingTab>', function() {
 
     const { getByRole } = renderLintingTab({
       onAction: onActionSpy,
-      linting: [
+      diagnostics: [
         {
-          category: 'warn',
+          severity: 'warning',
           id: 'foo',
           name: 'Engine profile',
           message: 'Version mismatch message',
@@ -321,7 +319,7 @@ const defaultLayout = {
 
 const defaultLinting = [
   {
-    category: 'error',
+    severity: 'error',
     id: 'foo',
     name: 'Foo',
     message: 'Foo message',
@@ -332,7 +330,7 @@ const defaultLinting = [
 function renderLintingTab(options = {}) {
   const {
     layout = defaultLayout,
-    linting = defaultLinting,
+    diagnostics = defaultLinting,
     onAction = () => {},
     onLayoutChanged = () => {}
   } = options;
@@ -343,7 +341,7 @@ function renderLintingTab(options = {}) {
         layout={ layout }>
         <LintingTab
           layout={ layout }
-          linting={ linting }
+          diagnostics={ diagnostics }
           onAction={ onAction }
           onLayoutChanged={ onLayoutChanged } />
       </Panel>

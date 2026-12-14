@@ -462,11 +462,11 @@ describe('DeploymentPluginOverlay', function() {
 
       // given
       const lintingState = [
-        { category: 'error', message: 'some error' }
+        { source: 'lint', severity: 'error', message: 'some error' }
       ];
 
       const _getFromApp = (prop) => {
-        if (prop === 'getLintingState') {
+        if (prop === 'getDiagnostics') {
           return () => lintingState;
         }
       };
@@ -485,12 +485,15 @@ describe('DeploymentPluginOverlay', function() {
     });
 
 
-    it('should pass hasLintErrors as false to form when no lint errors', async function() {
+    it('should not block on non-lint errors or lint warnings', async function() {
 
       // given
       const _getFromApp = (prop) => {
-        if (prop === 'getLintingState') {
-          return () => [];
+        if (prop === 'getDiagnostics') {
+          return () => [
+            { source: 'other', severity: 'error', message: 'Other error' },
+            { source: 'lint', severity: 'warning', message: 'Lint warning' }
+          ];
         }
       };
 

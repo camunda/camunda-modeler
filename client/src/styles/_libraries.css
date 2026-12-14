@@ -20,4 +20,4 @@
 @import '~camunda-dmn-js/dist/assets/dmn-js-boxed-expression-controls.css';
 @import '~camunda-dmn-js/dist/assets/dmn-js-boxed-expression.css';
 @import '~camunda-dmn-js/dist/assets/dmn-js-shared.css';
-@import '~@camunda/linting/assets/linting.css';
+@import '~bpmn-js-diagnostics/assets/bpmn-js-diagnostics.css';

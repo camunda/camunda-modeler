@@ -217,6 +217,29 @@ describe('<RPAEditor>', function() {
 
   describe('linting', function() {
 
+    it('should publish lint diagnostics', async function() {
+
+      // given
+      const report = { id: 'Task_1', severity: 'error', message: 'Invalid' };
+
+      const onAction = sinon.stub().callsFake(action => action === 'lint-tab' ? [ report ] : undefined);
+      const onImportSpy = sinon.spy();
+
+      const { instance } = renderEditor(RPA, { onAction, onImport: onImportSpy });
+
+      await waitFor(() => expect(onImportSpy).to.have.been.calledOnce);
+
+      // when
+      instance.linting.flush();
+
+      // then
+      await waitFor(() => {
+        expect(onAction).to.have.been.calledWith('diagnostics-changed', {
+          reports: [ { ...report, source: 'lint' } ]
+        });
+      });
+    });
+
     describe('behavior', function() {
 
       // More time for debounced linting
@@ -442,6 +465,7 @@ function renderEditor(xml, options = {}) {
     cache = new Cache();
     cache.add('editor', {
       cached: {
+        diagnostics: {},
         editor: new MockRPACodeEditor({ value: xml }),
         lastXML: xml,
         editorContainer: document.createElement('div'),

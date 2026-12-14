@@ -44,6 +44,8 @@ import EngineProfileHelper from '../EngineProfileHelper';
 
 import LintingHelper from '../LintingHelper';
 
+import { applyHostDiagnostics, setDocumentDiagnostics } from '../documentDiagnostics';
+
 import { ENGINES } from '../../../util/Engines';
 
 export const DEFAULT_ENGINE_PROFILE = {
@@ -130,10 +132,16 @@ export class RPAEditor extends CachedComponent {
 
     const { onAction } = this.props;
 
-    onAction('lint-tab', { contents });
+    const reports = await onAction('lint-tab', { contents });
+
+    // a superseded lint yields no reports
+    if (reports) {
+      setDocumentDiagnostics(this, 'lint', reports);
+    }
   };
 
   async componentDidMount() {
+    applyHostDiagnostics(this);
 
     const {
       editorContainer,
@@ -262,6 +270,10 @@ export class RPAEditor extends CachedComponent {
   }
 
   componentDidUpdate(prevProps) {
+    if (prevProps.hostDiagnostics !== this.props.hostDiagnostics) {
+      applyHostDiagnostics(this);
+    }
+
     if (isXMLChange(prevProps.xml, this.props.xml)) {
       this.checkImport();
     }
@@ -503,6 +515,7 @@ export class RPAEditor extends CachedComponent {
     propertiesContainer.classList.add('properties-container');
 
     return {
+      diagnostics: {},
       editorContainer,
       propertiesContainer,
       lastXML: null,

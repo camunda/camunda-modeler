@@ -41,6 +41,8 @@ import EngineProfileHelper from '../EngineProfileHelper';
 
 import LintingHelper from '../LintingHelper';
 
+import { applyHostDiagnostics, setDocumentDiagnostics } from '../documentDiagnostics';
+
 import { ENGINES } from '../../../util/Engines';
 
 import { FormPreviewToggle } from './FormPreviewToggle';
@@ -119,6 +121,8 @@ export class FormEditor extends CachedComponent {
   }
 
   componentDidMount() {
+    applyHostDiagnostics(this);
+
     let { form, lastSchema } = this.getCached();
 
     if (this.ref.current) {
@@ -155,6 +159,10 @@ export class FormEditor extends CachedComponent {
   }
 
   componentDidUpdate(prevProps) {
+    if (prevProps.hostDiagnostics !== this.props.hostDiagnostics) {
+      applyHostDiagnostics(this);
+    }
+
     this.checkImport(prevProps);
 
     if (isCacheStateChanged(prevProps, this.props)) {
@@ -515,7 +523,7 @@ export class FormEditor extends CachedComponent {
 
   onOpenPreview = (context) => this.onTogglePreview(true, context);
 
-  handleLinting = (engineProfileOverride) => {
+  handleLinting = async (engineProfileOverride) => {
     const engineProfile = engineProfileOverride || this.engineProfile.getCached();
 
     const { form } = this.getCached();
@@ -528,7 +536,12 @@ export class FormEditor extends CachedComponent {
 
     const { onAction } = this.props;
 
-    onAction('lint-tab', { contents });
+    const reports = await onAction('lint-tab', { contents });
+
+    // a superseded lint yields no reports
+    if (reports) {
+      setDocumentDiagnostics(this, 'lint', reports);
+    }
   };
 
   isDirty() {
@@ -608,7 +621,7 @@ export class FormEditor extends CachedComponent {
 
     const editorActions = form.getEditor().get('editorActions');
 
-    if (action === 'showLintError') {
+    if (action === 'showLintError' && context.id) {
       editorActions.trigger('selectFormField', context);
     }
 
@@ -711,6 +724,7 @@ export class FormEditor extends CachedComponent {
       __destroy: () => {
         form.destroy();
       },
+      diagnostics: {},
       engineProfile: null,
       form,
       lastSchema: null,

@@ -76,7 +76,7 @@ export function getVersionMismatchWarning(selectedVersion, clusterVersion) {
   const clusterMinorVersion = `${ clusterCoerced.major }.${ clusterCoerced.minor }`;
 
   return {
-    category: 'warn',
+    severity: 'warning',
     name: 'Engine profile',
     message: `This file targets Camunda ${ selectedMinorVersion }, but you are connected to Camunda ${ clusterMinorVersion }.`,
     rule: 'camunda/version-mismatch',

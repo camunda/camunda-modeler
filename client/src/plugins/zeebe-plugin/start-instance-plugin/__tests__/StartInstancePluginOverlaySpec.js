@@ -594,11 +594,11 @@ describe('StartInstancePluginOverlay', function() {
 
       // given
       const lintingState = [
-        { category: 'error', message: 'some error' }
+        { source: 'lint', severity: 'error', message: 'some error' }
       ];
 
       const _getFromApp = (prop) => {
-        if (prop === 'getLintingState') {
+        if (prop === 'getDiagnostics') {
           return () => lintingState;
         }
       };
@@ -635,7 +635,7 @@ describe('StartInstancePluginOverlay', function() {
 
       // given
       const _getFromApp = (prop) => {
-        if (prop === 'getLintingState') {
+        if (prop === 'getDiagnostics') {
           return () => [];
         }
       };

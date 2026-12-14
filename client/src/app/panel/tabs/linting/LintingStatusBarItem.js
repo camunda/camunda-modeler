@@ -24,15 +24,15 @@ import * as css from './LintingStatusBarItem.css';
 export default function LintingStatusBarItem(props) {
   const {
     layout,
-    linting,
+    diagnostics,
     onToggle
   } = props;
 
   const { panel = {} } = layout;
 
-  const errors = linting.filter(({ category }) => category === 'error').length,
-        warnings = linting.filter(({ category }) => category === 'warn').length,
-        infos = linting.filter(({ category }) => category === 'info').length;
+  const errors = diagnostics.filter(({ severity }) => severity === 'error').length,
+        warnings = diagnostics.filter(({ severity }) => severity === 'warning').length,
+        infos = diagnostics.filter(({ severity }) => severity === 'info').length;
 
   return <Fill slot="status-bar__file" group="9_linting">
     <button

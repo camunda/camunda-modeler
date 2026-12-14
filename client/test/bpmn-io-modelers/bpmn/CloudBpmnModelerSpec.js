@@ -82,6 +82,66 @@ describe('BpmnModeler', function() {
   });
 
 
+  describe('lint diagnostics', function() {
+
+    const report = {
+      id: 'StartEvent_1',
+      message: 'Lint problem',
+      severity: 'error',
+      rule: 'some-rule'
+    };
+
+
+    it('should show lint markers only while markers are visible', async function() {
+
+      // given
+      const modeler = await createModeler({
+        container: modelerContainer,
+        diagnosticsCanvasMarkers: { visible: false }
+      });
+      const diagnostics = modeler.get('diagnostics');
+
+      const getMarker = () => modelerContainer.querySelector(
+        '[data-container-id="StartEvent_1"] .bjs-diagnostics-marker-error'
+      );
+
+      diagnostics.set('lint', [ report ]);
+
+      // assume
+      expect(getMarker()).not.to.exist;
+      expect(diagnostics.get({ source: 'lint' })).to.have.length(1);
+
+      // when
+      modeler.get('diagnosticsCanvasMarkers').toggle(true);
+
+      // then
+      expect(getMarker()).to.exist;
+
+      // when
+      modeler.get('diagnosticsCanvasMarkers').toggle(false);
+
+      // then
+      expect(getMarker()).not.to.exist;
+    });
+
+
+    it('should show lint errors', async function() {
+
+      // given
+      const modeler = await createModeler({ container: modelerContainer });
+
+      // when
+      modeler.get('diagnostics').show(report);
+
+      // then
+      expect(modeler.get('selection').get()).to.eql([
+        modeler.get('elementRegistry').get('StartEvent_1')
+      ]);
+    });
+
+  });
+
+
   describe('new context pad', function() {
 
     it('should disable new context pad by default', async function() {

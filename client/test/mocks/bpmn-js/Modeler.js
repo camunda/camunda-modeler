@@ -65,26 +65,38 @@ class PropertiesPanel {
   setFeelLanguageContext() {}
 }
 
-class Linting {
+class DiagnosticsCanvasMarkers {
   constructor(options = {}) {
-    this._isActive = options.active;
+    this._visible = options.visible !== false;
   }
 
-  activate() {
-    this._isActive = true;
+  toggle(visible) {
+    this._visible = typeof visible === 'boolean' ? visible : !this._visible;
+
+    return this._visible;
   }
 
-  deactivate() {
-    this._isActive = false;
+  isVisible() {
+    return this._visible;
+  }
+}
+
+class Diagnostics {
+  constructor(modeler) {
+    this._modeler = modeler;
+    this._reports = {};
   }
 
-  isActive() {
-    return this._isActive;
+  set(source, reports) {
+    this._reports[ source ] = reports.map(report => ({ ...report, source }));
+    this._modeler._emit('diagnostics.changed', { sources: [ source ] });
   }
 
-  setErrors() {}
+  get() {
+    return Object.values(this._reports).flat();
+  }
 
-  showError() {}
+  show() {}
 }
 
 class Selection {
@@ -165,7 +177,8 @@ export default class Modeler {
       },
       propertiesPanel: new PropertiesPanel(),
       selection: new Selection(),
-      linting: new Linting(options.linting),
+      diagnostics: new Diagnostics(this),
+      diagnosticsCanvasMarkers: new DiagnosticsCanvasMarkers(options.diagnosticsCanvasMarkers),
       variableResolver: {},
       feelPopup: {
         registerProvider() {},

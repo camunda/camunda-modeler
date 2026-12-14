@@ -28,7 +28,8 @@ export class Linter {
       return [
         {
           id: 'Task_1',
-          message: 'foo'
+          message: 'foo',
+          severity: 'error'
         }
       ];
     }

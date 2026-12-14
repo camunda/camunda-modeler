@@ -213,7 +213,8 @@ export class TabsProvider {
                   {
                     id: 'Field_1',
                     path: [],
-                    message: 'foo'
+                    message: 'foo',
+                    severity: 'error'
                   }
                 ];
               }
@@ -237,7 +238,8 @@ export class TabsProvider {
                   {
                     id: 'Field_1',
                     path: [],
-                    message: 'foo'
+                    message: 'foo',
+                    severity: 'error'
                   }
                 ];
               }
@@ -261,7 +263,8 @@ export class TabsProvider {
                   {
                     id: 'Script_1',
                     path: [],
-                    message: 'foo'
+                    message: 'foo',
+                    severity: 'error'
                   }
                 ];
               }

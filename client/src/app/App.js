@@ -20,6 +20,7 @@ import {
   isString,
   map,
   merge,
+  pick,
   reduce
 } from 'min-dash';
 
@@ -88,21 +89,13 @@ const FILTER_ALL_EXTENSIONS = {
   extensions: [ '*' ]
 };
 
-const EMPTY_LINTING_STATE = [];
+const EMPTY_DIAGNOSTICS = [];
 
 /**
- * Additional lint sources contribute warnings on top of the content linter's
- * results. Unlike content linting - which is expensive and cached per tab -
- * these are cheap, derived purely from app state, and (re)composed with the
- * stored content results whenever the linting state is read. A change to their
- * inputs (e.g. the connected cluster version) therefore surfaces without
- * re-running the content linter.
- *
- * Each source is a factory: (appState) => (tab) => LintEntry[].
+ * Source of the warning that a tab targets another Camunda version than the
+ * connected cluster; editors apply it like any other diagnostics source.
  */
-const ADDITIONAL_LINT_SOURCES = [
-  VersionMismatchChecker
-];
+const ENGINE_VERSION_SOURCE = 'engine-version';
 
 const INITIAL_STATE = {
   activeTab: EMPTY_TAB,
@@ -113,7 +106,7 @@ const INITIAL_STATE = {
   tabs: [],
   tabGroups: {},
   tabState: {},
-  lintingState: {},
+  diagnosticsState: {},
   connectionCheckResult: null,
   engineProfiles: {},
   logEntries: [],
@@ -157,6 +150,10 @@ export class App extends PureComponent {
     // (and re-fetch + re-validate element templates) on every modeling
     // interaction. Invalidated when templates are (re-)loaded.
     this.linterCache = {};
+
+    // latest lint request and host diagnostics, per tab
+    this.lintRequests = {};
+    this.hostDiagnostics = {};
 
     // TODO(nikku): make state
     this.navigationHistory = new History();
@@ -703,6 +700,8 @@ export class App extends PureComponent {
     delete newOpenedTabs[tab.id];
 
     delete this.linterCache[tab.id];
+    delete this.lintRequests[tab.id];
+    delete this.hostDiagnostics[tab.id];
 
     const {
       [ tab.id ]: _removedProfile,
@@ -1179,24 +1178,30 @@ export class App extends PureComponent {
     });
   };
 
+  /**
+   * Lint the contents of a tab for the requesting editor.
+   *
+   * @param {Object} tab
+   * @param {string|Object} contents
+   *
+   * @returns {Promise<Object[]|null>} the lint reports, or null if a newer lint of the tab superseded this one
+   */
   lintTab = async (tab, contents) => {
+    const request = this.lintRequests[ tab.id ] = {};
+
     const linter = await this.getTabLinter(tab);
 
-    let results = [];
+    let reports = [];
 
     if (linter) {
-      if (!contents) {
-        contents = tab.file.contents;
-      }
-
       log('linting tab', { tabId: tab.id, path: tab.file?.path });
 
-      results = await linter.lint(contents);
+      reports = await linter.lint(contents);
 
       log('linted tab', { tabId: tab.id });
     }
 
-    this.setLintingState(tab, results);
+    return this.lintRequests[ tab.id ] === request ? reports : null;
   };
 
   /**
@@ -1290,59 +1295,50 @@ export class App extends PureComponent {
     }));
   };
 
-  getLintingState = (tab) => {
-    const contentResults = this.state.lintingState[ tab.id ] || EMPTY_LINTING_STATE;
+  /**
+   * Get the diagnostics the app produces for a tab, by source, to be applied
+   * by its editor.
+   *
+   * @param {Object} tab
+   *
+   * @returns {Object<string, Object[]>}
+   */
+  getHostDiagnostics = (tab) => {
+    const reports = VersionMismatchChecker(this.state)(tab);
 
-    const additionalResults = this.getAdditionalLintResults(tab);
+    const cached = this.hostDiagnostics[ tab.id ];
 
-    if (!additionalResults.length) {
-      return contentResults;
+    // keep the identity while unchanged, so editors re-apply only on change
+    if (cached && JSON.stringify(cached[ ENGINE_VERSION_SOURCE ]) === JSON.stringify(reports)) {
+      return cached;
     }
 
-    return [ ...contentResults, ...additionalResults ];
+    return this.hostDiagnostics[ tab.id ] = { [ ENGINE_VERSION_SOURCE ]: reports };
   };
 
   /**
-   * Compose the warnings contributed by the additional lint sources for a tab
-   * (see ADDITIONAL_LINT_SOURCES).
+   * Get the diagnostics of a tab, as last published by its editor.
+   *
+   * @param {Object} tab
+   *
+   * @returns {Object[]}
    */
-  getAdditionalLintResults = (tab) => {
-    const appState = {
-      connectionCheckResult: this.state.connectionCheckResult,
-      engineProfiles: this.state.engineProfiles
-    };
-
-    return ADDITIONAL_LINT_SOURCES.reduce((results, createSource) => {
-      return [ ...results, ...createSource(appState)(tab) ];
-    }, []);
+  getDiagnostics = (tab) => {
+    return this.state.diagnosticsState[ tab.id ] || EMPTY_DIAGNOSTICS;
   };
 
-  setLintingState = (tab, results) => {
-    const { tabs } = this.state;
-
-    // store the raw content lint results; additional sources are composed on
-    // read (see getLintingState), so they must not be persisted here
-    const lintingState = reduce(tabs, (lintingState, t) => {
-      if (t === tab) {
-        return lintingState;
-      }
-
-      const existing = this.state.lintingState[ t.id ];
-
-      if (!existing) {
-        return lintingState;
+  setDiagnosticsState = (tab, reports) => {
+    this.setState(state => {
+      if (!state.tabs.includes(tab)) {
+        return null;
       }
 
       return {
-        ...lintingState,
-        [ t.id ]: existing
+        diagnosticsState: {
+          ...pick(state.diagnosticsState, state.tabs.map(({ id }) => id)),
+          [ tab.id ]: reports
+        }
       };
-    }, {
-      [ tab.id ]: results
-    });
-
-    this.setState({
-      lintingState
     });
   };
 
@@ -1412,7 +1408,6 @@ export class App extends PureComponent {
     });
 
     this.emit('tab.saved', { tab });
-    this.triggerAction('lint-tab', { tab });
 
     this._onTabSaved(tab);
 
@@ -2324,6 +2319,10 @@ export class App extends PureComponent {
         return this.lintTab(tab, contents);
       }
 
+      if (action === 'diagnostics-changed') {
+        return this.setDiagnosticsState(options.tab, options.reports);
+      }
+
       if (action === 'element-templates-changed') {
         return this.handleElementTemplatesChanged(options.tab);
       }
@@ -2753,7 +2752,8 @@ export class App extends PureComponent {
                         key={ activeTab.id }
                         tab={ activeTab }
                         layout={ layout }
-                        linting={ this.getLintingState(activeTab) }
+                        hostDiagnostics={ this.getHostDiagnostics(activeTab) }
+                        diagnostics={ this.getDiagnostics(activeTab) }
                         onChanged={ this.handleTabChanged }
                         onError={ this.handleTabError }
                         onWarning={ this.handleTabWarning }
@@ -2795,7 +2795,7 @@ export class App extends PureComponent {
 
                   <LintingTab
                     layout={ layout }
-                    linting={ this.getLintingState(activeTab) }
+                    diagnostics={ this.getDiagnostics(activeTab) }
                     onAction={ this.triggerAction } />
                 </PanelContainer>
 

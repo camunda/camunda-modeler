@@ -251,8 +251,8 @@ describe('<TaskTestingTab>', function() {
             gatewayVersion: '8.8.0'
           }
         },
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ]
       });
 
@@ -277,8 +277,8 @@ describe('<TaskTestingTab>', function() {
             gatewayVersion: '8.8.0'
           }
         },
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ]
       });
 
@@ -298,8 +298,8 @@ describe('<TaskTestingTab>', function() {
       // given
       renderTab(modeler, {
         connectionCheckPending: true,
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ]
       });
 
@@ -328,8 +328,8 @@ describe('<TaskTestingTab>', function() {
             gatewayVersion: '8.8.0'
           }
         },
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ],
         onAction,
         emit
@@ -366,8 +366,8 @@ describe('<TaskTestingTab>', function() {
             gatewayVersion: '8.8.0'
           }
         },
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ],
         onAction
       });
@@ -506,7 +506,7 @@ function renderTab(modeler, options = {}) {
     }),
     startInstance: new StartInstance(),
     connectionCheckResult,
-    linting: [],
+    diagnostics: [],
     file: {
       path: 'foo.bpmn'
     },
@@ -536,7 +536,7 @@ function renderTab(modeler, options = {}) {
         startInstance={ props.startInstance }
         zeebeApi={ props.zeebeApi }
         layout={ props.layout }
-        linting={ props.linting }
+        diagnostics={ props.diagnostics }
         injector={ props.injector }
         file={ props.file }
         config={ props.config }

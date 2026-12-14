@@ -136,7 +136,15 @@ const DEFAULT_PRIORITY = 1000;
 
 const HIGHER_PRIORITY = 1001;
 
-const formLinter = new FormLinter();
+const SEVERITY_BY_CATEGORY = {
+  error: 'error',
+  warn: 'warning',
+  info: 'info'
+};
+
+const formLinter = toDiagnosticsLinter(new FormLinter());
+
+const rpaLinter = toDiagnosticsLinter(new RPALinter());
 
 /**
  * A provider that allows us to customize available tabs.
@@ -494,7 +502,7 @@ export default class TabsProvider {
           } ];
         },
         getLinter() {
-          return new RPALinter();
+          return rpaLinter;
         }
       }
     };
@@ -807,4 +815,24 @@ function replaceHistoryTimeToLive(contents) {
     contents
       .replace('{{ DEFAULT_HTTL }}', Flags.get(DEFAULT_HTTL))
   );
+}
+
+/**
+ * Adapt a linter that reports bpmnlint-style categories to the diagnostics
+ * shape that @camunda/linting reports.
+ *
+ * @param {{ lint(contents: string): Object[] }} linter
+ *
+ * @returns {{ lint(contents: string): Promise<Object[]> }}
+ */
+function toDiagnosticsLinter(linter) {
+  return {
+    async lint(contents) {
+      return (await linter.lint(contents)).map(({ category, meta, ...report }) => ({
+        ...report,
+        severity: SEVERITY_BY_CATEGORY[ category ],
+        documentation: meta?.documentation
+      }));
+    }
+  };
 }
