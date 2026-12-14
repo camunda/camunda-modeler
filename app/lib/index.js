@@ -446,6 +446,14 @@ renderer.on('zeebe:searchClusterVariables', async function(options, done) {
   }
 });
 
+renderer.on('zeebe:createProbe', async function(options, done) {
+  try {
+    done(null, await zeebeAPI.createProbe(options));
+  } catch (err) {
+    done(err);
+  }
+});
+
 renderer.on('zeebe:getClusterVariable', async function(options, done) {
   try {
     const getClusterVariableResponse = await zeebeAPI.getClusterVariable(options);

@@ -835,6 +835,52 @@ class ZeebeAPI {
   }
 
   /**
+   * Send a probe to the cluster's probe workers. Requires Camunda REST client.
+   *
+   * @param {{ endpoint: import("./endpoints").Endpoint, probeId: string, input: string }} config
+   *
+   * @returns {Promise<{ success: boolean, response?: object, reason?: string, status?: number }>}
+   */
+  async createProbe(config) {
+    const {
+      endpoint,
+      probeId,
+      input
+    } = config;
+
+    try {
+      const { camundaRestClient } = await this._getClients(endpoint);
+
+      if (!camundaRestClient) {
+        throw new Error('Camunda REST client is not available');
+      }
+
+      const response = await camundaRestClient.callApiEndpoint({
+        method: 'POST',
+        urlPath: 'probes',
+        body: { probeId, input }
+      });
+
+      return {
+        success: true,
+        response
+      };
+    } catch (err) {
+      const status = getResponseStatus(err);
+
+      // do not log the request or the answer: they may reveal secrets
+      this._log.error('create probe failed', { status });
+
+      return {
+        success: false,
+        reason: getErrorReason(err, endpoint),
+        status,
+        response: parseJSON(err.response?.body)
+      };
+    }
+  }
+
+  /**
    * Search cluster variables. Requires Camunda REST client.
    *
    * @param {{ endpoint: import("./endpoints").Endpoint, filter: object, page?: object }} config
@@ -1254,3 +1300,20 @@ function getResponseStatus(error) {
   return error.statusCode || (error.response && error.response.statusCode);
 }
 
+
+/**
+ * @param {unknown} body
+ *
+ * @return {object|undefined} the parsed body, unless it is not JSON
+ */
+function parseJSON(body) {
+  if (typeof body !== 'string') {
+    return body || undefined;
+  }
+
+  try {
+    return JSON.parse(body);
+  } catch (err) {
+    return undefined;
+  }
+}

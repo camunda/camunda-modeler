@@ -52,6 +52,232 @@ const INSTANCE_METADATA = {
 
 describe('<CredentialManager>', function() {
 
+  describe('configuration validation', function() {
+
+    const element = { id: 'Task_1' };
+    const reference = { element, name: 'CRED_A', path: [ 'extensionElements', 'values', 0 ] };
+
+    function zeebeApiWithInstance(overrides = {}) {
+      return createZeebeApi({
+        searchClusterVariables: sinon.stub().resolves({
+          success: true,
+          response: { items: [ { name: 'CRED_A', metadata: INSTANCE_METADATA } ] }
+        }),
+        ...overrides
+      });
+    }
+
+    /**
+     * Render, then choose `CRED_A` on `Task_1` once its instance resolved.
+     */
+    async function renderAndChoose(options) {
+      const references = [];
+      const elementTemplates = createElementTemplates();
+
+      elementTemplates.getConfigurationReferences = el => el
+        ? references.filter(r => r.element === el)
+        : references;
+
+      const diagnostics = { set: sinon.spy() };
+      const result = renderManager({ diagnostics, elementTemplates, ...options });
+
+      await waitFor(() => {
+        expect(result.configurationInstances.getSelectableInstances()).to.have.length(1);
+      });
+
+      references.push(reference);
+      result.eventBus.fire('configurationReferences.changed', { added: [ 'CRED_A' ], removed: [] });
+
+      await waitFor(() => {
+        expect(result.configurationInstances.getReferencedInstanceByName('CRED_A')).to.exist;
+      });
+
+      result.eventBus.fire('elements.changed', { elements: [ element ] });
+
+      return { ...result, diagnostics };
+    }
+
+
+    it('should probe a chosen connection on the tab\'s cluster', async function() {
+
+      // given
+      const zeebeApi = zeebeApiWithInstance();
+
+      // when
+      await renderAndChoose({ zeebeApi });
+
+      // then
+      await waitFor(() => {
+        expect(zeebeApi.createProbe).to.have.been.calledOnceWithExactly(
+          { endpoint: { id: 'cluster' } },
+          { probeId: 'validate-configuration/io.camunda:test:1', input: '=camunda.vars.env.CRED_A' }
+        );
+      });
+    });
+
+
+    it('should report a failing connection', async function() {
+
+      // given
+      const zeebeApi = zeebeApiWithInstance({
+        createProbe: sinon.stub().resolves({
+          success: true,
+          response: {
+            outcome: 'OK',
+            data: { status: 'FAILURE', code: 'UNAUTHORIZED', message: 'Invalid token' }
+          }
+        })
+      });
+
+      // when
+      const { diagnostics } = await renderAndChoose({ zeebeApi });
+
+      // then
+      await waitFor(() => {
+        expect(diagnostics.set).to.have.been.calledWith('configuration-validation', [ {
+          id: 'Task_1',
+          path: reference.path,
+          severity: 'warning',
+          message: 'Invalid token',
+          data: { name: 'CRED_A' }
+        } ]);
+      });
+    });
+
+
+    it('should pass HTTP errors on', async function() {
+
+      // given
+      const zeebeApi = zeebeApiWithInstance({
+        createProbe: sinon.stub().resolves({
+          success: false,
+          status: 400,
+          response: { title: 'SECRET_RESOLUTION_ERROR' }
+        })
+      });
+
+      // when
+      const { diagnostics } = await renderAndChoose({ zeebeApi });
+
+      // then
+      await waitFor(() => {
+        expect(diagnostics.set).to.have.been.calledWithMatch('configuration-validation', [
+          sinon.match({ id: 'Task_1', severity: 'warning', data: { name: 'CRED_A' } })
+        ]);
+      });
+    });
+
+
+    it('should not report without a response', async function() {
+
+      // given
+      const zeebeApi = zeebeApiWithInstance({
+        createProbe: sinon.stub().resolves({ success: false, reason: 'UNKNOWN' })
+      });
+
+      // when
+      const { diagnostics } = await renderAndChoose({ zeebeApi });
+
+      // then
+      await waitFor(() => {
+        expect(zeebeApi.createProbe).to.have.been.calledOnce;
+      });
+
+      expect(diagnostics.set).not.to.have.been.calledWithMatch('configuration-validation', [ sinon.match.object ]);
+    });
+
+
+    it('should re-check a saved connection', async function() {
+
+      // given
+      const zeebeApi = zeebeApiWithInstance({
+        createProbe: sinon.stub().resolves({
+          success: true,
+          response: {
+            outcome: 'OK',
+            data: { status: 'FAILURE', code: 'UNAUTHORIZED', message: 'Invalid token' }
+          }
+        })
+      });
+
+      const { diagnostics, eventBus, getByRole } = await renderAndChoose({ zeebeApi });
+
+      await waitFor(() => {
+        expect(diagnostics.set).to.have.been.calledWithMatch('configuration-validation', [ sinon.match.object ]);
+      });
+
+      zeebeApi.createProbe.resolves({
+        success: true,
+        response: { outcome: 'OK', data: { status: 'SUCCESS' } }
+      });
+
+      diagnostics.set.resetHistory();
+
+      eventBus.fire('configuration.edit', createEvent({ instance: { name: 'CRED_A', metadata: INSTANCE_METADATA } }));
+
+      const submit = await waitFor(() => getByRole('button', { name: 'Save' }));
+
+      // when
+      fireEvent.click(submit);
+
+      // then
+      await waitFor(() => {
+        expect(zeebeApi.createProbe).to.have.been.calledTwice;
+        expect(diagnostics.set).to.have.been.calledWith('configuration-validation', []);
+      });
+    });
+
+
+    it('should clear reports when the cluster changes', async function() {
+
+      // given
+      let connectionStatusListener;
+
+      const subscribe = sinon.stub().callsFake((event, listener) => {
+        connectionStatusListener = listener;
+
+        return { cancel: sinon.spy() };
+      });
+      const getConnectionForTab = sinon.stub().resolves({ id: 'cluster' });
+      const deployment = createDeployment({ getConnectionForTab });
+      const zeebeApi = zeebeApiWithInstance();
+      const { diagnostics } = await renderAndChoose({ deployment, subscribe, zeebeApi });
+
+      await waitFor(() => {
+        expect(zeebeApi.createProbe).to.have.been.calledOnce;
+      });
+
+      diagnostics.set.resetHistory();
+
+      getConnectionForTab.resolves({ id: 'other' });
+
+      // when
+      connectionStatusListener({ connectionId: 'other', success: true });
+
+      // then
+      await waitFor(() => {
+        expect(diagnostics.set).to.have.been.calledWith('configuration-validation', []);
+      });
+    });
+
+
+    it('should clear reports on unmount', async function() {
+
+      // given
+      const { diagnostics, unmount } = await renderAndChoose({ zeebeApi: zeebeApiWithInstance() });
+
+      diagnostics.set.resetHistory();
+
+      // when
+      unmount();
+
+      // then
+      expect(diagnostics.set).to.have.been.calledWith('configuration-validation', []);
+    });
+
+  });
+
+
   it('should render nothing before a chooser event', function() {
 
     // when
@@ -1614,6 +1840,7 @@ function createZeebeApi(overrides = {}) {
     createClusterVariable: sinon.stub().resolves({ success: true }),
     updateClusterVariable: sinon.stub().resolves({ success: true }),
     listSecrets: sinon.stub().resolves({ success: true, response: { references: [] } }),
+    createProbe: sinon.stub().resolves({ success: true, response: { outcome: 'OK', data: { status: 'SUCCESS' } } }),
     ...overrides
   };
 }
@@ -1644,7 +1871,8 @@ function renderManager(overrides = {}) {
     configurationInstances,
     configurationTemplates,
     elementRegistry,
-    elementTemplates
+    elementTemplates,
+    diagnostics: overrides.diagnostics || { set: sinon.spy() }
   };
 
   const injector = {

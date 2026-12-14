@@ -74,6 +74,17 @@ Based on the [test diagram](./test.bpmn.png):
 
 * [ ] Remove or replace a credential reference, then undo and redo; referenced credentials follow the diagram
 
+#### Connection validation (Camunda 8)
+
+Use a REST-connected Camunda 8.11 cluster with a configuration-validation probe worker.
+Older clusters or missing workers must not produce a warning.
+
+* [ ] Choose an invalid credential on a task; a warning appears on the canvas (problems panel open), in the problems panel and on its properties panel entry
+* [ ] Choose a valid credential instead; the warning disappears
+* [ ] Fix the invalid credential in the credential editor and save it; the warning disappears
+* [ ] Switch clusters; previous warnings disappear
+* [ ] A connection warning does not block deployment or task testing
+
 #### DMN modeling
 
 * [ ] create a new DMN diagram

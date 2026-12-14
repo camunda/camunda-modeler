@@ -1726,6 +1726,78 @@ describe('ZeebeAPI (REST)', function() {
   });
 
 
+  describe('#createProbe', function() {
+
+    const parameters = {
+      endpoint: { type: ENDPOINT_TYPES.SELF_HOSTED, url: TEST_URL },
+      probeId: 'validate-configuration/io.camunda:test:1',
+      input: '=camunda.vars.env.TEST'
+    };
+
+    it('should send the probe and return the answer', async function() {
+
+      // given
+      const response = { outcome: 'OK', worker: 'connectors', data: { status: 'SUCCESS' } };
+      const callApiEndpoint = sinon.stub().resolves(response);
+      const zeebeAPI = createZeebeAPI({ CamundaRestClient: { callApiEndpoint } });
+
+      // when
+      const result = await zeebeAPI.createProbe(parameters);
+
+      // then
+      expect(result).to.eql({ success: true, response });
+      expect(callApiEndpoint).to.have.been.calledWithExactly({
+        method: 'POST',
+        urlPath: 'probes',
+        body: {
+          probeId: parameters.probeId,
+          input: parameters.input
+        }
+      });
+    });
+
+
+    it('should return the HTTP status and problem', async function() {
+
+      // given
+      const response = { title: 'SECRET_RESOLUTION_ERROR', status: 400 };
+      const error = Object.assign(new Error('Bad Request'), {
+        response: { statusCode: 400, body: JSON.stringify(response) }
+      });
+      const zeebeAPI = createZeebeAPI({
+        CamundaRestClient: { callApiEndpoint: sinon.stub().rejects(error) }
+      });
+
+      // when
+      const result = await zeebeAPI.createProbe(parameters);
+
+      // then
+      expect(result).to.include({ success: false, status: 400 });
+      expect(result.response).to.eql(response);
+    });
+
+
+    it('should handle a non-JSON error response', async function() {
+
+      // given
+      const error = Object.assign(new Error('Bad Gateway'), {
+        response: { statusCode: 502, body: '<html>Bad Gateway</html>' }
+      });
+      const zeebeAPI = createZeebeAPI({
+        CamundaRestClient: { callApiEndpoint: sinon.stub().rejects(error) }
+      });
+
+      // when
+      const result = await zeebeAPI.createProbe(parameters);
+
+      // then
+      expect(result).to.include({ success: false, status: 502 });
+      expect(result.response).not.to.exist;
+    });
+
+  });
+
+
   describe('#searchVariables', function() {
 
     it('should set success=true on success', async function() {

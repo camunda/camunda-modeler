@@ -69,6 +69,7 @@ const allowedEvents = [
   'zeebe:searchUserTasks',
   'zeebe:getAuthorizations',
   'zeebe:evaluateExpression',
+  'zeebe:createProbe',
   'zeebe:searchClusterVariables',
   'zeebe:getClusterVariable',
   'zeebe:createClusterVariable',

@@ -7,6 +7,7 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 ___Note:__ Yet to be released changes appear here._
 
 * `FEAT`: show canvas markers of problems only while the problems panel is open
+* `FEAT`: validate chosen connections against the connected Camunda 8 cluster and show failures in the problems panel
 * `FIX`: keep referenced credentials in sync with diagram changes
 * `FIX`: do not color Camunda 7 tabs like Camunda 8 project tabs ([#5559](https://github.com/camunda/camunda-modeler/issues/5559))
 * `FIX`: fix forms of the AI agent blueprint project, created from the welcome page, sometimes opening empty ([#6380](https://github.com/camunda/camunda-modeler/pull/6380))
