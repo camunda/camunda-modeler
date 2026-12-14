@@ -70,6 +70,10 @@ Based on the [test diagram](./test.bpmn.png):
 
 * [ ] Canvas markers of lint problems show only while the problems panel is open; clicking a problem selects its element
 
+#### Referenced credentials (Camunda 8)
+
+* [ ] Remove or replace a credential reference, then undo and redo; referenced credentials follow the diagram
+
 #### DMN modeling
 
 * [ ] create a new DMN diagram

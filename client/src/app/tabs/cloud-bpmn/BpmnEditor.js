@@ -1152,7 +1152,7 @@ export class BpmnEditor extends CachedComponent {
         }
 
         <CredentialManager
-          injector={ injector }
+          modeler={ this.getModeler() }
           zeebeApi={ zeebeApi }
           deployment={ deployment }
           file={ file }

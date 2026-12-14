@@ -9,14 +9,17 @@
  */
 
 import { expect } from 'chai';
+import { stub } from 'sinon';
+import React from 'react';
 
 import TestContainer from 'mocha-test-container-support';
 
-import { waitFor } from '@testing-library/react';
+import { render, waitFor } from '@testing-library/react';
 
 import { getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 
 import BpmnModeler from '../../../src/app/tabs/cloud-bpmn/modeler/BpmnModeler';
+import CredentialManager from '../../../src/app/tabs/cloud-bpmn/credential-manager/CredentialManager';
 
 import diagramXML from './diagram.bpmn';
 
@@ -79,6 +82,124 @@ describe('BpmnModeler', function() {
 
     // then
     expect(modeler).to.exist;
+  });
+
+
+  describe('configuration reference integration', function() {
+
+    async function createReferencingModeler() {
+      const modeler = await createModeler({ container: modelerContainer });
+      const modeling = modeler.get('modeling');
+      const moddle = modeler.get('moddle');
+      const task = modeling.createShape(
+        { type: 'bpmn:ServiceTask' },
+        { x: 350, y: 180 },
+        modeler.get('canvas').getRootElement()
+      );
+      const input = moddle.create('zeebe:Input', {
+        source: '=camunda.vars.env.TEST',
+        target: 'credential'
+      });
+      const ioMapping = moddle.create('zeebe:IoMapping', { inputParameters: [ input ] });
+      const extensionElements = moddle.create('bpmn:ExtensionElements', { values: [ ioMapping ] });
+      modeling.updateProperties(task, { extensionElements });
+      const { xml } = await modeler.saveXML();
+      await modeler.importXML(xml);
+
+      return { modeler, taskId: task.id };
+    }
+
+    function renderManager(modeler, zeebeApi) {
+      return render(<CredentialManager
+        modeler={ modeler }
+        deployment={ { getConnectionForTab: async () => ({ id: 'cluster' }) } }
+        file={ {} }
+        tabId="tab"
+        zeebeApi={ zeebeApi }
+        onError={ ({ error }) => { throw error; } }
+      />);
+    }
+
+    function createZeebeApi() {
+      return {
+        getAuthorizations: stub().resolves({ success: true, response: { authorizationsEnabled: false, items: [] } }),
+        searchClusterVariables: stub().resolves({ success: true, response: { items: [] } }),
+        getClusterVariable: stub().resolves({
+          success: true,
+          response: {
+            metadata: { configurationTemplate: 'test', configurationTemplateVersion: 1 }
+          }
+        })
+      };
+    }
+
+
+    it('should resolve imported references and follow removal and undo with real modeler services', async function() {
+
+      // given
+      const { modeler, taskId } = await createReferencingModeler();
+      const modeling = modeler.get('modeling');
+      const { unmount } = renderManager(modeler, createZeebeApi());
+
+      try {
+        const instances = modeler.get('configurationInstances');
+        await waitFor(() => expect(instances.getReferencedInstanceByName('TEST')).to.exist);
+
+        // when
+        modeling.removeShape(modeler.get('elementRegistry').get(taskId));
+
+        // then
+        expect(instances.getReferencedInstanceByName('TEST')).not.to.exist;
+
+        // when
+        modeler.get('commandStack').undo();
+
+        // then
+        await waitFor(() => expect(instances.getReferencedInstanceByName('TEST')).to.exist);
+      } finally {
+        unmount();
+        modeler.destroy();
+      }
+    });
+
+
+    it('should resolve a first reference added to a diagram without templates', async function() {
+
+      // given
+      const modeler = await createModeler({ container: modelerContainer });
+      const zeebeApi = createZeebeApi();
+      const { unmount } = renderManager(modeler, zeebeApi);
+      const instances = modeler.get('configurationInstances');
+
+      try {
+        await waitFor(() => expect(instances.isAvailable()).to.be.true);
+
+        const modeling = modeler.get('modeling');
+        const moddle = modeler.get('moddle');
+        const task = modeling.createShape(
+          { type: 'bpmn:ServiceTask' },
+          { x: 350, y: 180 },
+          modeler.get('canvas').getRootElement()
+        );
+        const input = moddle.create('zeebe:Input', { source: '=camunda.vars.env.TEST', target: 'credential' });
+        const ioMapping = moddle.create('zeebe:IoMapping', { inputParameters: [ input ] });
+
+        // when
+        modeling.updateProperties(task, {
+          extensionElements: moddle.create('bpmn:ExtensionElements', { values: [ ioMapping ] })
+        });
+
+        // then
+        await waitFor(() => expect(instances.getReferencedInstanceByName('TEST')).to.exist);
+
+        // resolved without a reload
+        expect(zeebeApi.searchClusterVariables).to.have.been.calledOnce;
+      } finally {
+        unmount();
+        modeler.destroy();
+      }
+    });
+
   });
 
 
