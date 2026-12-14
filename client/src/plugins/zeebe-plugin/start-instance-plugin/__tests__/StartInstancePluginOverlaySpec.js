@@ -631,12 +631,16 @@ describe('StartInstancePluginOverlay', function() {
     });
 
 
-    it('should pass hasLintErrors as false to form when no lint errors', async function() {
+    it('should not block on rule failures or other diagnostics', async function() {
 
       // given
       const _getFromApp = (prop) => {
         if (prop === 'getDiagnostics') {
-          return () => [];
+          return () => [
+            { source: 'lint-rule-errors', severity: 'warning', rule: 'broken-rule', message: 'Failed' },
+            { source: 'other', severity: 'error', message: 'Other error' },
+            { source: 'lint', severity: 'warning', message: 'Lint warning' }
+          ];
         }
       };
 

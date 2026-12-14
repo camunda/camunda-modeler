@@ -10,19 +10,20 @@
 
 /**
  * Diagnostics of editors without a diagram `diagnostics` service: replace the
- * reports of a source and publish all reports of the document to the app.
+ * reports of the given sources and publish all reports once to the app.
  *
  * Reports are kept, by source, in the mutable `diagnostics` of the editor
  * cache; changing them is no editor state change.
  *
  * @param {Object} editor - cached editor component
- * @param {string} source
- * @param {Object[]} reports
+ * @param {Object<string, Object[]>} sources
  */
-export function setDocumentDiagnostics(editor, source, reports) {
+export function setDocumentDiagnostics(editor, sources) {
   const { diagnostics } = editor.getCached();
 
-  diagnostics[ source ] = reports.map(report => ({ ...report, source }));
+  Object.entries(sources).forEach(([ source, reports ]) => {
+    diagnostics[ source ] = reports.map(report => ({ ...report, source }));
+  });
 
   editor.props.onAction('diagnostics-changed', {
     reports: Object.values(diagnostics).flat()
@@ -35,7 +36,7 @@ export function setDocumentDiagnostics(editor, source, reports) {
  * @param {Object} editor - cached editor component
  */
 export function applyHostDiagnostics(editor) {
-  Object.entries(editor.props.hostDiagnostics || {}).forEach(([ source, reports ]) => {
-    setDocumentDiagnostics(editor, source, reports);
-  });
+  if (editor.props.hostDiagnostics) {
+    setDocumentDiagnostics(editor, editor.props.hostDiagnostics);
+  }
 }

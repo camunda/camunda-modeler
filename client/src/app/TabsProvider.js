@@ -823,16 +823,19 @@ function replaceHistoryTimeToLive(contents) {
  *
  * @param {{ lint(contents: string): Object[] }} linter
  *
- * @returns {{ lint(contents: string): Promise<Object[]> }}
+ * @returns {{ lint(contents: string): Promise<{ reports: Object[], ruleErrors: Object[] }> }}
  */
 function toDiagnosticsLinter(linter) {
   return {
     async lint(contents) {
-      return (await linter.lint(contents)).map(({ category, meta, ...report }) => ({
-        ...report,
-        severity: SEVERITY_BY_CATEGORY[ category ],
-        documentation: meta?.documentation
-      }));
+      return {
+        reports: (await linter.lint(contents)).map(({ category, meta, ...report }) => ({
+          ...report,
+          severity: SEVERITY_BY_CATEGORY[ category ],
+          documentation: meta?.documentation
+        })),
+        ruleErrors: []
+      };
     }
   };
 }

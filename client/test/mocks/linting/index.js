@@ -25,15 +25,15 @@ export class Linter {
 
   lint(contents) {
     if (contents === 'linting-errors') {
-      return [
+      return { reports: [
         {
           id: 'Task_1',
           message: 'foo',
           severity: 'error'
         }
-      ];
+      ], ruleErrors: [] };
     }
 
-    return [];
+    return { reports: [], ruleErrors: [] };
   }
 }

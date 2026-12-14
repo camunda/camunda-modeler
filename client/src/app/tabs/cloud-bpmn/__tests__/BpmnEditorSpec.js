@@ -620,20 +620,37 @@ describe('cloud-bpmn - <BpmnEditor>', function() {
       });
 
 
-      it('should set lint result as diagnostics', async function() {
+      it('should publish and clear both lint sources together', async function() {
 
         // given
         const report = { id: 'Task_1', severity: 'error', message: 'Lint' };
+        const ruleError = { rule: 'broken-rule', severity: 'warning', message: 'Failed' };
 
-        const onAction = sinon.stub().callsFake(action => action === 'lint-tab' ? [ report ] : undefined);
+        const onAction = sinon.stub();
+        onAction.withArgs('lint-tab').resolves({ reports: [ report ], ruleErrors: [ ruleError ] });
 
         const { instance } = await renderEditor(diagramXML, { onAction });
+
+        instance.linting.cancel();
+        onAction.resetHistory();
 
         // when
         await instance.handleLinting(DEFAULT_ENGINE_PROFILE);
 
         // then
-        expect(instance.getModeler().get('diagnostics').get()).to.eql([ { ...report, source: 'lint' } ]);
+        expect(onAction.withArgs('diagnostics-changed')).to.have.been.calledOnceWith('diagnostics-changed', {
+          reports: [ { ...report, source: 'lint' }, { ...ruleError, source: 'lint-rule-errors' } ]
+        });
+
+        // when
+        onAction.withArgs('lint-tab').resolves({ reports: [], ruleErrors: [] });
+        onAction.resetHistory();
+        await instance.handleLinting(DEFAULT_ENGINE_PROFILE);
+
+        // then
+        expect(onAction.withArgs('diagnostics-changed')).to.have.been.calledOnceWith('diagnostics-changed', {
+          reports: []
+        });
       });
 
 

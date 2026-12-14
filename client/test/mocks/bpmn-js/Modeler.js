@@ -88,8 +88,13 @@ class Diagnostics {
   }
 
   set(source, reports) {
-    this._reports[ source ] = reports.map(report => ({ ...report, source }));
-    this._modeler._emit('diagnostics.changed', { sources: [ source ] });
+    const sources = typeof source === 'string' ? { [ source ]: reports } : source;
+
+    Object.entries(sources).forEach(([ source, reports ]) => {
+      this._reports[ source ] = reports.map(report => ({ ...report, source }));
+    });
+
+    this._modeler._emit('diagnostics.changed', { sources: Object.keys(sources) });
   }
 
   get() {

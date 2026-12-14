@@ -492,6 +492,7 @@ describe('DeploymentPluginOverlay', function() {
         if (prop === 'getDiagnostics') {
           return () => [
             { source: 'other', severity: 'error', message: 'Other error' },
+            { source: 'lint-rule-errors', severity: 'warning', rule: 'broken-rule', message: 'Failed' },
             { source: 'lint', severity: 'warning', message: 'Lint warning' }
           ];
         }

@@ -122,7 +122,9 @@ function LintingTabItem(props) {
       <span className="linting-tab-item__label">{ reportName }</span>
     </button>
     <div className="linting-tab-item__content">
-      { message }
+      { report.source === 'lint-rule-errors'
+        ? `Rule <${ report.rule }> errored with the following message: ${ message }`
+        : message }
       {
         !isNil(documentationUrl) && (
           <Link
@@ -158,6 +160,10 @@ function LintingTabItem(props) {
 }
 
 function getReportName(report) {
+  if (report.source === 'lint-rule-errors') {
+    return 'Rule error';
+  }
+
   const {
     id,
     name,

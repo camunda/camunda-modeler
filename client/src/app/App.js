@@ -1184,24 +1184,24 @@ export class App extends PureComponent {
    * @param {Object} tab
    * @param {string|Object} contents
    *
-   * @returns {Promise<Object[]|null>} the lint reports, or null if a newer lint of the tab superseded this one
+   * @returns {Promise<{ reports: Object[], ruleErrors: Object[] }|null>} the lint results, or null if superseded
    */
   lintTab = async (tab, contents) => {
     const request = this.lintRequests[ tab.id ] = {};
 
     const linter = await this.getTabLinter(tab);
 
-    let reports = [];
+    let results = { reports: [], ruleErrors: [] };
 
     if (linter) {
       log('linting tab', { tabId: tab.id, path: tab.file?.path });
 
-      reports = await linter.lint(contents);
+      results = await linter.lint(contents);
 
       log('linted tab', { tabId: tab.id });
     }
 
-    return this.lintRequests[ tab.id ] === request ? reports : null;
+    return this.lintRequests[ tab.id ] === request ? results : null;
   };
 
   /**

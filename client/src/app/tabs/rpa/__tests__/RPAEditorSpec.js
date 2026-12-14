@@ -222,7 +222,8 @@ describe('<RPAEditor>', function() {
       // given
       const report = { id: 'Task_1', severity: 'error', message: 'Invalid' };
 
-      const onAction = sinon.stub().callsFake(action => action === 'lint-tab' ? [ report ] : undefined);
+      const onAction = sinon.stub();
+      onAction.withArgs('lint-tab').resolves({ reports: [ report ], ruleErrors: [] });
       const onImportSpy = sinon.spy();
 
       const { instance } = renderEditor(RPA, { onAction, onImport: onImportSpy });

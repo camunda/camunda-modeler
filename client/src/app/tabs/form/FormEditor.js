@@ -536,11 +536,13 @@ export class FormEditor extends CachedComponent {
 
     const { onAction } = this.props;
 
-    const reports = await onAction('lint-tab', { contents });
+    const results = await onAction('lint-tab', { contents });
 
     // a superseded lint yields no reports
-    if (reports) {
-      setDocumentDiagnostics(this, 'lint', reports);
+    if (results) {
+      const { reports, ruleErrors } = results;
+
+      setDocumentDiagnostics(this, { lint: reports, 'lint-rule-errors': ruleErrors });
     }
   };
 

@@ -645,11 +645,13 @@ export class BpmnEditor extends CachedComponent {
 
     const { onAction } = this.props;
 
-    const reports = await onAction('lint-tab', { contents });
+    const results = await onAction('lint-tab', { contents });
 
     // a superseded lint yields no reports
-    if (reports) {
-      modeler.get('diagnostics').set('lint', reports);
+    if (results) {
+      const { reports, ruleErrors } = results;
+
+      modeler.get('diagnostics').set({ lint: reports, 'lint-rule-errors': ruleErrors });
     }
   };
 

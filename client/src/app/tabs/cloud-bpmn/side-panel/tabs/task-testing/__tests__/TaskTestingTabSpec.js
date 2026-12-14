@@ -59,16 +59,23 @@ describe('<TaskTestingTab>', function() {
   });
 
 
-  it('should be ready when task selected', async function() {
+  it('should be ready despite rule failures and non-blocking diagnostics', async function() {
 
     // given
-    renderTab(modeler);
+    renderTab(modeler, {
+      diagnostics: [
+        { source: 'lint-rule-errors', severity: 'warning', rule: 'broken-rule', message: 'Failed' },
+        { source: 'other', severity: 'error', message: 'Other error' },
+        { source: 'lint', severity: 'warning', message: 'Lint warning' }
+      ]
+    });
 
     // when
     await selectElement(modeler, 'Task_1');
 
     // then
-    expect(screen.getByRole('button', { name: 'Execute' })).to.exist;
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Execute' }).disabled).to.be.false);
+    expect(screen.queryByText(LINTING_ERRORS_TITLE)).not.to.exist;
   });
 
 

@@ -4609,7 +4609,7 @@ describe('<App>', function() {
       const reports = await app.lintTab(currentTab);
 
       // then
-      expect(reports).to.eql([]);
+      expect(reports).to.eql({ reports: [], ruleErrors: [] });
     });
 
 
@@ -4624,7 +4624,8 @@ describe('<App>', function() {
       const reports = await app.lintTab(currentTab, 'linting-errors');
 
       // then
-      expect(reports).to.have.length(1);
+      expect(reports.reports).to.have.length(1);
+      expect(reports.ruleErrors).to.be.empty;
     });
 
 
@@ -4639,7 +4640,7 @@ describe('<App>', function() {
       const reports = await app.lintTab(currentTab);
 
       // then
-      expect(reports).to.eql([]);
+      expect(reports).to.eql({ reports: [], ruleErrors: [] });
     });
 
 
@@ -4654,7 +4655,7 @@ describe('<App>', function() {
       const reports = await app.triggerAction('lint-tab', { tab: currentTab, contents: 'linting-errors' });
 
       // then
-      expect(reports).to.have.length(1);
+      expect(reports.reports).to.have.length(1);
     });
 
 
@@ -4673,7 +4674,7 @@ describe('<App>', function() {
 
       // then
       expect(superseded).to.be.null;
-      expect(latest).to.eql([]);
+      expect(latest).to.eql({ reports: [], ruleErrors: [] });
     });
 
 
@@ -4702,7 +4703,7 @@ describe('<App>', function() {
 
       const reports = [
         { id: 'Task_1', source: 'lint', severity: 'error', message: 'Lint' },
-        { source: 'lint', rule: 'foo', severity: 'warning', message: 'Rule failed' },
+        { source: 'lint-rule-errors', rule: 'foo', severity: 'warning', message: 'Rule failed' },
         { id: 'Task_1', source: 'another-source', severity: 'warning', message: 'Other' }
       ];
 

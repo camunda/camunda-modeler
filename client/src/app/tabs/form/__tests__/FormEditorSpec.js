@@ -783,10 +783,12 @@ describe('<FormEditor>', function() {
       const lintReport = { id: 'Field_1', severity: 'error', message: 'Invalid' };
       const versionReport = { name: 'Engine profile', severity: 'warning', message: 'Mismatch' };
 
-      const onAction = sinon.stub().callsFake(action => action === 'lint-tab' ? [ lintReport ] : undefined);
+      const ruleError = { rule: 'broken-rule', severity: 'warning', message: 'Failed' };
+      const onAction = sinon.stub();
+      onAction.withArgs('lint-tab').resolves({ reports: [ lintReport ], ruleErrors: [ ruleError ] });
 
       // when
-      await renderEditor(engineProfileSchema, {
+      const { instance } = await renderEditor(engineProfileSchema, {
         hostDiagnostics: { 'engine-version': [ versionReport ] },
         onAction
       });
@@ -796,9 +798,21 @@ describe('<FormEditor>', function() {
         expect(onAction).to.have.been.calledWith('diagnostics-changed', {
           reports: [
             { ...versionReport, source: 'engine-version' },
-            { ...lintReport, source: 'lint' }
+            { ...lintReport, source: 'lint' },
+            { ...ruleError, source: 'lint-rule-errors' }
           ]
         });
+      });
+
+      // when
+      instance.linting.cancel();
+      onAction.withArgs('lint-tab').resolves({ reports: [], ruleErrors: [] });
+      onAction.resetHistory();
+      await instance.handleLinting();
+
+      // then
+      expect(onAction.withArgs('diagnostics-changed')).to.have.been.calledOnceWith('diagnostics-changed', {
+        reports: [ { ...versionReport, source: 'engine-version' } ]
       });
     });
 

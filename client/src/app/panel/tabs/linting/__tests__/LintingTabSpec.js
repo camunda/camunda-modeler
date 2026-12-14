@@ -75,7 +75,7 @@ describe('<LintingTab>', function() {
   });
 
 
-  it('should render (diagram-level report)', function() {
+  it('should label rule failures with their rule and raw message', function() {
 
     // when
     const { container } = renderLintingTab({
@@ -84,16 +84,16 @@ describe('<LintingTab>', function() {
           message: 'Bar',
           rule: 'bar-rule',
           severity: 'warning',
-          source: 'lint'
+          source: 'lint-rule-errors'
         }
       ]
     });
 
     // then
     expect(container.querySelectorAll('.linting-tab-item__label')).to.have.length(1);
-    expect(container.querySelector('.linting-tab-item__label').textContent).to.equal('bar-rule');
+    expect(container.querySelector('.linting-tab-item__label').textContent).to.equal('Rule error');
     expect(container.querySelectorAll('.linting-tab-item__content')).to.have.length(1);
-    expect(container.querySelector('.linting-tab-item__content').textContent).to.equal('Bar');
+    expect(container.querySelector('.linting-tab-item__content').textContent).to.equal('Rule <bar-rule> errored with the following message: Bar');
   });
 
 

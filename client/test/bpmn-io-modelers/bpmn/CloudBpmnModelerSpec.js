@@ -246,6 +246,35 @@ describe('BpmnModeler', function() {
     });
 
 
+    it('should replace both lint sources atomically and safely show rule errors', async function() {
+
+      // given
+      const modeler = await createModeler({ container: modelerContainer });
+      const diagnostics = modeler.get('diagnostics');
+      const ruleError = { rule: 'broken-rule', message: 'Failed', severity: 'warning' };
+      const snapshots = [];
+
+      modeler.on('diagnostics.changed', () => snapshots.push(diagnostics.get()));
+
+      // when
+      diagnostics.set({ lint: [ report ], 'lint-rule-errors': [ ruleError ] });
+      diagnostics.show(diagnostics.get({ source: 'lint-rule-errors' })[0]);
+
+      // then
+      expect(snapshots).to.eql([ [
+        { ...report, source: 'lint' },
+        { ...ruleError, source: 'lint-rule-errors' }
+      ] ]);
+
+      // when
+      diagnostics.set({ lint: [], 'lint-rule-errors': [] });
+
+      // then
+      expect(snapshots).to.have.length(2);
+      expect(snapshots[1]).to.be.empty;
+    });
+
+
     it('should show lint errors', async function() {
 
       // given
