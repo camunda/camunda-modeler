@@ -18,6 +18,8 @@ import { CredentialEditorController } from '@bpmn-io/credential-editor';
 
 import { createReferencedInstancesSync } from '@camunda/modeler-core/configurations';
 
+import { createConfigurationValidation } from '@camunda/modeler-core/probes';
+
 import '@bpmn-io/credential-editor/assets/credential-editor.css';
 
 import { KeyboardInteractionTrap } from '../../../../shared/ui/trap';
@@ -132,6 +134,7 @@ export default class CredentialManager extends PureComponent {
     }
 
     this.instancesSync?.destroy();
+    this.validation?.destroy();
   }
 
   componentDidUpdate(prevProps) {
@@ -233,6 +236,7 @@ export default class CredentialManager extends PureComponent {
 
     if (this._endpointKey !== undefined && endpointKey !== this._endpointKey) {
       this.instancesSync?.destroy();
+      this.validation?.destroy();
       this.setConfigurationInstancesState(configurationInstances, {
         selectableInstances: [],
         referencedInstances: []
@@ -410,7 +414,8 @@ export default class CredentialManager extends PureComponent {
   }
 
   /**
-   * Create the shared service that keeps referenced instances in sync.
+   * Create the shared services that keep referenced instances in sync and
+   * validate chosen connections against the connected cluster.
    */
   createConfigurationServices() {
     const elementTemplates = this.getService('elementTemplates', false);
@@ -425,8 +430,40 @@ export default class CredentialManager extends PureComponent {
       fetchByName: this.fetchInstanceByName
     });
 
+    this.validation = createConfigurationValidation({
+      modeler: this.props.modeler,
+      probe: this.probe
+    });
+
     return this.instancesSync.initialSync;
   }
+
+  /**
+   * Send a probe to the connected cluster and pass on the raw HTTP response.
+   *
+   * @param {{ probeId: string, input: string }} probe
+   *
+   * @returns {Promise<{ status: number, body?: Object }>}
+   */
+  probe = async ({ probeId, input }) => {
+    const endpoint = await this.getUsableEndpoint();
+
+    if (!endpoint) {
+      throw new Error('No usable connection to Camunda 8.');
+    }
+
+    const result = await this.props.zeebeApi.createProbe({ endpoint }, { probeId, input });
+
+    if (result.success) {
+      return { status: 200, body: result.response };
+    }
+
+    if (!result.status) {
+      throw new Error(result.reason || 'Probe failed.');
+    }
+
+    return { status: result.status, body: result.response };
+  };
 
   /**
    * Fetch a referenced configuration instance from the connected cluster.
@@ -570,8 +607,11 @@ export default class CredentialManager extends PureComponent {
     };
   }
 
-  handleSaved = ({ instance }) => {
-    this.refreshSavedInstance(instance);
+  handleSaved = async ({ instance }) => {
+    await this.refreshSavedInstance(instance);
+
+    // re-check the saved connection against the refreshed instance
+    return this.validation?.check(instance.name);
   };
 
   handleEditorOpenChange = (editorOpen) => {

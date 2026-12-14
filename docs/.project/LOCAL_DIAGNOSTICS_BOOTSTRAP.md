@@ -8,7 +8,7 @@ The client depends on library changes that are not released yet. To try this bra
 |---|---|---|---|
 | `bpmn-js-element-templates@2.44.0` | [bpmn-io/bpmn-js-element-templates#344](https://github.com/bpmn-io/bpmn-js-element-templates/pull/344) | `nikku-configuration-reference-index` | `ae31ef42b57932bb302e86e21b23ff7a94cff1da` |
 | `bpmn-js-diagnostics@0.1.0` (new) | [bpmn-io/bpmn-js-diagnostics#1](https://github.com/bpmn-io/bpmn-js-diagnostics/pull/1) | `nikku-bpmn-js-diagnostics` | `a82873b2db5022a204dd01491305e75ff9e82f0c` |
-| `@camunda/modeler-core@0.1.0` (new, `/configurations` only) | [camunda/modeler-core#2](https://github.com/camunda/modeler-core/pull/2) | `nikku-modeler-core-referenced-instances-sync` | `666f90399490e0fd5600fb5d4faf48623354c1e7` |
+| `@camunda/modeler-core@0.1.0` (new, `/configurations` and `/probes`) | [camunda/modeler-core#1](https://github.com/camunda/modeler-core/pull/1), stacked on [#2](https://github.com/camunda/modeler-core/pull/2) | `nikku-modeler-core-configuration-validation` | `da67b9d2a4b88fd3a613aaada9fa7bfa435f29cc` |
 | `@camunda/linting@4.4.0` (to be released as 5.0.0) | [camunda/linting#193](https://github.com/camunda/linting/pull/193) | `nikku-linting-diagnostics-source` | `142cddf802573635b8b5416ea39b30d528cd7453` |
 
 The commits identify the dependency builds tested with this branch. Later pushes to those branches may require changes here.

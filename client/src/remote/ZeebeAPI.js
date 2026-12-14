@@ -197,6 +197,17 @@ export default class ZeebeAPI {
     });
   }
 
+  createProbe(options, probe) {
+    let { endpoint } = options;
+
+    endpoint = getEndpointForTargetType(endpoint);
+
+    return this._backend.send('zeebe:createProbe', {
+      endpoint,
+      ...probe
+    });
+  }
+
   searchClusterVariables(options, filter, page) {
     let { endpoint } = options;
 

@@ -1527,6 +1527,44 @@ describe('<ZeebeAPI>', function() {
   });
 
 
+  describe('#createProbe', function() {
+
+    it('should send the probe unchanged', async function() {
+
+      // given
+      const answer = { success: true, response: { outcome: 'OK' } };
+      const backend = new MockBackend({ send: sinon.stub().resolves(answer) });
+      const zeebeAPI = new ZeebeAPI(backend);
+
+      const endpoint = {
+        targetType: TARGET_TYPES.SELF_HOSTED,
+        authType: AUTH_TYPES.NONE,
+        contactPoint: 'http://localhost:8080'
+      };
+      const probe = {
+        probeId: 'validate-configuration/io.camunda:test:1',
+        input: '=camunda.vars.env.TEST'
+      };
+
+      // when
+      const result = await zeebeAPI.createProbe({ endpoint }, probe);
+
+      // then
+      expect(result).to.equal(answer);
+      expect(backend.send).to.have.been.calledWith('zeebe:createProbe', {
+        endpoint: {
+          type: TARGET_TYPES.SELF_HOSTED,
+          authType: AUTH_TYPES.NONE,
+          url: endpoint.contactPoint,
+          tenantId: undefined
+        },
+        ...probe
+      });
+    });
+
+  });
+
+
   describe('#searchClusterVariables', function() {
 
     it('should search cluster variables', function() {
