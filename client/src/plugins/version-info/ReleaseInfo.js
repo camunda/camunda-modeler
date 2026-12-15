@@ -47,16 +47,16 @@ export function ReleaseInfo(props) {
     <div className={ css.ReleaseInfo }>
       <ul className="dashed">
         <li>
-          <h4>New start page</h4>
-          Create diagrams, reopen recent files, check your local Camunda setup, or start from an AI agent blueprint.
+          <h4>Smoother element template updates</h4>
+          The update dialog now lets you review what a new template version changes before you apply it. The Change action is also available for outdated and deprecated templates.
         </li>
         <li>
-          <h4>More flexible FEEL editing</h4>
-          Resize FEEL and text popup editors, retain their size and position, and save FEEL edits without closing the popup.
+          <h4>Unsupported Camunda 8 versions hidden</h4>
+          Camunda 8 versions below 8.8 are now hidden by default. To list them, check “Show unsupported versions” in the version selection popover.
         </li>
         <li>
-          <h4>Form editor plug-ins</h4>
-          Extend the form editor with plug-ins, including custom form fields.
+          <h4>Bug fixes and more</h4>
+          As always, this release incorporates bug fixes and additional minor improvements.
         </li>
       </ul>
     </div>
