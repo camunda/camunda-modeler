@@ -1258,6 +1258,100 @@ describe('cloud-bpmn - <BpmnEditor>', function() {
       expect(showErrorSpy).to.have.been.calledWithMatch(lintError);
     });
 
+
+    it('should re-resolve and execute the selected command, then navigate', async function() {
+
+      // given
+      const { instance } = await renderEditor(diagramXML);
+      const report = { id: 'Task_1' };
+      const commands = [ { cmd: 'example', context: {} } ];
+      const resolver = sinon.stub(instance, 'resolveLintActions').returns([
+        { id: 'template-migrate', type: 'command', apply: () => commands }
+      ]);
+      const modeler = instance.getModeler();
+      const execute = spy(modeler.get('commandStack'), 'execute');
+      const showError = spy(modeler.get('linting'), 'showError');
+
+      // when
+      instance.triggerAction('applyLintAction', { report, actionId: 'template-migrate' });
+
+      // then
+      expect(resolver).to.have.been.calledOnceWithExactly(report);
+      expect(execute).to.have.been.calledOnceWithExactly('properties-panel.multi-command-executor', commands);
+      expect(showError).to.have.been.calledOnceWithExactly(report);
+    });
+
+
+    it('should not execute a stale action after the available action changes', async function() {
+
+      // given
+      const { instance } = await renderEditor(diagramXML);
+      const report = { id: 'Task_1' };
+      sinon.stub(instance, 'resolveLintActions').returns([ { id: 'template-update' } ]);
+      const execute = spy(instance.getModeler().get('commandStack'), 'execute');
+
+      // when
+      instance.triggerAction('applyLintAction', { report, actionId: 'template-migrate' });
+
+      // then
+      expect(execute).not.to.have.been.called;
+    });
+
+
+    it('should dispatch a resolved review event with its live context', async function() {
+
+      // given
+      const { instance } = await renderEditor(diagramXML);
+      const report = { id: 'Task_1' };
+      const context = { element: {}, newTemplate: {}, oldTemplate: {}, changes: [] };
+      sinon.stub(instance, 'resolveLintActions').returns([
+        { id: 'template-review', type: 'event', event: 'elementTemplates.reviewChanges', context }
+      ]);
+      const fire = spy(instance.getModeler().get('eventBus'), 'fire');
+
+      // when
+      instance.triggerAction('applyLintAction', { report, actionId: 'template-review' });
+
+      // then
+      expect(fire).to.have.been.calledOnceWithExactly('elementTemplates.reviewChanges', context);
+    });
+
+  });
+
+
+  describe('#resolveLintActions', function() {
+
+    it('should resolve the live migration and respect edit permissions', async function() {
+
+      // given
+      const { instance } = await renderEditor(diagramXML);
+      const modeler = instance.getModeler();
+      const element = { id: 'Task_1' };
+      const template = { id: 'new-template', name: 'New template' };
+      const allowed = sinon.stub().returns(true);
+      sinon.stub(modeler.get('elementRegistry'), 'get').returns(element);
+      modeler.modules.rules = { allowed };
+      modeler.modules.elementTemplates = {
+        get: () => ({ id: 'old-template' }),
+        getUpdate: () => ({ type: 'migration', template }),
+        getUpdateDetails: () => ({ message: 'Migration available', changes: [] })
+      };
+      const report = { id: 'Task_1', rule: 'element-templates/update' };
+
+      // when
+      const actions = instance.resolveLintActions(report);
+
+      // then
+      expect(actions.map(({ id }) => id)).to.eql([ 'template-migrate' ]);
+      expect(actions[0].tooltip).to.equal('Migration available');
+
+      // when editing is denied
+      allowed.returns(false);
+
+      // then
+      expect(instance.resolveLintActions(report)).to.eql([]);
+    });
+
   });
 
 

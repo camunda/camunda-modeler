@@ -137,7 +137,7 @@ test.describe('template update autofix', function() {
     await expect(app.page.locator('.side-panel')).not.toHaveClass(/\bopen\b/);
 
     // when
-    await finding.getByRole('button', { name: 'Update', exact: true }).click();
+    await finding.getByRole('button', { name: 'Update element template', exact: true }).click();
 
     // then
     await expect(editor.element('ServiceTask_1')).toHaveClass(/\bselected\b/);
@@ -165,7 +165,7 @@ test.describe('template update autofix', function() {
     await problemsPanel.open();
 
     const update = problemsPanel.items().filter({ hasText: 'Element has updated template available.' })
-      .getByRole('button', { name: 'Update', exact: true });
+      .getByRole('button', { name: 'Update element template', exact: true });
 
     await update.focus();
     await app.page.evaluate(() => {

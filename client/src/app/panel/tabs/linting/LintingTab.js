@@ -117,11 +117,14 @@ function LintingTabItem(props) {
 
   const documentationUrl = meta?.documentation?.url;
   const reportName = getReportName(report);
-  const action = report.action || (rule === 'element-templates/update' ? {
-    label: 'Update',
-    handler: 'applyLintFix',
-    options: report
-  } : null);
+  const actions = [
+    ...(report.action ? [ report.action ] : []),
+    ...(report.actions || []).map(action => ({
+      ...action,
+      handler: 'applyLintAction',
+      options: { report, actionId: action.id }
+    }))
+  ];
 
   return <div
     onClick={ onClick }
@@ -151,10 +154,12 @@ function LintingTabItem(props) {
         )
       }
       {
-        action && (
-          <Link asChild>
+        actions.map((action, index) => (
+          <Link asChild key={ action.id || index }>
             <button
               type="button"
+              aria-label={ action.ariaLabel }
+              title={ action.tooltip }
               onClick={ (event) => {
                 event.preventDefault();
                 stopPropagation(event);
@@ -164,7 +169,7 @@ function LintingTabItem(props) {
               { action.label }
             </button>
           </Link>
-        )
+        ))
       }
     </div>
   </div>;
