@@ -185,12 +185,54 @@ test.describe('template update autofix', function() {
     expect(await app.page.evaluate(() => globalThis.propertiesPanelFocusEvents)).toEqual([]);
   });
 
+
+  test('should offer migration and review together, and undo the migration', async function({ launch, tmp }) {
+
+    // given
+    const { app, file } = await launchWithOutdatedTemplate(launch, tmp, { migration: true });
+    const { bpmnEditor: editor, problemsPanel } = new Modeler(app);
+
+    await editor.canvas().waitFor();
+    await problemsPanel.open();
+
+    const finding = problemsPanel.items().filter({ hasText: 'Element has updated template available.' });
+    const migrate = finding.getByRole('button', { name: 'Migrate element template', exact: true });
+    const review = finding.getByRole('button', { name: 'Review template changes', exact: true });
+
+    await expect(migrate).toBeVisible();
+    await expect(review).toBeVisible();
+    await expect(finding.getByRole('button', { name: 'Update element template', exact: true })).toHaveCount(0);
+
+    // when
+    await review.click();
+    const dialog = app.page.getByRole('dialog', { name: 'Migrate from Update E2E to Migration E2E' });
+    await expect(dialog).toContainText('Migrate the task type.');
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(review).toBeFocused();
+    await expect(finding).toHaveCount(1);
+
+    await review.click();
+    await dialog.getByRole('button', { name: 'Migrate' }).click();
+
+    // then
+    await expect(finding).toHaveCount(0);
+    await app.shortcut('CommandOrControl+S');
+    await expectFileContains(file, 'zeebe:modelerTemplate="io.camunda.examples.MigrationE2E"');
+    await expectFileContains(file, 'type="io.camunda:e2e:3"');
+
+    await editor.undo();
+    await app.shortcut('CommandOrControl+S');
+    await expectFileContains(file, 'zeebe:modelerTemplate="io.camunda.examples.CredentialsE2E"');
+    await expectFileContains(file, 'type="io.camunda:e2e:1"');
+    await expect(finding).toHaveCount(1);
+  });
+
 });
 
 
 // helpers //////////
 
-async function launchWithOutdatedTemplate(launch, tmp) {
+async function launchWithOutdatedTemplate(launch, tmp, { migration = false } = {}) {
   const templatesDir = path.join(tmp, '.camunda', 'element-templates');
   const templates = [ 1, 2 ].map(version => ({
     $schema: 'https://unpkg.com/@camunda/zeebe-element-templates-json-schema/resources/schema.json',
@@ -205,6 +247,24 @@ async function launchWithOutdatedTemplate(launch, tmp) {
       binding: { type: 'zeebe:taskDefinition', property: 'type' }
     } ]
   }));
+
+  if (migration) {
+    templates.push({
+      ...templates[0],
+      id: 'io.camunda.examples.MigrationE2E',
+      name: 'Migration E2E',
+      properties: [ {
+        type: 'Hidden',
+        value: 'io.camunda:e2e:3',
+        binding: { type: 'zeebe:taskDefinition', property: 'type' }
+      } ],
+      updatePaths: [ {
+        templateId: 'io.camunda.examples.CredentialsE2E',
+        message: 'Migration available',
+        changes: 'Migrate the task type.'
+      } ]
+    });
+  }
 
   await fs.mkdir(templatesDir, { recursive: true });
   await fs.writeFile(path.join(templatesDir, 'update.json'), JSON.stringify(templates));
