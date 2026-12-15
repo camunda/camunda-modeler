@@ -16,6 +16,7 @@ const { test, expect } = require('../harness/test');
 const { readFile, expectFileExists, expectFileContains } = require('../harness/files');
 
 const Modeler = require('../pages/Modeler');
+const { startFakeRpaWorker, stoppedRpaWorkerUrl } = require('../harness/rpa-worker');
 
 test.describe('RPA modeling (Camunda 8)', function() {
 
@@ -120,17 +121,13 @@ test.describe('RPA modeling (Camunda 8)', function() {
 
   test('should expose the worker status and test-script controls', async function({ launch }) {
 
-    // given a new RPA script (no worker running)
+    // given a new RPA script
     const app = await launch({});
 
-    const editor = new Modeler(app).rpaEditor;
+    const editor = await createRpaScript(app);
 
-    await app.page.waitForSelector('.tabs');
-    await app.menu('RPA script (Camunda 8)');
-    await editor.waitForLoad();
-
-    // then the status bar shows the (disconnected) worker status and the test button
-    await expect(editor.workerStatusButton()).toContainText('not connected');
+    // then the status bar shows the worker status and the test button
+    await expect(editor.workerStatusButton()).toBeVisible();
     await expect(editor.testButton()).toBeVisible();
 
     // when clicking the worker status, the configuration dialog opens
@@ -139,6 +136,108 @@ test.describe('RPA modeling (Camunda 8)', function() {
 
       await expect(editor.workerStatusButton()).toHaveClass(/btn--active/);
     });
+  });
+
+
+  test.describe('RPA worker status', function() {
+
+    test('should report a worker that is not running', async function({ launch }) {
+
+      // given
+      const app = await launch({});
+
+      const editor = await createRpaScript(app);
+
+      const baseUrl = await stoppedRpaWorkerUrl();
+
+      // when
+      await app.step('point to a worker that is not running', async () => {
+        await editor.workerStatusButton().click();
+
+        await editor.configureWorker({ baseUrl });
+      });
+
+      // then
+      await expect(editor.workerStatusButton()).toContainText('RPA worker not connected');
+    });
+
+
+    test('should ask to upgrade a worker without the authentication endpoint', async function({ launch }) {
+
+      // given
+      const worker = await startFakeRpaWorker({ outdated: true });
+
+      try {
+        const app = await launch({});
+
+        const editor = await createRpaScript(app);
+
+        // when
+        await app.step('point to a worker that answers 404 on api/authentication, as workers before 1.3.3 do', async () => {
+          await editor.workerStatusButton().click();
+
+          await editor.configureWorker({ baseUrl: worker.baseUrl });
+        });
+
+        // then
+        await expect(editor.workerStatusButton()).toContainText('Upgrade RPA worker to 1.3.3 or later');
+      } finally {
+        await worker.close();
+      }
+    });
+
+
+    test('should guide through the API token setup', async function({ launch }) {
+
+      // given
+      const worker = await startFakeRpaWorker({ apiToken: 'e2e-test-token' });
+      let workerStopped = false;
+
+      try {
+        const app = await launch({});
+
+        const editor = await createRpaScript(app);
+
+        // when
+        await app.step('point to a worker that requires an API token', async () => {
+          await editor.workerStatusButton().click();
+
+          await editor.configureWorker({ baseUrl: worker.baseUrl });
+        });
+
+        // then
+        await expect(editor.workerStatusButton()).toContainText('RPA worker API token required');
+        await expect(app.page.getByText('Enter the token configured as camunda.rpa.api.token on your RPA worker. This is not your Camunda cluster secret.')).toBeVisible();
+
+        // when
+        await app.step('enter a wrong API token', async () => {
+          await editor.configureWorker({ apiToken: 'wrong-token' });
+        });
+
+        // then
+        await expect(editor.workerStatusButton()).toContainText('RPA worker API token rejected');
+
+        // when
+        await app.step('enter the API token configured on the worker', async () => {
+          await editor.configureWorker({ apiToken: 'e2e-test-token' });
+        });
+
+        // then
+        await expect(editor.workerStatusButton()).toContainText('RPA worker connected');
+
+        // when
+        await worker.close();
+        workerStopped = true;
+
+        // then
+        await expect(editor.workerStatusButton()).toContainText('RPA worker not connected');
+      } finally {
+        if (!workerStopped) {
+          await worker.close();
+        }
+      }
+    });
+
   });
 
 
@@ -213,3 +312,19 @@ test.describe('RPA modeling (Camunda 8)', function() {
   });
 
 });
+
+
+/**
+ * @param {import('../harness/electron-app').ElectronApp} app
+ *
+ * @return {Promise<import('../pages/RpaEditorPage')>}
+ */
+async function createRpaScript(app) {
+  const editor = new Modeler(app).rpaEditor;
+
+  await app.page.waitForSelector('.tabs');
+  await app.menu('RPA script (Camunda 8)');
+  await editor.waitForLoad();
+
+  return editor;
+}
