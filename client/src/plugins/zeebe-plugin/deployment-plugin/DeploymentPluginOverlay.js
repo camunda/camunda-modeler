@@ -78,10 +78,10 @@ export default function DeploymentPluginOverlay(props) {
     emit
   } = props;
 
-  const getLintingState = _getFromApp && _getFromApp('getLintingState');
+  const getDiagnostics = _getFromApp && _getFromApp('getDiagnostics');
 
-  const hasLintErrors = getLintingState && activeTab
-    ? getLintingState(activeTab).some(({ category }) => category === 'error')
+  const hasLintErrors = getDiagnostics && activeTab
+    ? getDiagnostics(activeTab).some(({ source, severity }) => source === 'lint' && severity === 'error')
     : false;
 
   const [ isSubmitting, setIsSubmitting ] = React.useState(false);

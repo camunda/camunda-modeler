@@ -71,6 +71,8 @@ import { EngineProfile, toSemver } from '../EngineProfile';
 
 import EngineProfileHelper from '../EngineProfileHelper';
 
+import { applyHostDiagnostics } from '../documentDiagnostics';
+
 import { ENGINES } from '../../../util/Engines';
 
 import { GridBehavior } from '../util/grid';
@@ -137,6 +139,8 @@ export class DmnEditor extends CachedComponent {
   }
 
   componentDidMount() {
+    applyHostDiagnostics(this);
+
     this._isMounted = true;
 
     const modeler = this.getModeler();
@@ -176,6 +180,10 @@ export class DmnEditor extends CachedComponent {
   }
 
   componentDidUpdate(prevProps, prevState) {
+    if (prevProps.hostDiagnostics !== this.props.hostDiagnostics) {
+      applyHostDiagnostics(this);
+    }
+
     this.checkImport(prevProps);
 
     if (prevState?.importing && !this.state.importing) {
@@ -1094,6 +1102,7 @@ export class DmnEditor extends CachedComponent {
       __destroy: () => {
         modeler.destroy();
       },
+      diagnostics: {},
       dirty: false,
       lastXML: null,
       modeler,

@@ -777,6 +777,87 @@ describe('<FormEditor>', function() {
 
   describe('linting', function() {
 
+    it('should publish lint and host diagnostics', async function() {
+
+      // given
+      const lintReport = { id: 'Field_1', severity: 'error', message: 'Invalid' };
+      const versionReport = { name: 'Engine profile', severity: 'warning', message: 'Mismatch' };
+
+      const ruleError = { rule: 'broken-rule', severity: 'warning', message: 'Failed' };
+      const onAction = sinon.stub();
+      onAction.withArgs('lint-tab').resolves({ reports: [ lintReport ], ruleErrors: [ ruleError ] });
+
+      // when
+      const { instance } = await renderEditor(engineProfileSchema, {
+        hostDiagnostics: { 'engine-version': [ versionReport ] },
+        onAction
+      });
+
+      // then
+      await waitFor(() => {
+        expect(onAction).to.have.been.calledWith('diagnostics-changed', {
+          reports: [
+            { ...versionReport, source: 'engine-version' },
+            { ...lintReport, source: 'lint' },
+            { ...ruleError, source: 'lint-rule-errors' }
+          ]
+        });
+      });
+
+      // when
+      instance.linting.cancel();
+      onAction.withArgs('lint-tab').resolves({ reports: [], ruleErrors: [] });
+      onAction.resetHistory();
+      await instance.handleLinting();
+
+      // then
+      expect(onAction.withArgs('diagnostics-changed')).to.have.been.calledOnceWith('diagnostics-changed', {
+        reports: [ { ...versionReport, source: 'engine-version' } ]
+      });
+    });
+
+
+    it('should ignore superseded lint', async function() {
+
+      // given
+      const onAction = sinon.stub().returns(null);
+
+      // when
+      await renderEditor(engineProfileSchema, { onAction });
+
+      // then
+      await waitFor(() => expect(onAction).to.have.been.calledWith('lint-tab'));
+
+      expect(onAction).not.to.have.been.calledWith('diagnostics-changed');
+    });
+
+
+    it('should not select diagram-level report', async function() {
+
+      // given
+      const triggerSpy = spy();
+
+      const cache = new Cache();
+
+      cache.add('editor', {
+        cached: {
+          form: new FormPlaygroundMock({
+            modules: {
+              editorActions: { isRegistered: () => false, trigger: triggerSpy }
+            }
+          })
+        }
+      });
+
+      const { instance } = await renderEditor(schema, { cache });
+
+      // when
+      instance.triggerAction('showLintError', { rule: 'foo', message: 'Rule failed' });
+
+      // then
+      expect(triggerSpy).not.to.have.been.called;
+    });
+
     describe('behavior', function() {
 
       it('should lint on import (engine profile)', async function() {
@@ -1529,6 +1610,7 @@ async function renderEditor(schema, options = {}) {
     cache = new Cache(),
     getConfig = noop,
     getPlugins = () => [],
+    hostDiagnostics,
     id = 'editor',
     layout = {},
     onAction = noop,
@@ -1562,6 +1644,7 @@ async function renderEditor(schema, options = {}) {
           cache={ cache }
           getConfig={ getConfig }
           getPlugins={ getPlugins }
+          hostDiagnostics={ hostDiagnostics }
           id={ id }
           layout={ layout }
           onAction={ onAction }

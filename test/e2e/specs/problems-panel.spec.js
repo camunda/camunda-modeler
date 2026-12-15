@@ -34,6 +34,34 @@ test.describe('problems panel (linting)', function() {
   });
 
 
+  test('should mark Camunda 8 lint errors on the canvas while the panel is open', async function({ launch, tmp }) {
+
+    // given a C8 service task with no task definition
+    const app = await launch({ openFile: await copyFixture('service-task.bpmn', tmp) });
+
+    const problems = new Modeler(app).problemsPanel;
+
+    await app.page.waitForSelector('.djs-container');
+
+    const markers = app.page.locator('.djs-overlay .bjs-diagnostics-marker-error');
+
+    // assume
+    await expect(markers).toHaveCount(0);
+
+    // when opening the problems panel
+    await problems.open();
+
+    // then the offending element carries an error marker
+    await expect(markers.first()).toBeVisible();
+
+    // when focusing the problem
+    await problems.focusItem('Task definition type');
+
+    // then the properties panel shows the error on its entry
+    await expect(app.page.locator('.bio-properties-panel-error').first()).toHaveText('Type must be defined.');
+  });
+
+
   test('should report missing History Time To Live for a Camunda 7 diagram', async function({ launch, tmp }) {
 
     // given a C7 executable process without historyTimeToLive

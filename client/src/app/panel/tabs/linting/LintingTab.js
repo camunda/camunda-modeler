@@ -16,7 +16,7 @@ import { isNil } from 'min-dash';
 
 import { Link, StatusIcon } from '@camunda/design-system';
 
-import { ExternalLink, XCircle } from '@camunda/design-system/icons';
+import { ExternalLink } from '@camunda/design-system/icons';
 
 import { Fill } from '../../../slot-fill';
 
@@ -24,16 +24,22 @@ import LintingStatusBarItem from './LintingStatusBarItem';
 
 import * as css from './LintingTab.css';
 
+const SEVERITY_ORDER = {
+  error: 0,
+  warning: 1,
+  info: 2
+};
+
 const STATUS_ICON_VARIANTS = {
   error: 'danger',
-  warn: 'warning',
+  warning: 'warning',
   info: 'info'
 };
 
 export default function LintingTab(props) {
   const {
     layout = {},
-    linting: reports,
+    diagnostics: reports,
     onAction
   } = props;
 
@@ -83,7 +89,7 @@ export default function LintingTab(props) {
     </Fill>
     <LintingStatusBarItem
       layout={ layout }
-      linting={ reports }
+      diagnostics={ reports }
       onToggle={ onToggle } />
   </>;
 }
@@ -96,41 +102,29 @@ function LintingTabItem(props) {
   } = props;
 
   const {
-    category,
-    meta,
+    documentation,
     message,
-    rule
+    severity
   } = report;
 
-  if (isRuleError(report)) {
-    return <div
-      className={ classnames(css.LintingTabItem, 'linting-tab-item', 'linting-tab-item--rule-error') }>
-      <div className="linting-tab-item__header">
-        <XCircle className="linting-tab-item__icon" aria-hidden="true" />
-        <span className="linting-tab-item__label">Rule error</span>
-      </div>
-      <div className="linting-tab-item__content">
-        { `Rule <${ rule }> errored with the following message: ${ message }` }
-      </div>
-    </div>;
-  }
-
-  const documentationUrl = meta?.documentation?.url;
+  const documentationUrl = documentation?.url;
   const reportName = getReportName(report);
 
   return <div
     onClick={ onClick }
     className={ classnames(css.LintingTabItem, 'linting-tab-item', {
-      'linting-tab-item--error': category === 'error',
-      'linting-tab-item--warning': category === 'warn',
-      'linting-tab-item--info': category === 'info'
+      'linting-tab-item--error': severity === 'error',
+      'linting-tab-item--warning': severity === 'warning',
+      'linting-tab-item--info': severity === 'info'
     }) }>
     <button className="linting-tab-item__header" onClick={ onClick }>
-      { STATUS_ICON_VARIANTS[ category ] && <StatusIcon variant={ STATUS_ICON_VARIANTS[ category ] } /> }
+      { STATUS_ICON_VARIANTS[ severity ] && <StatusIcon variant={ STATUS_ICON_VARIANTS[ severity ] } /> }
       <span className="linting-tab-item__label">{ reportName }</span>
     </button>
     <div className="linting-tab-item__content">
-      { message }
+      { report.source === 'lint-rule-errors'
+        ? `Rule <${ report.rule }> errored with the following message: ${ message }`
+        : message }
       {
         !isNil(documentationUrl) && (
           <Link
@@ -166,23 +160,28 @@ function LintingTabItem(props) {
 }
 
 function getReportName(report) {
+  if (report.source === 'lint-rule-errors') {
+    return 'Rule error';
+  }
+
   const {
     id,
     name,
+    rule
   } = report;
 
-  return name || id || '';
+  // diagram-level reports, e.g. a rule that failed to run, have no element
+  return name || id || rule || '';
 }
 
 /**
  * Sort reports by:
  *
- * 1. rule success or error
- * 2. category
- *   2.1 error
- *   2.2 warning
- *   2.3 info
- * 3. name or ID
+ * 1. severity
+ *   1.1 error
+ *   1.2 warning
+ *   1.3 info
+ * 2. name or ID
  *
  * @param {Object[]} reports
  *
@@ -190,38 +189,10 @@ function getReportName(report) {
  */
 function sortReports(reports) {
   return [ ...reports ].sort((a, b) => {
-    if (isRuleError(a)) {
-      return 1;
-    } else if (isRuleError(b)) {
-      return -1;
-    }
+    const severityOrder = SEVERITY_ORDER[ a.severity ] - SEVERITY_ORDER[ b.severity ];
 
-    if (a.category === b.category) {
-      a = getReportName(a).toLowerCase(),
-      b = getReportName(b).toLowerCase();
-
-      if (a === b) {
-        return 0;
-      } else if (a < b) {
-        return -1;
-      } else {
-        return 1;
-      }
-
-    } else if (a.category === 'error') {
-      return -1;
-    } else if (a.category === 'warning') {
-      return -1;
-    } else if (b.category === 'error') {
-      return 1;
-    } else if (b.category === 'warning') {
-      return 1;
-    }
+    return severityOrder || getReportName(a).toLowerCase().localeCompare(getReportName(b).toLowerCase());
   });
-}
-
-function isRuleError(report) {
-  return report.category === 'rule-error';
 }
 
 function stopPropagation(event) {

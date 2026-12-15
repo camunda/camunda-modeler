@@ -89,6 +89,8 @@ import { getCloudTemplates } from '../../../util/elementTemplates';
 
 import CredentialManager from './credential-manager/CredentialManager';
 
+import getNamedDiagnostics from '../bpmn-shared/util/getNamedDiagnostics';
+
 const EXPORT_AS = [ 'png', 'jpeg', 'svg' ];
 
 export const DEFAULT_ENGINE_PROFILE = {
@@ -199,6 +201,11 @@ export class BpmnEditor extends CachedComponent {
 
     this.checkImport();
 
+    this.applyHostDiagnostics();
+
+    // diagnostics may have changed while the tab was hidden
+    this.handleDiagnosticsChanged();
+
     this.linting.resume();
   }
 
@@ -220,19 +227,32 @@ export class BpmnEditor extends CachedComponent {
     propertiesPanel.detach();
   }
 
-  componentDidUpdate(prevProps) {
+  /**
+   * Apply the diagnostics the app produces for this tab, by source.
+   */
+  applyHostDiagnostics() {
+    const { lastXML } = this.getCached();
+
+    if (!lastXML || this.state.importing) {
+      return;
+    }
+
+    const diagnostics = this.getModeler().get('diagnostics');
+
+    Object.entries(this.props.hostDiagnostics || {}).forEach(([ source, reports ]) => {
+      diagnostics.set(source, reports);
+    });
+  }
+
+  componentDidUpdate(prevProps, prevState) {
     this.checkImport(prevProps);
 
     if (isCacheStateChanged(prevProps, this.props)) {
       this.handleChanged();
     }
 
-    if (prevProps.linting !== this.props.linting) {
-      const { lastXML } = this.getCached();
-
-      if (lastXML && !this.state.importing) {
-        this.getModeler().get('linting').setErrors(this.props.linting || []);
-      }
+    if (prevProps.hostDiagnostics !== this.props.hostDiagnostics || (prevState?.importing && !this.state.importing)) {
+      this.applyHostDiagnostics();
     }
 
     if (prevProps.file?.path !== this.props.file?.path) {
@@ -245,19 +265,13 @@ export class BpmnEditor extends CachedComponent {
 
     const { panel = {} } = layout;
 
-    // only toggle linting once the diagram is imported; activating or
-    // deactivating while (re-)importing would access the not yet imported
-    // root element and crash (cf. #6049)
+    // show markers only while the problems panel is open; toggle them once
+    // the diagram is imported, as toggling while (re-)importing would access
+    // the not yet imported root element and crash (cf. #6049)
     const { lastXML } = this.getCached();
 
     if (lastXML && !this.state.importing && !this.isImportNeeded(prevProps)) {
-      const linting = this.getModeler().get('linting');
-
-      if (panel.open && panel.tab === 'linting') {
-        linting.activate();
-      } else {
-        linting.deactivate();
-      }
+      this.getModeler().get('diagnosticsCanvasMarkers').toggle(!!(panel.open && panel.tab === 'linting'));
     }
 
     if (isPropertiesPanelLayoutChanged(prevProps, this.props)) {
@@ -296,6 +310,7 @@ export class BpmnEditor extends CachedComponent {
     modeler[fn]('elementTemplates.errors', this.handleElementTemplateErrors);
 
     modeler[fn]('elementTemplates.changed', this.handleElementTemplatesChanged);
+    modeler[fn]('diagnostics.changed', this.handleDiagnosticsChanged);
 
     modeler[fn]('error', 1500, this.handleError);
 
@@ -495,6 +510,12 @@ export class BpmnEditor extends CachedComponent {
     onError(error);
   };
 
+  handleDiagnosticsChanged = () => {
+    this.props.onAction('diagnostics-changed', {
+      reports: getNamedDiagnostics(this.getModeler())
+    });
+  };
+
   handleImport = async (error, warnings) => {
     const {
       isNew,
@@ -666,7 +687,7 @@ export class BpmnEditor extends CachedComponent {
     }
   };
 
-  handleLinting = (engineProfileOverride) => {
+  handleLinting = async (engineProfileOverride) => {
     const {
       engineProfile: cachedEngineProfile,
       modeler
@@ -682,11 +703,14 @@ export class BpmnEditor extends CachedComponent {
 
     const { onAction } = this.props;
 
-    onAction('lint-tab', { contents });
-  };
+    const results = await onAction('lint-tab', { contents });
 
-  isLintingActive = () => {
-    return this.getModeler().get('linting').isActive();
+    // a superseded lint yields no reports
+    if (results) {
+      const { reports, ruleErrors } = results;
+
+      modeler.get('diagnostics').set({ lint: reports, 'lint-rule-errors': ruleErrors });
+    }
   };
 
   isDirty() {
@@ -912,9 +936,7 @@ export class BpmnEditor extends CachedComponent {
     }
 
     if (action === 'showLintError') {
-      this.getModeler().get('linting').showError(context);
-
-      return;
+      return this.getModeler().get('diagnostics').show(context);
     }
 
     if (action === 'set-engine-profile') {
@@ -1024,7 +1046,7 @@ export class BpmnEditor extends CachedComponent {
       deployment,
       file,
       layout,
-      linting,
+      diagnostics,
       onAction,
       startInstance,
       tabId,
@@ -1097,7 +1119,7 @@ export class BpmnEditor extends CachedComponent {
                       tabId={ tabId }
                       injector={ injector }
                       layout={ layout }
-                      linting={ linting }
+                      diagnostics={ diagnostics }
                       onAction={ onAction }
                       startInstance={ startInstance }
                       zeebeApi={ zeebeApi }
@@ -1132,7 +1154,7 @@ export class BpmnEditor extends CachedComponent {
         }
 
         <CredentialManager
-          injector={ injector }
+          modeler={ this.getModeler() }
           zeebeApi={ zeebeApi }
           deployment={ deployment }
           file={ file }
@@ -1191,8 +1213,10 @@ export class BpmnEditor extends CachedComponent {
       ...options,
       position: 'absolute',
       changeTemplateCommand: 'propertiesPanel.zeebe.changeTemplate',
-      linting: {
-        active: layout.panel && layout.panel.open && layout.panel.tab === 'linting'
+      diagnosticsCanvasMarkers: {
+
+        // markers show while the problems panel is open, see #componentDidUpdate
+        visible: false
       },
       propertiesPanel: {
         feelTooltipContainer: '.editor',

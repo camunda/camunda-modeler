@@ -364,8 +364,8 @@ export class MultiSheetTab extends CachedComponent {
       });
     }
 
-    if (action === 'element-templates-changed') {
-      return onAction('element-templates-changed', {
+    if (action === 'element-templates-changed' || action === 'diagnostics-changed') {
+      return onAction(action, {
         ...options,
         tab
       });
@@ -427,7 +427,8 @@ export class MultiSheetTab extends CachedComponent {
             setConfig={ this.props.setConfig }
             getPlugins={ this.props.getPlugins }
             onWarning={ this.handleWarning }
-            linting={ this.props.linting }
+            hostDiagnostics={ this.props.hostDiagnostics }
+            diagnostics={ this.props.diagnostics }
             settings={ this.props.settings }
             backend={ this.props.backend }
             config={ this.props.config }

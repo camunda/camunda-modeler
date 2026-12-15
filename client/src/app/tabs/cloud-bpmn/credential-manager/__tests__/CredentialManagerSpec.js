@@ -178,7 +178,7 @@ describe('<CredentialManager>', function() {
   });
 
 
-  it('should not query credentials without Configuration properties', async function() {
+  it('should check credential support without Configuration properties', async function() {
 
     // given
     const elementRegistry = { getAll: () => [] };
@@ -188,16 +188,44 @@ describe('<CredentialManager>', function() {
     // then
     await waitFor(() => {
       expect(configurationInstances.setState).to.have.been.calledWithMatch({
-        available: false,
-        loading: false,
+        available: true,
         error: false,
-        selectableInstances: [],
-        referencedInstances: []
+        selectableInstances: []
       });
     });
 
-    expect(zeebeApi.getAuthorizations).not.to.have.been.called;
-    expect(zeebeApi.searchClusterVariables).not.to.have.been.called;
+    expect(zeebeApi.searchClusterVariables).to.have.been.calledOnceWith(
+      sinon.match.any,
+      { metadata: { kind: { '$eq': 'CREDENTIAL' } } },
+      { limit: 1 }
+    );
+  });
+
+
+  it('should show the upgrade notice for clusters without credentials', async function() {
+
+    // given
+    const references = [ { name: 'CRED_A' } ];
+    const elementTemplates = createElementTemplates(() => null);
+    elementTemplates.getConfigurationReferences = () => references;
+    const zeebeApi = createZeebeApi({
+      searchClusterVariables: sinon.stub().resolves({ success: false, status: 404 })
+    });
+    const { configurationInstances, eventBus } = renderManager({ elementTemplates, zeebeApi });
+
+    await waitFor(() => {
+      expect(unavailableCall(configurationInstances).unavailableMessage).to.match(/8\.10 or later/);
+    });
+
+    // when
+    references.push({ name: 'CRED_B' });
+    eventBus.fire('configurationReferences.changed', { added: [ 'CRED_B' ], removed: [] });
+
+    // then
+    await new Promise(resolve => setTimeout(resolve, 50));
+
+    expect(zeebeApi.getClusterVariable).not.to.have.been.called;
+    expect(configurationInstances.isAvailable()).to.be.false;
   });
 
 
@@ -270,7 +298,7 @@ describe('<CredentialManager>', function() {
     const { configurationInstances, eventBus } = renderManager({ elementRegistry, zeebeApi });
 
     await waitFor(() => {
-      expect(configurationInstances.setState).to.have.been.calledWithMatch({ available: false });
+      expect(configurationInstances.setState.lastCall.args[0]).to.include({ loading: false });
     });
 
     elements.push({ id: 'Task_1' });
@@ -280,8 +308,10 @@ describe('<CredentialManager>', function() {
 
     // then
     await waitFor(() => {
-      expect(configurationInstances.setState.lastCall.args[0]).to.include({ available: true, loading: false });
-      expect(zeebeApi.searchClusterVariables).to.have.been.calledOnce;
+      expect(configurationInstances.isAvailable()).to.be.true;
+      expect(configurationInstances.setState.lastCall.args[0]).to.include({ loading: false });
+      expect(zeebeApi.searchClusterVariables).to.have.been.calledTwice;
+      expect(zeebeApi.searchClusterVariables.secondCall.args[1].metadata.configurationTemplate).to.exist;
     });
   });
 
@@ -377,6 +407,7 @@ describe('<CredentialManager>', function() {
     });
 
     configurationInstances.setState.resetHistory();
+    zeebeApi.searchClusterVariables.resetHistory();
 
     elements.push({ id: 'Task_1' });
 
@@ -589,9 +620,7 @@ describe('<CredentialManager>', function() {
 
     // given
     const metadata = { ...INSTANCE_METADATA };
-    const elementRegistry = {
-      getAll: () => [ elementWithReferences([ 'CRED_A', 'CRED_B' ]) ]
-    };
+    const references = [ { name: 'CRED_A' }, { name: 'CRED_B' } ];
     const zeebeApi = createZeebeApi({
       getAuthorizations: sinon.stub().resolves({
         success: true,
@@ -609,16 +638,372 @@ describe('<CredentialManager>', function() {
         response: { metadata }
       })
     });
-    const { configurationInstances } = renderManager({ elementRegistry, zeebeApi });
+    const { configurationInstances } = renderManager({ references, zeebeApi });
 
     // then
     await waitFor(() => {
       const call = fedInstancesCall(configurationInstances);
 
       expect(call.permissions).to.eql({ create: true, update: true });
-      expect(call.referencedInstances.map(instance => instance.name)).to.eql([ 'CRED_A', 'CRED_B' ]);
+      expect(referencedNames(configurationInstances)).to.eql([ 'CRED_A', 'CRED_B' ]);
       expect(zeebeApi.getClusterVariable).to.have.been.calledWithMatch({}, 'CRED_B');
     });
+  });
+
+
+  it('should resolve added references without reloading selectable instances', async function() {
+
+    // given
+    const references = [];
+    const zeebeApi = createZeebeApi({
+      searchClusterVariables: sinon.stub().resolves({
+        success: true,
+        response: { items: [ { name: 'CRED_A', metadata: INSTANCE_METADATA } ] }
+      })
+    });
+    const { eventBus, configurationInstances } = renderManager({ references, zeebeApi });
+
+    await waitFor(() => expect(fedInstancesCall(configurationInstances)).to.exist);
+
+    // when
+    references.push({ name: 'CRED_A' }, { name: 'CRED_B' });
+    eventBus.fire('configurationReferences.changed', { added: [ 'CRED_A', 'CRED_B' ], removed: [] });
+
+    // then
+    await waitFor(() => {
+      expect(configurationInstances.getReferencedInstanceByName('CRED_A')).to.exist;
+      expect(configurationInstances.getReferencedInstanceByName('CRED_B')).to.exist;
+    });
+    expect(zeebeApi.searchClusterVariables).to.have.been.calledOnce;
+    expect(zeebeApi.getClusterVariable).to.have.been.calledOnce;
+    expect(zeebeApi.getClusterVariable).to.have.been.calledWithMatch({}, 'CRED_B');
+  });
+
+
+  it('should resolve references without an applied template', async function() {
+
+    // given
+    const references = [ { name: 'CRED_A' } ];
+    const elementTemplates = createElementTemplates(() => null);
+    elementTemplates.getConfigurationReferences = () => references;
+    const { configurationInstances, zeebeApi } = renderManager({ elementTemplates });
+
+    // then
+    await waitFor(() => expect(configurationInstances.getReferencedInstanceByName('CRED_A')).to.exist);
+    expect(zeebeApi.searchClusterVariables).to.have.been.calledOnce;
+  });
+
+
+  it('should resolve a reference added to a diagram without applied templates', async function() {
+
+    // given
+    const references = [];
+    const elementTemplates = createElementTemplates(() => null);
+    elementTemplates.getConfigurationReferences = () => references;
+    const { eventBus, configurationInstances, zeebeApi } = renderManager({ elementTemplates });
+
+    await waitFor(() => {
+      expect(configurationInstances.isAvailable()).to.be.true;
+      expect(configurationInstances.setState.lastCall.args[0]).to.include({ loading: false });
+    });
+
+    // when
+    references.push({ name: 'CRED_A' });
+    eventBus.fire('configurationReferences.changed', { added: [ 'CRED_A' ], removed: [] });
+
+    // then
+    await waitFor(() => expect(configurationInstances.getReferencedInstanceByName('CRED_A')).to.exist);
+
+    // resolved without a reload
+    expect(zeebeApi.searchClusterVariables).to.have.been.calledOnce;
+    expect(zeebeApi.getClusterVariable).to.have.been.calledOnceWith(sinon.match.any, 'CRED_A');
+  });
+
+
+  describe('recovery', function() {
+
+    let clock;
+
+    afterEach(function() {
+      clock && clock.restore();
+      clock = null;
+    });
+
+
+    it('should recover a reference whose fetch failed', async function() {
+
+      // given
+      const references = [ { name: 'CRED_A' } ];
+      const elementTemplates = createElementTemplates(() => null);
+      elementTemplates.getConfigurationReferences = () => references;
+      const getClusterVariable = sinon.stub();
+      getClusterVariable.onFirstCall().resolves({ success: false, reason: 'UNKNOWN' });
+      getClusterVariable.resolves({ success: true, response: { metadata: INSTANCE_METADATA } });
+      const zeebeApi = createZeebeApi({ getClusterVariable });
+
+      clock = sinon.useFakeTimers({ toFake: [ 'setTimeout', 'clearTimeout' ], shouldAdvanceTime: true });
+
+      const { configurationInstances } = renderManager({ elementTemplates, zeebeApi });
+
+      await waitFor(() => expect(getClusterVariable).to.have.been.calledOnce);
+
+      // assume
+      expect(configurationInstances.getReferencedInstanceByName('CRED_A')).not.to.exist;
+
+      // when
+      await clock.tickAsync(1000);
+
+      // then
+      await waitFor(() => expect(configurationInstances.getReferencedInstanceByName('CRED_A')).to.exist);
+      expect(getClusterVariable).to.have.been.calledTwice;
+    });
+
+
+    it('should retry a failed fetch after the next successful request', async function() {
+
+      // given
+      const references = [ { name: 'CRED_A' } ];
+      const elementTemplates = createElementTemplates(() => null);
+      elementTemplates.getConfigurationReferences = () => references;
+      const getClusterVariable = sinon.stub().resolves({ success: true, response: { metadata: INSTANCE_METADATA } });
+      getClusterVariable.withArgs(sinon.match.any, 'CRED_A')
+        .onFirstCall().resolves({ success: false, reason: 'UNKNOWN' });
+      const zeebeApi = createZeebeApi({ getClusterVariable });
+
+      clock = sinon.useFakeTimers({ toFake: [ 'setTimeout', 'clearTimeout' ], shouldAdvanceTime: true });
+
+      const { eventBus, configurationInstances } = renderManager({ elementTemplates, zeebeApi });
+
+      await waitFor(() => expect(getClusterVariable).to.have.been.calledOnce);
+
+      // assume
+      expect(configurationInstances.getReferencedInstanceByName('CRED_A')).not.to.exist;
+
+      // when
+      references.push({ name: 'CRED_B' });
+      eventBus.fire('configurationReferences.changed', { added: [ 'CRED_B' ], removed: [] });
+
+      // then
+      // retried before the backoff delay elapses
+      await waitFor(() => {
+        expect(configurationInstances.getReferencedInstanceByName('CRED_B')).to.exist;
+        expect(configurationInstances.getReferencedInstanceByName('CRED_A')).to.exist;
+      }, { timeout: 500 });
+    });
+
+
+    it('should retry a failed fetch on connection status change', async function() {
+
+      // given
+      let connectionStatusListener;
+
+      const subscribe = sinon.stub().callsFake((event, listener) => {
+        connectionStatusListener = listener;
+
+        return { cancel: sinon.spy() };
+      });
+      const references = [ { name: 'CRED_A' } ];
+      const elementTemplates = createElementTemplates(() => null);
+      elementTemplates.getConfigurationReferences = () => references;
+      const getClusterVariable = sinon.stub();
+      getClusterVariable.onFirstCall().resolves({ success: false, reason: 'UNKNOWN' });
+      getClusterVariable.resolves({ success: true, response: { metadata: INSTANCE_METADATA } });
+      const zeebeApi = createZeebeApi({ getClusterVariable });
+
+      clock = sinon.useFakeTimers({ toFake: [ 'setTimeout', 'clearTimeout' ], shouldAdvanceTime: true });
+
+      const { configurationInstances } = renderManager({ elementTemplates, zeebeApi, subscribe });
+
+      await waitFor(() => expect(getClusterVariable).to.have.been.calledOnce);
+
+      // when
+      connectionStatusListener({ connectionId: 'cluster', success: true });
+
+      // then
+      await waitFor(() => {
+        expect(configurationInstances.getReferencedInstanceByName('CRED_A')).to.exist;
+      }, { timeout: 500 });
+      expect(getClusterVariable).to.have.been.calledTwice;
+    });
+
+
+    it('should back off while fetches keep failing', async function() {
+
+      // given
+      const references = [ { name: 'CRED_A' } ];
+      const elementTemplates = createElementTemplates(() => null);
+      elementTemplates.getConfigurationReferences = () => references;
+      const getClusterVariable = sinon.stub().resolves({ success: false, status: 503 });
+      const zeebeApi = createZeebeApi({ getClusterVariable });
+
+      clock = sinon.useFakeTimers({ toFake: [ 'setTimeout', 'clearTimeout' ], shouldAdvanceTime: true });
+
+      const { unmount } = renderManager({ elementTemplates, zeebeApi });
+
+      await waitFor(() => expect(getClusterVariable).to.have.been.calledOnce);
+
+      // when
+      await clock.tickAsync(1000);
+      await waitFor(() => expect(getClusterVariable).to.have.been.calledTwice);
+      await clock.tickAsync(1000);
+
+      // then
+      expect(getClusterVariable).to.have.been.calledTwice;
+
+      await clock.tickAsync(1000);
+      await waitFor(() => expect(getClusterVariable).to.have.been.calledThrice);
+
+      // when
+      unmount();
+      await clock.tickAsync(60000);
+
+      // then
+      expect(getClusterVariable).to.have.been.calledThrice;
+    });
+
+
+    it('should not retry a missing reference', async function() {
+
+      // given
+      const references = [ { name: 'CRED_A' } ];
+      const elementTemplates = createElementTemplates(() => null);
+      elementTemplates.getConfigurationReferences = () => references;
+      const getClusterVariable = sinon.stub().resolves({ success: false, status: 404 });
+      const zeebeApi = createZeebeApi({ getClusterVariable });
+
+      clock = sinon.useFakeTimers({ toFake: [ 'setTimeout', 'clearTimeout' ], shouldAdvanceTime: true });
+
+      renderManager({ elementTemplates, zeebeApi });
+
+      await waitFor(() => expect(getClusterVariable).to.have.been.calledOnce);
+
+      // when
+      await clock.tickAsync(60000);
+
+      // then
+      expect(getClusterVariable).to.have.been.calledOnce;
+    });
+
+  });
+
+
+  it('should drop removed references immediately', async function() {
+
+    // given
+    const references = [ { name: 'CRED_A' }, { name: 'CRED_B' } ];
+    const { eventBus, configurationInstances, zeebeApi } = renderManager({ references });
+
+    await waitFor(() => expect(configurationInstances.getReferencedInstanceByName('CRED_A')).to.exist);
+    zeebeApi.getClusterVariable.resetHistory();
+
+    // when
+    references.splice(0, 1);
+    eventBus.fire('configurationReferences.changed', { added: [], removed: [ 'CRED_A' ] });
+
+    // then
+    expect(configurationInstances.getReferencedInstanceByName('CRED_A')).not.to.exist;
+    expect(configurationInstances.getReferencedInstanceByName('CRED_B')).to.exist;
+    expect(zeebeApi.getClusterVariable).not.to.have.been.called;
+  });
+
+
+  it('should not restore a reference removed during its fetch', async function() {
+
+    // given
+    let resolveVariable;
+    const references = [];
+    const zeebeApi = createZeebeApi({
+      getClusterVariable: sinon.stub().returns(new Promise(resolve => { resolveVariable = resolve; }))
+    });
+    const { eventBus, configurationInstances } = renderManager({ references, zeebeApi });
+
+    await waitFor(() => expect(fedInstancesCall(configurationInstances)).to.exist);
+
+    references.push({ name: 'CRED_A' });
+    eventBus.fire('configurationReferences.changed', { added: [ 'CRED_A' ], removed: [] });
+    await waitFor(() => expect(zeebeApi.getClusterVariable).to.have.been.called);
+
+    // when
+    references.splice(0);
+    eventBus.fire('configurationReferences.changed', { added: [], removed: [ 'CRED_A' ] });
+    resolveVariable({ success: true, response: { metadata: INSTANCE_METADATA } });
+    await new Promise(resolve => setTimeout(resolve));
+
+    // then
+    expect(configurationInstances.getReferencedInstanceByName('CRED_A')).not.to.exist;
+  });
+
+
+  it('should clear old cluster instances and ignore its late fetches', async function() {
+
+    // given
+    let connectionStatusListener, resolveVariable;
+    const subscribe = (event, listener) => {
+      connectionStatusListener = listener;
+      return { cancel: sinon.spy() };
+    };
+    const deployment = createDeployment();
+    const references = [];
+    const zeebeApi = createZeebeApi({
+      getClusterVariable: sinon.stub().returns(new Promise(resolve => { resolveVariable = resolve; }))
+    });
+    const { eventBus, configurationInstances } = renderManager({ references, zeebeApi, deployment, subscribe });
+    await waitFor(() => expect(fedInstancesCall(configurationInstances)).to.exist);
+    references.push({ name: 'CRED_A' });
+    eventBus.fire('configurationReferences.changed', { added: [ 'CRED_A' ], removed: [] });
+    await waitFor(() => expect(zeebeApi.getClusterVariable).to.have.been.calledOnce);
+
+    // when
+    deployment.getConnectionForTab.resolves(null);
+    await connectionStatusListener({});
+    resolveVariable({ success: true, response: { metadata: INSTANCE_METADATA } });
+    await new Promise(resolve => setTimeout(resolve));
+
+    // then
+    expect(configurationInstances.getReferencedInstances()).to.be.empty;
+    expect(configurationInstances.getSelectableInstances()).to.be.empty;
+  });
+
+
+  it('should reconcile references changed during initial loading', async function() {
+
+    // given
+    let resolveSearch;
+    const references = [ { name: 'CRED_A' } ];
+    const searchClusterVariables = sinon.stub().resolves({ success: true, response: { items: [] } });
+    searchClusterVariables.onFirstCall().returns(new Promise(resolve => { resolveSearch = resolve; }));
+    const zeebeApi = createZeebeApi({ searchClusterVariables });
+    const { eventBus, configurationInstances } = renderManager({ references, zeebeApi });
+
+    await waitFor(() => expect(searchClusterVariables).to.have.been.called);
+
+    // when
+    references.splice(0, 1, { name: 'CRED_B' });
+    eventBus.fire('configurationReferences.changed', { added: [ 'CRED_B' ], removed: [ 'CRED_A' ] });
+    resolveSearch({ success: true, response: { items: [] } });
+
+    // then
+    await waitFor(() => expect(configurationInstances.getReferencedInstanceByName('CRED_B')).to.exist);
+    expect(configurationInstances.getReferencedInstanceByName('CRED_A')).not.to.exist;
+  });
+
+
+  it('should ignore path-only changes and unsubscribe on unmount', async function() {
+
+    // given
+    const { eventBus, configurationInstances, zeebeApi, unmount } = renderManager();
+
+    await waitFor(() => expect(fedInstancesCall(configurationInstances)).to.exist);
+    configurationInstances.setState.resetHistory();
+
+    // when
+    eventBus.fire('configurationReferences.changed', { added: [], removed: [] });
+    unmount();
+    eventBus.fire('configurationReferences.changed', { added: [ 'CRED_A' ], removed: [] });
+
+    // then
+    expect(configurationInstances.setState).not.to.have.been.called;
+    expect(zeebeApi.getClusterVariable).not.to.have.been.called;
   });
 
 
@@ -709,8 +1094,8 @@ describe('<CredentialManager>', function() {
     });
 
     // when
-    connectionStatusListener({ connectionId: 'cluster', success: true });
-    connectionStatusListener({ connectionId: 'cluster', success: true });
+    await connectionStatusListener({ connectionId: 'cluster', success: true });
+    await connectionStatusListener({ connectionId: 'cluster', success: true });
 
     // then
     await waitFor(() => {
@@ -1020,8 +1405,13 @@ describe('<CredentialManager>', function() {
   it('should optimistically register a created credential', async function() {
 
     // given
-    const configurationInstances = createConfigurationInstances({ selectableInstances: [ { name: 'EXISTING' } ] });
-    const { eventBus, getByRole } = renderManager({ configurationInstances });
+    const zeebeApi = createZeebeApi({
+      searchClusterVariables: sinon.stub().resolves({
+        success: true,
+        response: { items: [ { name: 'EXISTING', metadata: INSTANCE_METADATA } ] }
+      })
+    });
+    const { eventBus, getByRole, configurationInstances } = renderManager({ zeebeApi });
 
     eventBus.fire('configuration.create', createEvent());
 
@@ -1035,11 +1425,12 @@ describe('<CredentialManager>', function() {
       const call = configurationInstances.setState.getCalls().find(call => {
         const { selectableInstances } = call.args[0];
 
-        return selectableInstances && selectableInstances.some(instance => instance.name === 'EXISTING');
+        return selectableInstances && selectableInstances.length === 2;
       });
 
       expect(call).to.exist;
       expect(call.args[0].selectableInstances).to.have.length(2);
+      expect(call.args[0].selectableInstances.some(instance => instance.name === 'EXISTING')).to.be.true;
     });
   });
 
@@ -1171,13 +1562,29 @@ function createEventBus() {
 }
 
 function createConfigurationInstances(overrides = {}) {
-  const selectableInstances = overrides.selectableInstances || [];
-  const referencedInstances = overrides.referencedInstances || [];
+  const state = {
+    available: false,
+    selectableInstances: [],
+    referencedInstances: [],
+    ...overrides
+  };
+
+  // mirrors the real registry: referenced instances are dropped while unavailable
+  const setState = sinon.spy(update => {
+    Object.assign(state, update);
+
+    if (!state.available) {
+      state.referencedInstances = [];
+    }
+  });
 
   return {
-    setState: sinon.spy(),
-    getSelectableInstances: () => selectableInstances,
-    getReferencedInstanceByName: name => referencedInstances.find(instance => instance.name === name) || null
+    setState,
+    setReferencedInstances: referencedInstances => setState({ referencedInstances }),
+    getReferencedInstances: () => state.referencedInstances,
+    isAvailable: () => state.available,
+    getSelectableInstances: () => state.selectableInstances,
+    getReferencedInstanceByName: name => state.referencedInstances.find(instance => instance.name === name) || null
   };
 }
 
@@ -1193,7 +1600,7 @@ function createElementTemplates(get = () => ({
     configurationTemplate: TEMPLATE.id
   } ]
 })) {
-  return { get };
+  return { get, getConfigurationReferences: () => [] };
 }
 
 function createZeebeApi(overrides = {}) {
@@ -1224,6 +1631,9 @@ function renderManager(overrides = {}) {
   const configurationTemplates = overrides.configurationTemplates || createConfigurationTemplates();
   const elementRegistry = overrides.elementRegistry || { getAll: () => [ { id: 'Task_1' } ] };
   const elementTemplates = overrides.elementTemplates || createElementTemplates();
+  if (overrides.references) {
+    elementTemplates.getConfigurationReferences = () => overrides.references;
+  }
   const zeebeApi = overrides.zeebeApi || createZeebeApi();
   const deployment = overrides.deployment || createDeployment();
   const onError = overrides.onError || sinon.spy();
@@ -1251,9 +1661,11 @@ function renderManager(overrides = {}) {
     }
   };
 
+  services.injector = injector;
+
   const manager = (
     <CredentialManager
-      injector={ injector }
+      modeler={ { get: injector.get } }
       zeebeApi={ zeebeApi }
       deployment={ deployment }
       file={ overrides.file || {} }
@@ -1281,31 +1693,12 @@ function fedInstancesCall(configurationInstances) {
   return call && call.args[0];
 }
 
+function referencedNames(configurationInstances) {
+  return configurationInstances.getReferencedInstances().map(instance => instance.name);
+}
+
 function unavailableCall(configurationInstances) {
   const call = configurationInstances.setState.getCalls().find(call => call.args[0].unavailableMessage);
 
   return call && call.args[0];
-}
-
-function elementWithReferences(names) {
-  return {
-    businessObject: {
-      get(property) {
-        if (property !== 'extensionElements') {
-          return null;
-        }
-
-        return {
-          get() {
-            return [ {
-              $instanceOf: type => type === 'zeebe:IoMapping',
-              get: property => property === 'inputParameters'
-                ? names.map(name => ({ get: () => `=camunda.vars.env.${ name }` }))
-                : []
-            } ];
-          }
-        };
-      }
-    }
-  };
 }

@@ -59,16 +59,23 @@ describe('<TaskTestingTab>', function() {
   });
 
 
-  it('should be ready when task selected', async function() {
+  it('should be ready despite rule failures and non-blocking diagnostics', async function() {
 
     // given
-    renderTab(modeler);
+    renderTab(modeler, {
+      diagnostics: [
+        { source: 'lint-rule-errors', severity: 'warning', rule: 'broken-rule', message: 'Failed' },
+        { source: 'other', severity: 'error', message: 'Other error' },
+        { source: 'lint', severity: 'warning', message: 'Lint warning' }
+      ]
+    });
 
     // when
     await selectElement(modeler, 'Task_1');
 
     // then
-    expect(screen.getByRole('button', { name: 'Execute' })).to.exist;
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Execute' }).disabled).to.be.false);
+    expect(screen.queryByText(LINTING_ERRORS_TITLE)).not.to.exist;
   });
 
 
@@ -251,8 +258,8 @@ describe('<TaskTestingTab>', function() {
             gatewayVersion: '8.8.0'
           }
         },
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ]
       });
 
@@ -277,8 +284,8 @@ describe('<TaskTestingTab>', function() {
             gatewayVersion: '8.8.0'
           }
         },
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ]
       });
 
@@ -298,8 +305,8 @@ describe('<TaskTestingTab>', function() {
       // given
       renderTab(modeler, {
         connectionCheckPending: true,
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ]
       });
 
@@ -328,8 +335,8 @@ describe('<TaskTestingTab>', function() {
             gatewayVersion: '8.8.0'
           }
         },
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ],
         onAction,
         emit
@@ -366,8 +373,8 @@ describe('<TaskTestingTab>', function() {
             gatewayVersion: '8.8.0'
           }
         },
-        linting: [
-          { category: 'error' }
+        diagnostics: [
+          { source: 'lint', severity: 'error' }
         ],
         onAction
       });
@@ -506,7 +513,7 @@ function renderTab(modeler, options = {}) {
     }),
     startInstance: new StartInstance(),
     connectionCheckResult,
-    linting: [],
+    diagnostics: [],
     file: {
       path: 'foo.bpmn'
     },
@@ -536,7 +543,7 @@ function renderTab(modeler, options = {}) {
         startInstance={ props.startInstance }
         zeebeApi={ props.zeebeApi }
         layout={ props.layout }
-        linting={ props.linting }
+        diagnostics={ props.diagnostics }
         injector={ props.injector }
         file={ props.file }
         config={ props.config }

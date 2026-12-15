@@ -12,11 +12,11 @@ import React, { PureComponent } from 'react';
 
 import debug from 'debug';
 
-import { getBusinessObject, is } from 'bpmn-js/lib/util/ModelUtil';
-
 import { TooltipProvider } from '@camunda/design-system';
 
 import { CredentialEditorController } from '@bpmn-io/credential-editor';
+
+import { createReferencedInstancesSync } from '@camunda/modeler-core/configurations';
 
 import '@bpmn-io/credential-editor/assets/credential-editor.css';
 
@@ -51,9 +51,14 @@ const SUPPORTED_PROTOCOL = 'rest';
 
 const SEARCH_PAGE_SIZE = 100;
 
-const CHOOSER_SERVICES = [ 'eventBus', 'configurationInstances', 'configurationTemplates' ];
+const REFERENCES_RETRY_DELAY = 1000;
 
-const CREDENTIAL_REFERENCE_PREFIX = '=camunda.vars.env.';
+const REFERENCES_RETRY_MAX_DELAY = 30000;
+
+// any credential; probes whether the cluster supports credentials
+const CREDENTIALS_FILTER = { metadata: { kind: { '$eq': 'CREDENTIAL' } } };
+
+const CHOOSER_SERVICES = [ 'eventBus', 'configurationInstances', 'configurationTemplates' ];
 
 const CREDENTIAL_VARIABLE_KIND = 'SECRET_REFERENCE';
 
@@ -84,9 +89,14 @@ export default class CredentialManager extends PureComponent {
     this._configurationUpdatePending = false;
     this._connectionStatus = undefined;
     this._configurationTemplates = new Set();
+    this._configurationGeneration = 0;
+    this._clusterCapable = false;
+    this._referencesStale = false;
+    this._referencesRetryAttempt = 0;
+    this._referencesRetryTimer = null;
   }
 
-  componentDidMount() {
+  async componentDidMount() {
     const eventBus = this.getService('eventBus');
 
     eventBus.on('import.done', this.updateConfigurationInstancesDebounced);
@@ -98,7 +108,11 @@ export default class CredentialManager extends PureComponent {
       this.handleConnectionStatusChanged
     );
 
-    this.updateConfigurationInstances();
+    await this.createConfigurationServices();
+
+    if (!this._unmounted) {
+      this.updateConfigurationInstances();
+    }
   }
 
   componentWillUnmount() {
@@ -108,11 +122,16 @@ export default class CredentialManager extends PureComponent {
     eventBus.off('elementTemplates.changed', this.updateConfigurationInstancesDebounced);
     eventBus.off('elements.changed', this.handleElementsChanged);
 
+    this._configurationGeneration++;
+    this._unmounted = true;
     this.updateConfigurationInstancesDebounced.cancel();
+    clearTimeout(this._referencesRetryTimer);
 
     if (this._connectionSubscription) {
       this._connectionSubscription.cancel();
     }
+
+    this.instancesSync?.destroy();
   }
 
   componentDidUpdate(prevProps) {
@@ -122,7 +141,7 @@ export default class CredentialManager extends PureComponent {
   }
 
   getService(name, strict = true) {
-    return this.props.injector.get(name, strict);
+    return this.props.modeler.get(name, strict);
   }
 
   /**
@@ -163,6 +182,7 @@ export default class CredentialManager extends PureComponent {
    * @param {Object} [connectionStatus] - latest status from the connection check, defaults to the last known one
    */
   async updateConfigurationInstances(connectionStatus) {
+    this._configurationGeneration++;
 
     // status is only emitted on change, so keep the last one for other reloads
     if (connectionStatus) {
@@ -189,10 +209,11 @@ export default class CredentialManager extends PureComponent {
       this._configurationUpdatePending = false;
 
       await this.updateConfigurationInstancesOnce(this._connectionStatus);
-    } while (this._configurationUpdatePending);
+    } while (this._configurationUpdatePending && !this._unmounted);
   }
 
   async updateConfigurationInstancesOnce(connectionStatus) {
+    const generation = this._configurationGeneration;
     const configurationInstances = this.getService('configurationInstances', false);
 
     if (!configurationInstances) {
@@ -200,8 +221,26 @@ export default class CredentialManager extends PureComponent {
     }
 
     this._configurationTemplates = this.getUsedConfigurationTemplates();
+    this._clusterCapable = false;
 
     const endpoint = await this.getEndpoint();
+
+    if (generation !== this._configurationGeneration) {
+      return;
+    }
+
+    const endpointKey = JSON.stringify(endpoint);
+
+    if (this._endpointKey !== undefined && endpointKey !== this._endpointKey) {
+      this.instancesSync?.destroy();
+      this.setConfigurationInstancesState(configurationInstances, {
+        selectableInstances: [],
+        referencedInstances: []
+      });
+      this.createConfigurationServices();
+    }
+
+    this._endpointKey = endpointKey;
 
     // the tab may have switched connections since this status was emitted
     const endpointStatus = connectionStatus?.connectionId === endpoint?.id ? connectionStatus : undefined;
@@ -217,9 +256,11 @@ export default class CredentialManager extends PureComponent {
     this.setConfigurationInstancesState(configurationInstances, { available: true, loading: true, error: false });
 
     try {
-      await this.loadConfigurationInstances(configurationInstances, endpoint);
+      await this.loadConfigurationInstances(configurationInstances, endpoint, generation);
     } catch (error) {
-      this.setConfigurationInstancesState(configurationInstances, { loading: false, error: true });
+      if (generation === this._configurationGeneration) {
+        this.setConfigurationInstancesState(configurationInstances, { loading: false, error: true });
+      }
     }
   }
 
@@ -229,29 +270,26 @@ export default class CredentialManager extends PureComponent {
    *
    * @param {Object} configurationInstances - the registry to feed
    * @param {Object} endpoint - the connected cluster endpoint
+   * @param {number} generation - the current connection/load generation
    */
-  async loadConfigurationInstances(configurationInstances, endpoint) {
+  async loadConfigurationInstances(configurationInstances, endpoint, generation) {
     const filters = getConfigurationSearchFilters(this._configurationTemplates);
 
-    if (!filters.length) {
-      this.setConfigurationInstancesState(configurationInstances, {
-        available: false,
-        loading: false,
-        error: false,
-        permissions: { create: false, update: false },
-        selectableInstances: [],
-        referencedInstances: []
-      });
-
-      return;
-    }
-
+    // without templates in use, a single page tells whether credentials are supported
     const [ authorizationsResult, variablesResults ] = await Promise.all([
       this.getAllAuthorizations(endpoint),
-      Promise.all(filters.map(filter => this.getAllClusterVariables(endpoint, filter)))
+      filters.length
+        ? Promise.all(filters.map(filter => this.getAllClusterVariables(endpoint, filter)))
+        : Promise.all([
+          this.props.zeebeApi.searchClusterVariables({ endpoint }, CREDENTIALS_FILTER, { limit: 1 })
+        ])
     ]);
 
     const failedVariablesResult = variablesResults.find(result => !result.success);
+
+    if (generation !== this._configurationGeneration) {
+      return;
+    }
 
     if (failedVariablesResult) {
       this.setConfigurationInstancesState(
@@ -262,21 +300,101 @@ export default class CredentialManager extends PureComponent {
       return;
     }
 
-    const selectableInstances = toSelectableInstances(uniqueByName(
-      variablesResults.flatMap(result => result.response.items)
-    ))
-      .map(instance => this.withInstanceIcon(instance));
+    const selectableInstances = filters.length
+      ? toSelectableInstances(uniqueByName(variablesResults.flatMap(result => result.response.items)))
+        .map(instance => this.withInstanceIcon(instance))
+      : [];
 
-    const referencedInstances = await this.getReferencedInstances(endpoint, selectableInstances);
+    this._clusterCapable = true;
 
     this.setConfigurationInstancesState(configurationInstances, {
       available: true,
-      loading: false,
       error: false,
       permissions: getConfigurationPermissions(authorizationsResult),
-      selectableInstances,
-      referencedInstances
+      selectableInstances
     });
+
+    await this.syncReferencedInstances(configurationInstances, generation);
+  }
+
+  /**
+   * Re-resolve all referenced instances against the current selectable ones;
+   * stays loading until then so the chooser does not flash missing states.
+   *
+   * @param {Object} configurationInstances
+   * @param {number} generation
+   */
+  async syncReferencedInstances(configurationInstances, generation) {
+    await this.syncReferences();
+
+    if (generation === this._configurationGeneration) {
+      this.setConfigurationInstancesState(configurationInstances, { loading: false });
+    }
+  }
+
+  /**
+   * Re-resolve all references; a fetch that cannot complete marks them stale
+   * and schedules another sync.
+   */
+  async syncReferences() {
+    if (!this.instancesSync || this._unmounted) {
+      return;
+    }
+
+    clearTimeout(this._referencesRetryTimer);
+    this._referencesRetryTimer = null;
+    this._referencesStale = false;
+    this._referencesSyncs = (this._referencesSyncs || 0) + 1;
+    this._syncingReferences = true;
+
+    try {
+      await this.instancesSync.sync();
+    } finally {
+      this._syncingReferences = false;
+    }
+
+    if (!this._referencesStale) {
+      this._referencesRetryAttempt = 0;
+    }
+  }
+
+  markReferencesStale() {
+    this._referencesStale = true;
+
+    if (this._referencesRetryTimer || this._unmounted) {
+      return;
+    }
+
+    const delay = Math.min(
+      REFERENCES_RETRY_DELAY * 2 ** this._referencesRetryAttempt++,
+      REFERENCES_RETRY_MAX_DELAY
+    );
+
+    this._referencesRetryTimer = setTimeout(() => this.syncReferences(), delay);
+  }
+
+  /**
+   * Retry stale references right away, e.g. once the cluster answered again;
+   * a running reload syncs on its own.
+   */
+  retryStaleReferences() {
+    if (this._referencesStale && this._clusterCapable
+      && !this._syncingReferences && !this._configurationUpdatePromise) {
+      this.syncReferences();
+    }
+  }
+
+  /**
+   * @param {Object} result - a `zeebeApi` result
+   *
+   * @returns {Object} the result
+   */
+  trackRequest(result) {
+    if (result && result.success) {
+      this.retryStaleReferences();
+    }
+
+    return result;
   }
 
   getAllAuthorizations(endpoint) {
@@ -292,44 +410,67 @@ export default class CredentialManager extends PureComponent {
   }
 
   /**
-   * Resolve the credentials referenced by the diagram's Configuration bindings
-   * (`=camunda.vars.env.<name>`), reusing the search results where possible and
-   * fetching the rest, so the chooser can render "missing" / "incompatible type"
-   * / "version too old" states and offer the upgrade action.
-   *
-   * @param {Object} endpoint
-   * @param {ConfigurationInstance[]} selectableInstances
-   *
-   * @returns {Promise<ConfigurationInstance[]>}
+   * Create the shared service that keeps referenced instances in sync.
    */
-  async getReferencedInstances(endpoint, selectableInstances) {
-    const selectableByName = new Map(selectableInstances.map(instance => [ instance.name, instance ]));
+  createConfigurationServices() {
+    const elementTemplates = this.getService('elementTemplates', false);
+    const configurationInstances = this.getService('configurationInstances', false);
 
-    const referencedInstances = [];
-    const namesToFetch = [];
+    if (!elementTemplates || !configurationInstances) {
+      return;
+    }
 
-    getReferencedCredentialNames(this.getService('elementRegistry')).forEach(name => {
-      if (selectableByName.has(name)) {
-        referencedInstances.push(selectableByName.get(name));
-      } else {
-        namesToFetch.push(name);
-      }
+    this.instancesSync = createReferencedInstancesSync({
+      modeler: this.props.modeler,
+      fetchByName: this.fetchInstanceByName
     });
 
-    const fetched = await Promise.all(
-      namesToFetch.map(name => this.props.zeebeApi.getClusterVariable({ endpoint }, name))
-    );
+    return this.instancesSync.initialSync;
+  }
 
-    fetched.forEach((result, index) => {
-      if (result.success && result.response && result.response.metadata) {
-        referencedInstances.push(this.withInstanceIcon({
-          name: namesToFetch[index],
-          metadata: result.response.metadata
-        }));
+  /**
+   * Fetch a referenced configuration instance from the connected cluster.
+   *
+   * @param {string} name
+   *
+   * @returns {Promise<ConfigurationInstance|null>}
+   */
+  fetchInstanceByName = async (name) => {
+
+    // clusters without credentials answer 404 for any name
+    const endpoint = this._clusterCapable && await this.getUsableEndpoint();
+
+    if (!endpoint) {
+      return null;
+    }
+
+    const result = await this.props.zeebeApi.getClusterVariable({ endpoint }, name);
+
+    if (!result.success) {
+      if (!result.status || result.status >= 500) {
+        this.markReferencesStale();
       }
-    });
 
-    return referencedInstances;
+      return null;
+    }
+
+    this.trackRequest(result);
+
+    if (!result.response || !result.response.metadata) {
+      return null;
+    }
+
+    return this.withInstanceIcon({ name, metadata: result.response.metadata });
+  };
+
+  /**
+   * @returns {Promise<Object|null>} the tab's endpoint, unless it is known to be unusable
+   */
+  async getUsableEndpoint() {
+    const endpoint = await this.getEndpoint();
+    const status = this._connectionStatus?.connectionId === endpoint?.id ? this._connectionStatus : undefined;
+
+    return getUnavailableState(endpoint, status) ? null : endpoint;
   }
 
   /** @param {Object} [connectionStatus] */
@@ -340,7 +481,14 @@ export default class CredentialManager extends PureComponent {
       return;
     }
 
-    this.updateConfigurationInstances(connectionStatus);
+    const syncs = this._referencesSyncs;
+
+    await this.updateConfigurationInstances(connectionStatus);
+
+    // retry unless the reload just synced
+    if (syncs === this._referencesSyncs) {
+      this.retryStaleReferences();
+    }
   };
 
   handleElementsChanged = ({ elements }) => {
@@ -369,7 +517,7 @@ export default class CredentialManager extends PureComponent {
         throw new Error('No connection to Camunda 8.');
       }
 
-      const result = await operation(endpoint);
+      const result = this.trackRequest(await operation(endpoint));
 
       if (!result.success) {
         throw new Error(result.reason === 'FORBIDDEN' ? forbiddenMessage : result.reason || fallbackMessage);
@@ -384,7 +532,7 @@ export default class CredentialManager extends PureComponent {
           throw new Error('No connection to Camunda 8.');
         }
 
-        const result = await this.props.zeebeApi.getClusterVariable({ endpoint }, name);
+        const result = this.trackRequest(await this.props.zeebeApi.getClusterVariable({ endpoint }, name));
 
         if (!result.success) {
           throw new Error(result.reason || 'Could not read the credential.');
@@ -415,7 +563,7 @@ export default class CredentialManager extends PureComponent {
           return null;
         }
 
-        const result = await this.props.zeebeApi.listSecrets({ endpoint });
+        const result = this.trackRequest(await this.props.zeebeApi.listSecrets({ endpoint }));
 
         return result.success && result.response ? result.response.references : null;
       }
@@ -476,18 +624,16 @@ export default class CredentialManager extends PureComponent {
       return;
     }
 
-    const referencedInstances = getReferencedCredentialNames(this.getService('elementRegistry'))
-      .map(name => name === instance.name ? instance : configurationInstances.getReferencedInstanceByName(name))
-      .filter(Boolean);
-
     this.setConfigurationInstancesState(configurationInstances, {
-      selectableInstances: upsertInstance(configurationInstances.getSelectableInstances(), instance),
-      referencedInstances
+      loading: true,
+      selectableInstances: upsertInstance(configurationInstances.getSelectableInstances(), instance)
     });
+
+    // re-resolve references so they pick up the saved version
+    return this.syncReferencedInstances(configurationInstances, this._configurationGeneration);
   }
 
   render() {
-    const { injector } = this.props;
 
     // the chooser, and with it the credential editor, requires element templates
     if (!CHOOSER_SERVICES.every(name => this.getService(name, false))) {
@@ -497,7 +643,7 @@ export default class CredentialManager extends PureComponent {
     return (
       <TooltipProvider>
         <CredentialEditorController
-          injector={ injector }
+          injector={ this.getService('injector') }
           host={ this.host }
           onSaved={ this.handleSaved }
           onError={ this.handleCredentialEditorError }
@@ -660,62 +806,6 @@ function getUnavailableState(endpoint, connectionStatus) {
  */
 function toSelectableInstances(items) {
   return (items || []).map(({ name, metadata }) => ({ name, metadata }));
-}
-
-/**
- * Collect the cluster-variable names the diagram references through Configuration
- * bindings (`zeebe:input` sources and `zeebe:property` values).
- *
- * @param {Object} elementRegistry
- *
- * @returns {string[]}
- */
-function getReferencedCredentialNames(elementRegistry) {
-  const names = new Set();
-
-  elementRegistry.getAll().forEach(element => collectElementReferences(names, element));
-
-  return [ ...names ];
-}
-
-/**
- * Add the credential references declared on a single element's extension
- * elements to the given set.
- *
- * @param {Set<string>} names
- * @param {Object} element
- */
-function collectElementReferences(names, element) {
-  const businessObject = getBusinessObject(element);
-
-  const extensionElements = businessObject && businessObject.get && businessObject.get('extensionElements');
-
-  if (!extensionElements) {
-    return;
-  }
-
-  (extensionElements.get('values') || []).forEach(extension => {
-    if (is(extension, 'zeebe:IoMapping')) {
-      (extension.get('inputParameters') || []).forEach(input => addCredentialReference(names, input.get('source')));
-    }
-
-    if (is(extension, 'zeebe:Properties')) {
-      (extension.get('properties') || []).forEach(property => addCredentialReference(names, property.get('value')));
-    }
-  });
-}
-
-/**
- * Add the name from a `=camunda.vars.env.<name>` reference to the set, ignoring
- * non-reference values.
- *
- * @param {Set<string>} names
- * @param {*} value
- */
-function addCredentialReference(names, value) {
-  if (typeof value === 'string' && value.startsWith(CREDENTIAL_REFERENCE_PREFIX)) {
-    names.add(value.slice(CREDENTIAL_REFERENCE_PREFIX.length));
-  }
 }
 
 /**

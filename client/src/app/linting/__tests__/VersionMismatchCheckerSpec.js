@@ -25,7 +25,7 @@ describe('VersionMismatchChecker', function() {
 
       // then
       expect(warning).to.exist;
-      expect(warning.category).to.equal('warn');
+      expect(warning.severity).to.equal('warning');
       expect(warning.rule).to.equal('camunda/version-mismatch');
       expect(warning.message).to.include('8.7');
       expect(warning.message).to.include('9.0');

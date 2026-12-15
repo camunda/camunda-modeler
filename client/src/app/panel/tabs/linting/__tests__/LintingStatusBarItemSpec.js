@@ -55,7 +55,7 @@ describe('LintingStatusBarItem', function() {
 
       // when
       const { container } = renderLintingStatusBarItem({
-        linting: []
+        diagnostics: []
       });
 
       // then
@@ -69,20 +69,20 @@ describe('LintingStatusBarItem', function() {
 
       // when
       const { container } = renderLintingStatusBarItem({
-        linting: [
+        diagnostics: [
           ...defaultLinting,
           {
-            category: 'error',
+            severity: 'error',
             id: 'baz',
             message: 'Baz'
           },
           {
-            category: 'error',
+            severity: 'error',
             id: 'baz2',
             message: 'Baz2'
           },
           {
-            category: 'info',
+            severity: 'info',
             id: 'buz2',
             message: 'Buz2'
           }
@@ -159,17 +159,17 @@ const defaultLayout = {
 
 const defaultLinting = [
   {
-    category: 'error',
+    severity: 'error',
     id: 'foo',
     message: 'Foo message'
   },
   {
-    category: 'warn',
+    severity: 'warning',
     id: 'bar',
     message: 'Bar message'
   },
   {
-    category: 'info',
+    severity: 'info',
     id: 'buz',
     message: 'Buz message'
   }
@@ -178,7 +178,7 @@ const defaultLinting = [
 function renderLintingStatusBarItem(options = {}) {
   const {
     layout = defaultLayout,
-    linting = defaultLinting,
+    diagnostics = defaultLinting,
     onToggle
   } = options;
 
@@ -187,7 +187,7 @@ function renderLintingStatusBarItem(options = {}) {
       <Slot name="status-bar__file" />
       <LintingStatusBarItem
         layout={ layout }
-        linting={ linting }
+        diagnostics={ diagnostics }
         onToggle={ onToggle } />
     </SlotFillRoot>
   );

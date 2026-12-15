@@ -4599,25 +4599,17 @@ describe('<App>', function() {
       // given
       const { app } = createApp();
 
-      const openedTabs = await app.openFiles([
+      const [ currentTab ] = await app.openFiles([
         createFile('1.form', {
           contents: 'foo'
         })
       ]);
 
-      const currentTab = openedTabs[ 0 ];
-
       // when
-      await app.lintTab(currentTab);
+      const reports = await app.lintTab(currentTab);
 
       // then
-      const lintingState = app.getLintingState(currentTab);
-
-      await waitFor(() => {
-        expect(lintingState).to.exist;
-      });
-
-      expect(lintingState).to.be.empty;
+      expect(reports).to.eql({ reports: [], ruleErrors: [] });
     });
 
 
@@ -4626,53 +4618,14 @@ describe('<App>', function() {
       // given
       const { app } = createApp();
 
-      const openedTabs = await app.openFiles([
-        createFile('1.form', {
-          contents: 'linting-errors'
-        })
-      ]);
-
-      const currentTab = openedTabs[ 0 ];
+      const [ currentTab ] = await app.openFiles([ createFile('1.form') ]);
 
       // when
-      await app.lintTab(currentTab);
+      const reports = await app.lintTab(currentTab, 'linting-errors');
 
       // then
-      await waitFor(() => {
-        expect(app.getLintingState(currentTab)).to.have.length(1);
-      });
-    });
-
-
-    it('should lint tab (custom contents)', async function() {
-
-      // given
-      const contents = JSON.stringify({
-        components: [],
-        executionPlatform: 'Camunda Platform',
-        executionPlatformVersion: '7.15',
-        id: 'Form_1',
-        type: 'default'
-      });
-
-      const { app } = createApp();
-
-      const openedTabs = await app.openFiles([
-        createFile('1.form', {
-          contents
-        })
-      ]);
-
-      const currentTab = openedTabs[ 0 ];
-
-
-      // when
-      await app.lintTab(currentTab, 'linting-errors');
-
-      // then
-      await waitFor(() => {
-        expect(app.getLintingState(currentTab)).to.have.length(1);
-      });
+      expect(reports.reports).to.have.length(1);
+      expect(reports.ruleErrors).to.be.empty;
     });
 
 
@@ -4681,21 +4634,13 @@ describe('<App>', function() {
       // given
       const { app } = createApp();
 
-      const openedTabs = await app.openFiles([
-        createFile('1.dmn')
-      ]);
-
-      const currentTab = openedTabs[ 0 ];
+      const [ currentTab ] = await app.openFiles([ createFile('1.dmn') ]);
 
       // when
-      await app.lintTab(currentTab);
+      const reports = await app.lintTab(currentTab);
 
       // then
-      await waitFor(() => {
-        const lintingState = app.getLintingState(currentTab);
-
-        expect(lintingState).to.be.empty;
-      });
+      expect(reports).to.eql({ reports: [], ruleErrors: [] });
     });
 
 
@@ -4704,43 +4649,89 @@ describe('<App>', function() {
       // given
       const { app } = createApp();
 
-      const openedTabs = await app.openFiles([
-        createFile('1.form', {
-          contents: 'foo'
-        })
-      ]);
-
-      const currentTab = openedTabs[ 0 ];
+      const [ currentTab ] = await app.openFiles([ createFile('1.form') ]);
 
       // when
-      await app.triggerAction('lint-tab', { tab: currentTab });
+      const reports = await app.triggerAction('lint-tab', { tab: currentTab, contents: 'linting-errors' });
 
       // then
-      const lintingState = app.getLintingState(currentTab);
-
-      expect(lintingState).to.exist;
-      expect(lintingState).to.be.empty;
+      expect(reports.reports).to.have.length(1);
     });
 
 
-    it('should lint tab after save', async function() {
+    it('should drop superseded lint results', async function() {
 
       // given
       const { app } = createApp();
 
-      await app.openFiles([
-        createFile('1.form', {
-          contents: 'linting-errors'
-        })
-      ]);
-
-      const triggerActionSpy = sinon.spy(app, 'triggerAction');
+      const [ currentTab ] = await app.openFiles([ createFile('1.form') ]);
 
       // when
-      await app.triggerAction('save');
+      const [ superseded, latest ] = await Promise.all([
+        app.lintTab(currentTab, 'linting-errors'),
+        app.lintTab(currentTab, 'foo')
+      ]);
 
       // then
-      expect(triggerActionSpy).to.have.been.calledWith('lint-tab');
+      expect(superseded).to.be.null;
+      expect(latest).to.eql({ reports: [], ruleErrors: [] });
+    });
+
+
+    it('should not store lint results', async function() {
+
+      // given
+      const { app } = createApp();
+
+      const [ currentTab ] = await app.openFiles([ createFile('1.form') ]);
+
+      // when
+      await app.lintTab(currentTab, 'linting-errors');
+
+      // then
+      // only the editor publishes what is shown
+      expect(app.getDiagnostics(currentTab)).to.be.empty;
+    });
+
+
+    it('should show diagnostics published by the editor', async function() {
+
+      // given
+      const { app } = createApp();
+
+      const [ tab ] = await app.openFiles([ createFile('1.bpmn') ]);
+
+      const reports = [
+        { id: 'Task_1', source: 'lint', severity: 'error', message: 'Lint' },
+        { source: 'lint-rule-errors', rule: 'foo', severity: 'warning', message: 'Rule failed' },
+        { id: 'Task_1', source: 'another-source', severity: 'warning', message: 'Other' }
+      ];
+
+      // when
+      await app.triggerAction('diagnostics-changed', { tab, reports });
+
+      // then
+      await waitFor(() => expect(app.getDiagnostics(tab)).to.equal(reports));
+    });
+
+
+    it('should drop diagnostics of closed tabs', async function() {
+
+      // given
+      const { app } = createApp();
+
+      const [ tab ] = await app.openFiles([ createFile('1.bpmn') ]);
+
+      await app.closeTab(tab);
+
+      // when
+      await app.triggerAction('diagnostics-changed', {
+        tab,
+        reports: [ { id: 'Task_1', source: 'lint', severity: 'error', message: 'Late' } ]
+      });
+
+      // then
+      expect(app.state.diagnosticsState).not.to.have.property(tab.id);
     });
 
 
@@ -4984,15 +4975,36 @@ describe('<App>', function() {
     });
 
 
-    it('should return empty linting state', async function() {
+    it('should return empty diagnostics', async function() {
 
       // given
       const { app } = createApp();
 
       // then
-      const lintingState = app.getLintingState(EMPTY_TAB);
+      expect(app.getDiagnostics(EMPTY_TAB)).to.be.empty;
+    });
 
-      expect(lintingState).to.be.empty;
+
+    it('should keep host diagnostics while unchanged', async function() {
+
+      // given
+      const { app } = createApp();
+
+      await app.createDiagram('cloud-bpmn');
+
+      const { activeTab } = app.state;
+
+      const hostDiagnostics = app.getHostDiagnostics(activeTab);
+
+      // when
+      app.state.connectionCheckResult = {
+        success: true,
+        response: { gatewayVersion: '8.9.0' }
+      };
+
+      // then
+      // editors re-apply host diagnostics on identity change only
+      expect(app.getHostDiagnostics(activeTab)).to.equal(hostDiagnostics);
     });
 
 
@@ -5036,11 +5048,11 @@ describe('<App>', function() {
         await app.lintTab(activeTab);
 
         // then
-        const results = app.getLintingState(activeTab);
+        const results = app.getHostDiagnostics(activeTab)[ 'engine-version' ];
         const warning = results.find(r => r.rule === 'camunda/version-mismatch');
 
         expect(warning).to.exist;
-        expect(warning.category).to.equal('warn');
+        expect(warning.severity).to.equal('warning');
         expect(warning.message).to.include('8.7');
         expect(warning.message).to.include('8.8');
       });
@@ -5070,11 +5082,11 @@ describe('<App>', function() {
         await app.lintTab(activeTab);
 
         // then
-        const results = app.getLintingState(activeTab);
+        const results = app.getHostDiagnostics(activeTab)[ 'engine-version' ];
         const warning = results.find(r => r.rule === 'camunda/version-mismatch');
 
         expect(warning).to.exist;
-        expect(warning.category).to.equal('warn');
+        expect(warning.severity).to.equal('warning');
 
       });
 
@@ -5103,11 +5115,11 @@ describe('<App>', function() {
         await app.lintTab(activeTab);
 
         // then
-        const results = app.getLintingState(activeTab);
+        const results = app.getHostDiagnostics(activeTab)[ 'engine-version' ];
         const warning = results.find(r => r.rule === 'camunda/version-mismatch');
 
         expect(warning).to.exist;
-        expect(warning.category).to.equal('warn');
+        expect(warning.severity).to.equal('warning');
 
       });
 
@@ -5136,11 +5148,11 @@ describe('<App>', function() {
         await app.lintTab(activeTab);
 
         // then
-        const results = app.getLintingState(activeTab);
+        const results = app.getHostDiagnostics(activeTab)[ 'engine-version' ];
         const warning = results.find(r => r.rule === 'camunda/version-mismatch');
 
         expect(warning).to.exist;
-        expect(warning.category).to.equal('warn');
+        expect(warning.severity).to.equal('warning');
 
       });
 
@@ -5169,7 +5181,7 @@ describe('<App>', function() {
         await app.lintTab(activeTab);
 
         // then
-        const results = app.getLintingState(activeTab);
+        const results = app.getHostDiagnostics(activeTab)[ 'engine-version' ];
         const warning = results.find(r => r.rule === 'camunda/version-mismatch');
 
         expect(warning).to.not.exist;
@@ -5201,7 +5213,7 @@ describe('<App>', function() {
         await app.lintTab(activeTab);
 
         // then
-        const results = app.getLintingState(activeTab);
+        const results = app.getHostDiagnostics(activeTab)[ 'engine-version' ];
         const warning = results.find(r => r.rule === 'camunda/version-mismatch');
 
         expect(warning).to.not.exist;
@@ -5230,7 +5242,7 @@ describe('<App>', function() {
         await app.lintTab(activeTab);
 
         // then
-        const results = app.getLintingState(activeTab);
+        const results = app.getHostDiagnostics(activeTab)[ 'engine-version' ];
         const warning = results.find(r => r.rule === 'camunda/version-mismatch');
 
         expect(warning).to.not.exist;
@@ -5262,7 +5274,7 @@ describe('<App>', function() {
         await app.lintTab(activeTab);
 
         // then
-        const results = app.getLintingState(activeTab);
+        const results = app.getHostDiagnostics(activeTab)[ 'engine-version' ];
         const warning = results.find(r => r.rule === 'camunda/version-mismatch');
 
         expect(warning).to.not.exist;
@@ -5290,7 +5302,7 @@ describe('<App>', function() {
         await app.lintTab(activeTab);
 
         // then
-        const results = app.getLintingState(activeTab);
+        const results = app.getHostDiagnostics(activeTab)[ 'engine-version' ];
         const warning = results.find(r => r.rule === 'camunda/version-mismatch');
 
         expect(warning).to.not.exist;
@@ -5330,7 +5342,7 @@ describe('<App>', function() {
 
           // then
           await waitFor(() => {
-            const warning = app.getLintingState(activeTab)
+            const warning = app.getHostDiagnostics(activeTab)[ 'engine-version' ]
               .find(r => r.rule === 'camunda/version-mismatch');
 
             expect(warning).to.exist;
@@ -5439,7 +5451,7 @@ describe('<App>', function() {
 
           // then
           await waitFor(() => {
-            const warning = app.getLintingState(activeTab)
+            const warning = app.getHostDiagnostics(activeTab)[ 'engine-version' ]
               .find(r => r.rule === 'camunda/version-mismatch');
 
             expect(warning).to.exist;

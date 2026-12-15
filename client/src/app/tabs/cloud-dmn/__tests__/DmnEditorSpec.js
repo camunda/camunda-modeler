@@ -2432,6 +2432,30 @@ describe('<DmnEditor>', function() {
   });
 
 
+  describe('diagnostics', function() {
+
+    it('should publish host diagnostics', async function() {
+
+      // given
+      const onAction = sinon.spy();
+
+      const report = { name: 'Engine profile', severity: 'warning', message: 'Mismatch' };
+
+      // when
+      await renderEditor(diagramXML, {
+        hostDiagnostics: { 'engine-version': [ report ] },
+        onAction
+      });
+
+      // then
+      expect(onAction).to.have.been.calledWith('diagnostics-changed', {
+        reports: [ { ...report, source: 'engine-version' } ]
+      });
+    });
+
+  });
+
+
   describe('engine profile', function() {
 
     function expectEngineProfile(xml, engineProfile) {

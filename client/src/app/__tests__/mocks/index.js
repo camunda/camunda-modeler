@@ -209,16 +209,17 @@ export class TabsProvider {
           return {
             lint(contents) {
               if (contents === 'linting-errors') {
-                return [
+                return { reports: [
                   {
                     id: 'Field_1',
                     path: [],
-                    message: 'foo'
+                    message: 'foo',
+                    severity: 'error'
                   }
-                ];
+                ], ruleErrors: [] };
               }
 
-              return [];
+              return { reports: [], ruleErrors: [] };
             }
           };
         },
@@ -233,16 +234,17 @@ export class TabsProvider {
           return {
             lint(contents) {
               if (contents === 'linting-errors') {
-                return [
+                return { reports: [
                   {
                     id: 'Field_1',
                     path: [],
-                    message: 'foo'
+                    message: 'foo',
+                    severity: 'error'
                   }
-                ];
+                ], ruleErrors: [] };
               }
 
-              return [];
+              return { reports: [], ruleErrors: [] };
             }
           };
         },
@@ -257,16 +259,17 @@ export class TabsProvider {
           return {
             lint(contents) {
               if (contents === 'linting-errors') {
-                return [
+                return { reports: [
                   {
                     id: 'Script_1',
                     path: [],
-                    message: 'foo'
+                    message: 'foo',
+                    severity: 'error'
                   }
-                ];
+                ], ruleErrors: [] };
               }
 
-              return [];
+              return { reports: [], ruleErrors: [] };
             }
           };
         },
