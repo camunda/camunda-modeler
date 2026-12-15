@@ -319,11 +319,11 @@ describe('<EmptyTab>', function() {
       await waitForCheck();
 
       // then
-      expect(getByRole('button', { name: 'Set up with c8ctl' })).to.exist;
+      expect(getByRole('button', { name: 'Set up with the CLI' })).to.exist;
     });
 
 
-    it('should explain c8ctl if Camunda is not running', async function() {
+    it('should explain the Camunda 8 CLI if Camunda is not running', async function() {
 
       // given
       const { getByRole } = createEmptyTab();
@@ -332,7 +332,7 @@ describe('<EmptyTab>', function() {
       await waitForCheck();
 
       // then
-      expect(getByRole('link', { name: 'What is c8ctl?' }).getAttribute('href')).to.include('docs.camunda.io/docs/apis-tools/c8ctl');
+      expect(getByRole('link', { name: 'What is the Camunda 8 CLI?' }).getAttribute('href')).to.include('docs.camunda.io/docs/apis-tools/c8ctl');
     });
 
 
@@ -344,10 +344,10 @@ describe('<EmptyTab>', function() {
       await waitForCheck();
 
       // when
-      fireEvent.click(getByRole('button', { name: 'Set up with c8ctl' }));
+      fireEvent.click(getByRole('button', { name: 'Set up with the CLI' }));
 
       // then
-      expect(within(getByRole('dialog')).getByText('c8ctl cluster start')).to.exist;
+      expect(within(getByRole('dialog')).getByText('c8 cluster start')).to.exist;
     });
 
 

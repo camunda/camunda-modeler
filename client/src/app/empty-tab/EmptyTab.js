@@ -351,7 +351,7 @@ export default class EmptyTab extends PureComponent {
   }
 
   renderC8ctlLink() {
-    return <Link inline href={ C8CTL_DOCS_URL } title="c8ctl documentation">c8ctl CLI</Link>;
+    return <Link inline href={ C8CTL_DOCS_URL } title="Camunda 8 CLI documentation">Camunda 8 CLI (c8ctl)</Link>;
   }
 
   renderLocalCamunda() {
@@ -408,11 +408,11 @@ export default class EmptyTab extends PureComponent {
           localCamunda === null && (
             <>
               <Text as="p" variant="body-subtle">
-                Install the c8ctl CLI and start a local Camunda 8 environment to deploy and test.
+                Install the Camunda 8 CLI (c8ctl) and start a local Camunda 8 environment to deploy and test.
               </Text>
               <div className="welcome-local__actions">
-                <Button size="sm" onClick={ this.openSetup }>Set up with c8ctl</Button>
-                <Link inline href={ C8CTL_DOCS_URL } className="welcome-local__docs">What is c8ctl?</Link>
+                <Button size="sm" onClick={ this.openSetup }>Set up with the CLI</Button>
+                <Link inline href={ C8CTL_DOCS_URL } className="welcome-local__docs">What is the Camunda 8 CLI?</Link>
               </div>
             </>
           )
@@ -595,28 +595,28 @@ export default class EmptyTab extends PureComponent {
   renderSetupDialog() {
     return (
       <Modal onClose={ this.closeSetup }>
-        <Modal.Title>Run Camunda locally with c8ctl</Modal.Title>
+        <Modal.Title>Run Camunda locally with the Camunda 8 CLI</Modal.Title>
         <Modal.Body>
           <div id="welcome-page-local-setup" className={ css.LocalSetup }>
             <Text as="p" variant="body-subtle">
-              The <InlineCode>c8ctl</InlineCode> CLI starts Camunda 8 Run on your machine,
+              The Camunda 8 CLI (<InlineCode>c8ctl</InlineCode>) starts Camunda 8 Run on your machine,
               and deploys, runs and inspects your processes from the terminal. Requires Node.js.
             </Text>
             <ol className="local-setup__steps">
               <li>
-                <Text as="p" variant="label-md-strong">Install c8ctl</Text>
+                <Text as="p" variant="label-md-strong">Install the Camunda 8 CLI</Text>
                 <CodeBlock copyLabel="Copy install command">npm install -g @camunda8/cli</CodeBlock>
               </li>
               <li>
                 <Text as="p" variant="label-md-strong">Start Camunda</Text>
-                <CodeBlock copyLabel="Copy start command">c8ctl cluster start</CodeBlock>
+                <CodeBlock copyLabel="Copy start command">c8 cluster start</CodeBlock>
                 <Text as="p" variant="body-subtle">
                   The first start downloads Camunda 8 Run. Once it runs, the start page shows it.
                 </Text>
               </li>
             </ol>
             <div className="local-setup__links">
-              <Link inline href={ C8CTL_DOCS_URL }>c8ctl documentation</Link>
+              <Link inline href={ C8CTL_DOCS_URL }>Camunda 8 CLI documentation</Link>
               <Link inline href={ LOCAL_SETUP_DOCS_URL }>Other ways to run Camunda locally</Link>
               <Link inline href={ C8RUN_DOWNLOAD_URL }>Download Camunda 8 Run without Node.js</Link>
             </div>
