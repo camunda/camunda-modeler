@@ -78,6 +78,37 @@ describe('MenuBuilder', function() {
   });
 
 
+  it('should build context menu for loading tab missing from state', function() {
+    const menuBuilder = new MenuBuilder({
+      type: 'tab',
+      attrs: {
+        tabId: 'loading-tab'
+      },
+      state: {
+        tabs: []
+      }
+    });
+
+    const contextMenu = menuBuilder.buildContextMenu();
+
+    expect(contextMenu).to.exist;
+    expectMenu(contextMenu, [
+      'Close Tab',
+      'Close All Tabs',
+      'Close Other Tabs',
+      undefined,
+      'Reveal in File Explorer',
+      'Copy File Path'
+    ]);
+
+    const revealItem = contextMenu.menu.find(item => item.label === 'Reveal in File Explorer');
+    const copyPathItem = contextMenu.menu.find(item => item.label === 'Copy File Path');
+
+    expect(revealItem.enabled).to.be.false;
+    expect(copyPathItem.enabled).to.be.false;
+  });
+
+
   describe('plugins menu', function() {
 
     it('should accept callable values for enabled', function() {
