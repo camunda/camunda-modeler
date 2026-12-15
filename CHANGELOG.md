@@ -16,6 +16,7 @@ ___Note:__ Yet to be released changes appear here._
 
 * `FEAT`: keep user input when updating or migrating element templates that define `updatePaths` ([#6332](https://github.com/camunda/camunda-modeler/issues/6332), [bpmn-io/bpmn-js-element-templates#325](https://github.com/bpmn-io/bpmn-js-element-templates/pull/325))
 * `FEAT`: review the changes of an element template update or migration before applying it ([#6332](https://github.com/camunda/camunda-modeler/issues/6332), [bpmn-io/element-template-changelog#1](https://github.com/bpmn-io/element-template-changelog/pull/1))
+* `FIX`: show configuration warnings in the problems panel ([#6377](https://github.com/camunda/camunda-modeler/issues/6377))
 
 ## 5.54.0
 
