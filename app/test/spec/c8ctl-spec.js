@@ -436,17 +436,19 @@ describe('C8ctl', function() {
 
   describe('errors', function() {
 
-    function failingWith(code, problem) {
+    function failingWith(code, problem, field) {
       return createApi({
         getTopology: async () => {
-          throw createC8ctlError(code, problem);
+          throw createC8ctlError(code, problem, field);
         }
       });
     }
 
-    for (const [ code, endpoint, reason, problem ] of [
+    for (const [ code, endpoint, reason, problem, field ] of [
       [ 'connection-failed', SELF_MANAGED_ENDPOINT(), 'CONTACT_POINT_UNAVAILABLE' ],
       [ 'connection-failed', SAAS_ENDPOINT(), 'CLUSTER_UNAVAILABLE' ],
+      [ 'connection-failed', SELF_MANAGED_OAUTH_ENDPOINT(), 'OAUTH_URL', undefined, 'oAuthUrl' ],
+      [ 'connection-failed', SAAS_ENDPOINT(), 'OAUTH_URL', undefined, 'oAuthUrl' ],
       [ 'unauthorized', SELF_MANAGED_ENDPOINT(), 'UNAUTHORIZED' ],
       [ 'unauthorized', SAAS_ENDPOINT(), 'INVALID_CREDENTIALS' ],
       [ 'forbidden', SELF_MANAGED_ENDPOINT(), 'FORBIDDEN' ],
@@ -459,10 +461,10 @@ describe('C8ctl', function() {
       [ 'unknown', SELF_MANAGED_ENDPOINT(), 'UNKNOWN' ]
     ]) {
 
-      it(`should report <${ code }> on ${ endpoint.type } as ${ reason }`, async function() {
+      it(`should report <${ code }>${ field ? ` on field <${ field }>` : '' } on ${ endpoint.type } as ${ reason }`, async function() {
 
         // given
-        const c8ctl = createC8ctl(failingWith(code, problem));
+        const c8ctl = createC8ctl(failingWith(code, problem, field));
 
         // when
         const result = await c8ctl.getGatewayVersion({ endpoint });
@@ -818,12 +820,13 @@ function wrapStubs(overrides) {
   );
 }
 
-function createC8ctlError(code, problem) {
+function createC8ctlError(code, problem, field) {
   return {
     isC8ctlError: true,
     code,
     message: code,
     ...(problem ? { problem } : {}),
+    ...(field ? { field } : {}),
     toJSON() {
       return { code };
     }

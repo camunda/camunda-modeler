@@ -587,6 +587,10 @@ function toErrorReason(error, endpoint) {
 
   switch (error.code) {
   case 'connection-failed':
+    if (error.field === 'oAuthUrl') {
+      return ERROR_REASONS.OAUTH_URL;
+    }
+
     return saas
       ? ERROR_REASONS.CLUSTER_UNAVAILABLE
       : ERROR_REASONS.CONTACT_POINT_UNAVAILABLE;
