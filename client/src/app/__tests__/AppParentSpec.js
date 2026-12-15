@@ -1283,6 +1283,43 @@ describe('<AppParent>', function() {
       });
     });
 
+
+    it('should log plugin warnings', function(done) {
+
+      // given
+      const backend = new Backend({
+        sendReady: async () => backend.receive('client:started')
+      });
+
+      const plugins = new Plugins({
+        getWarnings: () => [ 'Plug-in <foo> registers Camunda 8 BPMN lint rules.' ]
+      });
+
+      // when
+      const { instance } = createAppParent({
+        globals: {
+          backend,
+          plugins
+        },
+        onStarted: async () => {
+          try {
+            const app = instance.getApp();
+
+            // then
+            await waitFor(() => {
+              expect(app.state.logEntries).to.eql([
+                { category: 'warning', message: 'Plug-in <foo> registers Camunda 8 BPMN lint rules.' }
+              ]);
+            });
+
+            done();
+          } catch (error) {
+            done(error);
+          }
+        }
+      });
+    });
+
   });
 
 });

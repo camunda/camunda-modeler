@@ -43,11 +43,20 @@ import * as DmnJsPropertiesPanel from 'dmn-js-properties-panel';
 
 const PLUGINS_PROTOCOL = 'app-plugins://';
 
+// lint rules for these types run in the lint worker, never on the main thread
+const WORKER_LINT_RULES_TYPES = [
+  'lintRules.cloud-bpmn'
+];
+
 export default class Plugins {
 
   constructor(appPlugins) {
     this.appPlugins = appPlugins;
     this.errors = [];
+
+    // registration => name of the plug-in that registered it
+    this._registrationNames = new Map();
+    this._attributedCount = 0;
   }
 
   /**
@@ -62,7 +71,7 @@ export default class Plugins {
 
     return Promise.resolve()
       .then(() => Promise.all(stylePlugins.map(this._loadStylePlugin)))
-      .then(() => Promise.all(scriptPlugins.map(this._loadScriptPlugin)));
+      .then(() => Promise.all(scriptPlugins.map(plugin => this._loadScriptPlugin(plugin))));
   }
 
   /**
@@ -155,6 +164,52 @@ export default class Plugins {
   }
 
   /**
+   * Get warnings about plug-ins, e.g. use of deprecated APIs.
+   *
+   * @returns {string[]}
+   */
+  getWarnings() {
+    const appPlugins = this.getAppPlugins() || [];
+
+    const names = new Set();
+
+    this.getClientPlugins().forEach(registration => {
+      if (!WORKER_LINT_RULES_TYPES.includes(registration.type)) {
+        return;
+      }
+
+      const name = this._registrationNames.get(registration) || 'unknown';
+
+      const appPlugin = appPlugins.find(appPlugin => appPlugin.name === name);
+
+      // plug-ins may register in-process rules for older Camunda Modeler
+      // versions, while shipping a lint rules script for this one
+      if (appPlugin && appPlugin.lintRules) {
+        return;
+      }
+
+      names.add(name);
+    });
+
+    return Array.from(names).map(name => (
+      `Plug-in <${ name }> registers Camunda 8 BPMN lint rules (\`lintRules.cloud-bpmn\`) ` +
+      'from its client script. These rules are ignored, as Camunda 8 BPMN is linted in a web worker. ' +
+      'Ship them as a separate, DOM-free script and declare it as `lintRules` in the plug-in descriptor.'
+    ));
+  }
+
+  /**
+   * Get the lint rules scripts of plug-ins, to be loaded into the lint worker.
+   *
+   * @returns { { name: string, script: string }[] }
+   */
+  getLintRules() {
+    return (this.getAppPlugins() || [])
+      .filter(appPlugin => appPlugin.lintRules)
+      .map(({ name, lintRules }) => ({ name, script: lintRules }));
+  }
+
+  /**
    * Get plugins of type.
    *
    * @param {string} type - Plugin type.
@@ -202,11 +257,33 @@ export default class Plugins {
       scriptTag.src = script;
       scriptTag.type = 'text/javascript';
       scriptTag.async = false;
-      scriptTag.onload = resolve;
+      scriptTag.onload = () => {
+        this._attributeRegistrations(name);
+
+        resolve();
+      };
       scriptTag.dataset.name = name;
 
       document.head.appendChild(scriptTag);
     });
+  }
+
+  /**
+   * Attribute registrations made since the last call to the given plug-in.
+   *
+   * Scripts execute in order and their `load` event fires right after
+   * execution, so new registrations stem from the script that just loaded.
+   *
+   * @param {string} name
+   */
+  _attributeRegistrations(name) {
+    const registrations = this.getClientPlugins();
+
+    registrations.slice(this._attributedCount).forEach(registration => {
+      this._registrationNames.set(registration, name);
+    });
+
+    this._attributedCount = registrations.length;
   }
 
   /**

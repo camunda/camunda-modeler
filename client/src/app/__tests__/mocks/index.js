@@ -317,6 +317,14 @@ export class TabsProvider {
     return names;
   }
 
+  onLintPluginError(listener) {
+    this.lintPluginErrorListener = listener;
+
+    return () => {
+      this.lintPluginErrorListener = null;
+    };
+  }
+
   getProviders() {
     return this.providers;
   }
@@ -658,6 +666,14 @@ export class Plugins extends Mock {
   }
 
   getErrors() {
+    return [];
+  }
+
+  getWarnings() {
+    return [];
+  }
+
+  getLintRules() {
     return [];
   }
 }

@@ -10,12 +10,10 @@
 
 const path = require('path');
 
-module.exports = {
+const common = {
   mode: 'development',
-  entry: './client/index.js',
   output: {
-    path: path.resolve(__dirname, 'dist'),
-    filename: 'client.js'
+    path: path.resolve(__dirname, 'dist')
   },
   module: {
     rules: [
@@ -27,3 +25,25 @@ module.exports = {
   },
   devtool: 'cheap-module-source-map'
 };
+
+module.exports = [
+  {
+    ...common,
+    entry: './client/index.js',
+    output: {
+      ...common.output,
+      filename: 'client.js'
+    }
+  },
+  {
+    ...common,
+
+    // loaded into the lint worker, which has no DOM
+    target: 'webworker',
+    entry: './lint-rules/index.js',
+    output: {
+      ...common.output,
+      filename: 'lint-rules.js'
+    }
+  }
+];
