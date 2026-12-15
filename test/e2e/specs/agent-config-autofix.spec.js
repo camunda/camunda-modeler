@@ -186,6 +186,36 @@ test.describe('template update autofix', function() {
   });
 
 
+  test('should migrate directly and undo in one step', async function({ launch, tmp }) {
+
+    // given
+    const { app, file } = await launchWithOutdatedTemplate(launch, tmp, { migration: true });
+    const { bpmnEditor: editor, problemsPanel } = new Modeler(app);
+
+    await editor.canvas().waitFor();
+    await problemsPanel.open();
+
+    const finding = problemsPanel.items().filter({ hasText: 'Element has template migration available.' });
+    await expect(finding.getByRole('button', { name: 'Update element template', exact: true })).toHaveCount(0);
+
+    // when
+    await finding.getByRole('button', { name: 'Migrate element template', exact: true }).click();
+
+    // then
+    await expect(editor.element('ServiceTask_1')).toHaveClass(/\bselected\b/);
+    await expect(finding).toHaveCount(0);
+    await app.shortcut('CommandOrControl+S');
+    await expectFileContains(file, 'zeebe:modelerTemplate="io.camunda.examples.MigrationE2E"');
+    await expectFileContains(file, 'type="io.camunda:e2e:3"');
+
+    await editor.undo();
+    await app.shortcut('CommandOrControl+S');
+    await expectFileContains(file, 'zeebe:modelerTemplate="io.camunda.examples.CredentialsE2E"');
+    await expectFileContains(file, 'type="io.camunda:e2e:1"');
+    await expect(finding).toHaveCount(1);
+  });
+
+
   test('should offer migration and review together, and undo the migration', async function({ launch, tmp }) {
 
     // given
@@ -195,7 +225,7 @@ test.describe('template update autofix', function() {
     await editor.canvas().waitFor();
     await problemsPanel.open();
 
-    const finding = problemsPanel.items().filter({ hasText: 'Element has updated template available.' });
+    const finding = problemsPanel.items().filter({ hasText: 'Element has template migration available.' });
     const migrate = finding.getByRole('button', { name: 'Migrate element template', exact: true });
     const review = finding.getByRole('button', { name: 'Review template changes', exact: true });
 
