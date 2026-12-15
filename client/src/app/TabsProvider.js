@@ -23,6 +23,8 @@ import { Bot } from '@camunda/design-system/icons';
 import { Linter as BpmnLinter } from '@camunda/linting';
 import { FormLinter } from '@camunda/form-linting/lib/FormLinter';
 
+import WorkerLinter, { createLintWorkerClient } from './linting/bpmn/WorkerLinter';
+
 import bpmnDiagram from './tabs/bpmn/diagram.bpmn';
 import cloudBpmnDiagram from './tabs/cloud-bpmn/diagram.bpmn';
 import dmnDiagram from './tabs/dmn/diagram.dmn';
@@ -68,7 +70,6 @@ import FormIcon from '../../resources/icons/file-types/Form.svg';
 import { getDefaultVersion } from './tabs/EngineProfile';
 
 import { getCloudTemplates } from '../util/elementTemplates';
-import { CloudElementTemplatesLinterPlugin } from 'bpmn-js-element-templates';
 import { RPALinter } from '@camunda/rpa-integration';
 
 import { utmTag } from '../util/utmTag';
@@ -143,9 +144,20 @@ const formLinter = new FormLinter();
  */
 export default class TabsProvider {
 
-  constructor(plugins = [], settings) {
+  /**
+   * @param {Array<Object>} [plugins] tab plug-ins
+   * @param {Object} [settings]
+   * @param {Object} [options]
+   * @param { { name: string, script: string }[] } [options.lintRules] plug-in lint rules scripts
+   */
+  constructor(plugins = [], settings, options = {}) {
     const self = this;
     this.settings = settings;
+
+    // Camunda 8 BPMN is linted in a web worker, including plug-in rules
+    const lintWorkerClient = this._lintWorkerClient = createLintWorkerClient({
+      plugins: options.lintRules
+    });
     this.providers = {
       empty: {
         canOpen(file) {
@@ -218,17 +230,15 @@ export default class TabsProvider {
             action: 'create-cloud-bpmn-diagram'
           } ];
         },
-        async getLinter(plugins = [], tab, getConfig) {
+        async getLinter(plugins, tab, getConfig) {
           const templates = await getConfig('bpmn.elementTemplates', tab.file) || [];
           const cloudTemplates = getCloudTemplates(templates);
 
-          return new BpmnLinter({
-            modeler: 'desktop',
-            type: 'cloud',
-            plugins: [
-              ...plugins,
-              CloudElementTemplatesLinterPlugin(cloudTemplates)
-            ]
+          // plug-in rules are loaded into the lint worker (cf. `lintRules` in
+          // the plug-in descriptor), registrations in client scripts are ignored
+          return new WorkerLinter({
+            client: lintWorkerClient,
+            templates: cloudTemplates
           });
         }
       },
@@ -667,6 +677,17 @@ export default class TabsProvider {
       },
       type
     };
+  }
+
+  /**
+   * Listen to plug-in lint rules that failed to load into the lint worker.
+   *
+   * @param { (error: { name: string, message: string }) => void } listener
+   *
+   * @return {() => void} unsubscribe
+   */
+  onLintPluginError(listener) {
+    return this._lintWorkerClient.onPluginError(listener);
   }
 
   linkSettings(settings) {

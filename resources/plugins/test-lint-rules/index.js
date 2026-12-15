@@ -10,5 +10,8 @@
 
 module.exports = {
   name: 'test-lint-rules',
-  script: './dist/client.js'
+  script: './dist/client.js',
+
+  // DOM-free script, loaded into the lint worker (Camunda 8 BPMN)
+  lintRules: './dist/lint-rules.js'
 };

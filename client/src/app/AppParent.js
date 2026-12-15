@@ -311,6 +311,7 @@ export default class AppParent extends PureComponent {
     // plug-ins load before the app mounts; log their errors only now, as an
     // earlier entry is hidden when the restored workspace layout closes the log
     this.getPlugins().getErrors().forEach(message => this.logToClient(getClientEntry('error', message)));
+    this.getPlugins().getWarnings().forEach(message => this.logToClient(getClientEntry('warning', message)));
 
     if (typeof onStarted === 'function') {
       onStarted();

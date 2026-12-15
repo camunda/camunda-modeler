@@ -65,7 +65,9 @@ async function render() {
     migrateConnections(globals.settings, globals.config);
   };
 
-  const tabsProvider = new TabsProvider(plugins.get('tabs'), globals.settings);
+  const tabsProvider = new TabsProvider(plugins.get('tabs'), globals.settings, {
+    lintRules: plugins.getLintRules()
+  });
 
   const root = createRoot(rootElement);
   root.render(
