@@ -6,6 +6,8 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 
 ___Note:__ Yet to be released changes appear here._
 
+## 5.55.0
+
 * `FIX`: do not color Camunda 7 tabs like Camunda 8 project tabs ([#5559](https://github.com/camunda/camunda-modeler/issues/5559))
 * `FIX`: fix forms of the AI agent blueprint project, created from the welcome page, sometimes opening empty ([#6380](https://github.com/camunda/camunda-modeler/pull/6380))
 * `FIX`: do not open the credential editor when a stored credential cannot be read ([bpmn-io/credential-editor#5](https://github.com/bpmn-io/credential-editor/pull/5))
