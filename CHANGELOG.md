@@ -18,7 +18,7 @@ ___Note:__ Yet to be released changes appear here._
 * `DEPS`: update to `@bpmn-io/form-js@2.2.3`
 * `DEPS`: update to `@bpmn-io/properties-panel@3.62.0`
 * `DEPS`: update to `@bpmn-io/svg-to-image@1.0.2`
-* `DEPS`: update to `@bpmn-io/variable-resolver@3.4.0`
+* `DEPS`: update to `@bpmn-io/variable-resolver@3.5.1`
 * `DEPS`: update to `bpmn-js-element-templates@2.44.0`
 * `DEPS`: update to `bpmn-moddle@10.4.0`
 * `DEPS`: update to `camunda-bpmn-js@5.41.0`
@@ -36,6 +36,7 @@ ___Note:__ Yet to be released changes appear here._
 * `FEAT`: linting uses custom migration message if available ([bpmn-io/bpmn-js-element-templates#342](https://github.com/bpmn-io/bpmn-js-element-templates/pull/342))
 * `FEAT`: analyze all FEEL-enabled zeebe properties ([bpmn-io/variable-resolver#134](https://github.com/bpmn-io/variable-resolver/pull/134))
 * `FEAT`: analyze extension elements on the process ([bpmn-io/variable-resolver#134](https://github.com/bpmn-io/variable-resolver/pull/134))
+* `FEAT`: resolve variables without blocking the user interface ([#5219](https://github.com/camunda/camunda-modeler/issues/5219), [bpmn-io/variable-resolver#139](https://github.com/bpmn-io/variable-resolver/pull/139), [bpmn-io/variable-resolver#141](https://github.com/bpmn-io/variable-resolver/pull/141))
 * `FEAT`: add `zeebe:Case` marker on `bpmn:Process` and `zeebe:Stage` marker, with `alternative`, on `bpmn:SubProcess` ([camunda/zeebe-bpmn-moddle#96](https://github.com/camunda/zeebe-bpmn-moddle/pull/96))
 * `FIX`: preserve dependent user input valid across template changes ([bpmn-io/bpmn-js-element-templates#335](https://github.com/bpmn-io/bpmn-js-element-templates/pull/335))
 * `FIX`: keep group header buttons on a single line, truncating their label if space is short ([bpmn-io/properties-panel#575](https://github.com/bpmn-io/properties-panel/pull/575))
