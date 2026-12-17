@@ -517,7 +517,7 @@ function renderTab(modeler, options = {}) {
 
   const mockSubscribe = (event, listener) => {
     if (event === 'connectionManager.connectionStatusChanged' && connectionCheckResult && !options.connectionCheckPending) {
-      setTimeout(() => listener(connectionCheckResult), 0);
+      listener(connectionCheckResult);
     }
     return {
       cancel: () => {}
