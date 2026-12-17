@@ -22,7 +22,7 @@ describe('<ZeebePlugin>', function() {
     // when
     const { container } = render(
       <ZeebePlugin
-        _getGlobal={ () => {} }
+        _getGlobal={ (name) => (name === 'backend' && { on: () => ({ cancel() {} }) }) }
         subscribe={ () => ({ cancel() {} }) }
       />
     );

@@ -289,6 +289,9 @@ async function launch(options = {}) {
     ],
     env: {
       ...process.env,
+
+      // connections are c8ctl profiles; keep them out of the user's own c8ctl
+      C8CTL_DATA_DIR: path.join(userDataDir, 'c8ctl'),
       ...env
     }
   });
