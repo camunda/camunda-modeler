@@ -208,7 +208,7 @@ describe('<Overlay>', function() {
       await nextTick();
 
       // when
-      clickOutside(document.body);
+      await clickOutside(document.body);
 
       // then
       expect(onCloseSpy).to.have.been.called;
@@ -247,7 +247,7 @@ describe('<Overlay>', function() {
       await nextTick();
 
       // when
-      clickOutside(anchor);
+      await clickOutside(anchor);
 
       // then
       expect(onCloseSpy).to.not.be.called;
@@ -303,7 +303,7 @@ describe('<Overlay>', function() {
       await nextTick();
 
       // when
-      clickOutside(document.body);
+      await clickOutside(document.body);
 
       // then
       expect(onCloseSpy).to.not.have.been.called;
@@ -445,10 +445,13 @@ function nextTick() {
   return new Promise(resolve => setTimeout(resolve));
 }
 
-// the popover dismisses on the click that follows an outside pointerdown
-function clickOutside(target) {
+// the popover dismisses on the click that follows an outside pointerdown,
+// a microtask later for synthetic (untrusted) clicks
+async function clickOutside(target) {
   fireEvent.pointerDown(target);
   fireEvent.click(target);
+
+  await Promise.resolve();
 }
 
 function expectStyle(overlay, expectedStyle) {
