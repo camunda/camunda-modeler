@@ -1196,6 +1196,19 @@ export class App extends PureComponent {
       log('linted tab', { tabId: tab.id });
     }
 
+    if (tab === this.state.activeTab) {
+      results = results.map(report => {
+        const actions = this.tabRef.current?.resolveLintActions?.(report);
+
+        return actions ? {
+          ...report,
+          actions: actions.map(({ id, label, ariaLabel, tooltip }) => ({
+            id, label, ariaLabel, tooltip
+          }))
+        } : report;
+      });
+    }
+
     this.setLintingState(tab, results);
   };
 

@@ -14,6 +14,8 @@ import debug from 'debug';
 
 import { isFunction } from 'min-dash';
 
+import { resolveActions } from '@camunda/linting-autofix';
+
 import {
   Loader
 } from '../../primitives';
@@ -685,6 +687,19 @@ export class BpmnEditor extends CachedComponent {
     onAction('lint-tab', { contents });
   };
 
+  resolveLintActions = (report) => {
+    const modeler = this.getModeler();
+    const element = modeler.get('elementRegistry').get(report.id);
+
+    if (!element || modeler.get('rules').allowed('element.updateProperties', { element, properties: {} }) !== true) {
+      return [];
+    }
+
+    return resolveActions(report, element, {
+      elementTemplates: modeler.get('elementTemplates', false)
+    });
+  };
+
   isLintingActive = () => {
     return this.getModeler().get('linting').isActive();
   };
@@ -911,8 +926,28 @@ export class BpmnEditor extends CachedComponent {
       };
     }
 
+    if (action === 'applyLintAction') {
+      const { report, actionId } = context;
+      const resolved = this.resolveLintActions(report).find(candidate => candidate.id === actionId);
+
+      if (!resolved) {
+        return;
+      }
+
+      if (resolved.type === 'event') {
+        modeler.get('linting').showError(report);
+
+        return modeler.get('eventBus').fire(resolved.event, resolved.context);
+      }
+
+      modeler.get('commandStack').execute('properties-panel.multi-command-executor', resolved.apply());
+
+      action = 'showLintError';
+      context = report;
+    }
+
     if (action === 'showLintError') {
-      this.getModeler().get('linting').showError(context);
+      modeler.get('linting').showError(context);
 
       return;
     }

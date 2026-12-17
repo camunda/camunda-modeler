@@ -36,6 +36,10 @@ export function createTab(tabName, providers) {
       return this.tabRef.current.triggerAction(action, options);
     }
 
+    resolveLintActions(report) {
+      return this.tabRef.current?.resolveLintActions?.(report);
+    }
+
     componentDidCatch(error, info) {
       this.props.onError(this.props.tab, error, info);
     }
