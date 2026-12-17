@@ -13,35 +13,12 @@
  */
 
 import { CONNECTION_CHECK_ERROR_MESSAGES } from '../deployment-plugin/ConnectionCheckErrors';
+import { TARGET_TYPES } from '../../../remote/ZeebeAPI';
 
+const GRPC_SAAS_URL = /^((https|grpcs):\/\/|)[a-z\d-]+\.[a-z]+-\d+\.zeebe\.camunda\.io(:443|)\/?$/;
 
-const GRPC_ERROR_CODES = {
-  0: 'OK',
-  1: 'CANCELLED',
-  2: 'UNKNOWN',
-  3: 'INVALID_ARGUMENT',
-  4: 'DEADLINE_EXCEEDED',
-  5: 'NOT_FOUND',
-  6: 'ALREADY_EXISTS',
-  7: 'PERMISSION_DENIED',
-  8: 'RESOURCE_EXHAUSTED',
-  9: 'FAILED_PRECONDITION',
-  10: 'ABORTED',
-  11: 'OUT_OF_RANGE',
-  12: 'UNIMPLEMENTED',
-  13: 'INTERNAL',
-  14: 'UNAVAILABLE',
-  15: 'DATA_LOSS',
-  16: 'UNAUTHENTICATED'
-};
+const GRPC_PORT = '26500';
 
-export function getGRPCErrorCode(response) {
-  const {
-    code
-  } = response;
-
-  return code ? GRPC_ERROR_CODES[ code ] : 'UNKNOWN';
-}
 
 export function getMessageForReason(reason) {
   return CONNECTION_CHECK_ERROR_MESSAGES[reason] || CONNECTION_CHECK_ERROR_MESSAGES.UNKNOWN;
@@ -67,4 +44,39 @@ export function isC8RunConnection(connection) {
   const nameMatches = /^c8run/i.test(connection.name);
 
   return urlMatches && nameMatches;
+}
+
+/**
+ * Check if a connection uses a gRPC address: a SaaS gRPC URL
+ * (`<cluster-id>.<region>.zeebe.camunda.io`), a `grpc(s)://` URL, or the
+ * default gRPC port. Desktop Modeler connects through the REST API only.
+ *
+ * @param {Endpoint} connection
+ *
+ * @returns {boolean}
+ */
+export function isGrpcConnection(connection) {
+  if (!connection) {
+    return false;
+  }
+
+  const {
+    targetType,
+    contactPoint = '',
+    camundaCloudClusterUrl = ''
+  } = connection;
+
+  if (targetType === TARGET_TYPES.CAMUNDA_CLOUD) {
+    return GRPC_SAAS_URL.test(camundaCloudClusterUrl);
+  }
+
+  if (/^grpcs?:\/\//i.test(contactPoint)) {
+    return true;
+  }
+
+  try {
+    return new URL(contactPoint).port === GRPC_PORT;
+  } catch (error) {
+    return false;
+  }
 }

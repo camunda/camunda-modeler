@@ -27,7 +27,7 @@ import * as css from './ConnectionManagerSettingsComponent.css';
 import { TARGET_TYPES } from '../../../remote/ZeebeAPI';
 
 import { CONNECTION_CHECK_ERROR_REASONS, getConnectionCheckFieldErrors } from '../deployment-plugin/ConnectionCheckErrors';
-import { isC8RunConnection } from '../shared/util';
+import { isC8RunConnection, isGrpcConnection } from '../shared/util';
 import { C8RUN_DOCUMENTATION_URL, C8RUN_DOWNLOAD_URL, C8RUN_TROUBLESHOOTING_URL } from './constants';
 
 const DRAFT = 'connection';
@@ -221,6 +221,12 @@ function ConnectionCheck({ connectionChecker }) {
     const checker = connectionChecker.current;
 
     setResult(null);
+
+    if (isGrpcConnection(connection)) {
+      checker.stopChecking();
+      setResult({ success: false, reason: CONNECTION_CHECK_ERROR_REASONS.GRPC_URL });
+      return;
+    }
 
     if (Object.keys(validateProperties(connection, properties)).length) {
       checker.stopChecking();

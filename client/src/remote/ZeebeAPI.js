@@ -173,15 +173,14 @@ export default class ZeebeAPI {
     });
   }
 
-  getAuthorizations(options, resourceType, page) {
+  getAuthorizations(options, resourceType) {
     let { endpoint } = options;
 
     endpoint = getEndpointForTargetType(endpoint);
 
     return this._backend.send('zeebe:getAuthorizations', {
       endpoint,
-      resourceType,
-      ...(page ? { page } : {})
+      resourceType
     });
   }
 
@@ -197,15 +196,14 @@ export default class ZeebeAPI {
     });
   }
 
-  searchClusterVariables(options, filter, page) {
+  searchClusterVariables(options, filter) {
     let { endpoint } = options;
 
     endpoint = getEndpointForTargetType(endpoint);
 
     return this._backend.send('zeebe:searchClusterVariables', {
       endpoint,
-      filter,
-      ...(page ? { page } : {})
+      filter
     });
   }
 

@@ -330,7 +330,7 @@ describe('<ZeebeAPI>', function() {
         targetType: TARGET_TYPES.CAMUNDA_CLOUD,
         camundaCloudClientId: 'foo',
         camundaCloudClientSecret: 'bar',
-        camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443',
+        camundaCloudClusterUrl: 'https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
         tenantId: 'my-tenant'
       };
 
@@ -362,7 +362,7 @@ describe('<ZeebeAPI>', function() {
         targetType: TARGET_TYPES.CAMUNDA_CLOUD,
         camundaCloudClientId: 'foo',
         camundaCloudClientSecret: 'bar',
-        camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443'
+        camundaCloudClusterUrl: 'https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx'
       };
 
       // when
@@ -1469,26 +1469,6 @@ describe('<ZeebeAPI>', function() {
 
     });
 
-
-    it('should get authorizations with pagination', function() {
-
-      // given
-      const backend = new MockBackend({ send: sinon.spy() });
-      const zeebeAPI = new ZeebeAPI(backend);
-      const endpoint = {
-        targetType: TARGET_TYPES.SELF_HOSTED,
-        authType: AUTH_TYPES.NONE,
-        contactPoint: 'http://localhost:26500'
-      };
-      const page = { from: 100, limit: 100 };
-
-      // when
-      zeebeAPI.getAuthorizations({ endpoint }, 'CLUSTER_VARIABLE', page);
-
-      // then
-      expect(backend.send).to.have.been.calledWithMatch('zeebe:getAuthorizations', { page });
-    });
-
   });
 
 
@@ -1564,26 +1544,6 @@ describe('<ZeebeAPI>', function() {
         filter
       });
 
-    });
-
-
-    it('should search cluster variables with pagination', function() {
-
-      // given
-      const backend = new MockBackend({ send: sinon.spy() });
-      const zeebeAPI = new ZeebeAPI(backend);
-      const endpoint = {
-        targetType: TARGET_TYPES.SELF_HOSTED,
-        authType: AUTH_TYPES.NONE,
-        contactPoint: 'http://localhost:26500'
-      };
-      const page = { from: 100, limit: 100 };
-
-      // when
-      zeebeAPI.searchClusterVariables({ endpoint }, {}, page);
-
-      // then
-      expect(backend.send).to.have.been.calledWithMatch('zeebe:searchClusterVariables', { page });
     });
 
   });

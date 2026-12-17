@@ -24,8 +24,7 @@ import TaskTestingTab, {
   LINTING_ERRORS_DESCRIPTION,
   LINTING_ERRORS_TITLE,
   SHOW_PROBLEMS_LABEL,
-  UNSUPPORTED_EXECUTION_PLATFORM_VERSION_TITLE,
-  UNSUPPORTED_PROTOCOL_TITLE
+  UNSUPPORTED_EXECUTION_PLATFORM_VERSION_TITLE
 } from '../TaskTestingTab';
 
 import { Config, Deployment, StartInstance, ZeebeAPI } from '../../../../../../__tests__/mocks';
@@ -94,7 +93,6 @@ describe('<TaskTestingTab>', function() {
         connectionCheckResult: {
           success: true,
           response: {
-            protocol: 'rest',
             gatewayVersion: '8.7.0'
           }
         }
@@ -119,61 +117,7 @@ describe('<TaskTestingTab>', function() {
         connectionCheckResult: {
           success: true,
           response: {
-            protocol: 'rest',
             gatewayVersion: '8.7.0'
-          }
-        },
-        onAction
-      });
-
-      await selectElement(modeler, 'Task_1');
-
-      // when
-      const button = await screen.findByTestId('configure-btn');
-
-      button.click();
-
-      // then
-      await waitFor(() => {
-        expect(onAction).to.have.been.calledWith('open-connection-selector');
-      });
-    });
-
-
-    it('should show error (gRPC connection not supported)', async function() {
-
-      // given
-      renderTab(modeler, {
-        connectionCheckResult: {
-          success: true,
-          response: {
-            protocol: 'grpc',
-            gatewayVersion: '8.8.0'
-          }
-        }
-      });
-
-      // when
-      await selectElement(modeler, 'Task_1');
-
-      // then
-      await waitFor(() => {
-        expect(screen.getByText(UNSUPPORTED_PROTOCOL_TITLE)).to.exist;
-      });
-    });
-
-
-    it('should open connection selector on click (gRPC connection not supported)', async function() {
-
-      // given
-      const onAction = sinon.spy();
-
-      renderTab(modeler, {
-        connectionCheckResult: {
-          success: true,
-          response: {
-            protocol: 'grpc',
-            gatewayVersion: '8.8.0'
           }
         },
         onAction
@@ -247,7 +191,6 @@ describe('<TaskTestingTab>', function() {
         connectionCheckResult: {
           success: true,
           response: {
-            protocol: 'rest',
             gatewayVersion: '8.8.0'
           }
         },
@@ -273,7 +216,6 @@ describe('<TaskTestingTab>', function() {
         connectionCheckResult: {
           success: true,
           response: {
-            protocol: 'rest',
             gatewayVersion: '8.8.0'
           }
         },
@@ -324,7 +266,6 @@ describe('<TaskTestingTab>', function() {
         connectionCheckResult: {
           success: true,
           response: {
-            protocol: 'rest',
             gatewayVersion: '8.8.0'
           }
         },
@@ -362,7 +303,6 @@ describe('<TaskTestingTab>', function() {
         connectionCheckResult: {
           success: true,
           response: {
-            protocol: 'rest',
             gatewayVersion: '8.8.0'
           }
         },
@@ -470,7 +410,6 @@ describe('<TaskTestingTab>', function() {
 const mockConnectionCheckResult = {
   success: true,
   response: {
-    protocol: 'rest',
     gatewayVersion: '8.8.0'
   }
 };

@@ -230,7 +230,7 @@ describe('DeploymentPluginOverlay', function() {
       expect(emitSpy).to.have.been.calledWith('deployment.error', sinon.match({
         error: {
           ...mockDeploymentResult.response,
-          code: 'INVALID_ARGUMENT'
+          code: 'invalid-input'
         },
         context: 'deploymentTool',
         targetType: 'camundaCloud',
@@ -638,15 +638,15 @@ function createMockEndpoint(overrides = {}) {
     id: 'foo',
     camundaCloudClientId: 'bar',
     camundaCloudClientSecret: 'baz',
-    camundaCloudClusterUrl: 'https://xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx.yyy-1.zeebe.example.io:443',
+    camundaCloudClusterUrl: 'https://yyy-1.zeebe.example.io/xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx',
     ...overrides
   };
 }
 
 function createMockDeploymentErrorResponse() {
   return {
-    message: "3 INVALID_ARGUMENT: Command 'CREATE' rejected with code 'INVALID_ARGUMENT': ...",
-    code: 3,
+    code: 'invalid-input',
+    message: "Command 'CREATE' rejected with code 'INVALID_ARGUMENT': ...",
     details: "Command 'CREATE' rejected with code 'INVALID_ARGUMENT': ..."
   };
 }

@@ -74,27 +74,6 @@ describe('FeelPlaygroundConfig', function() {
     });
 
 
-    it('should disable evaluation for a gRPC connection', function() {
-
-      // when
-      const config = getFeelPlaygroundConfig({
-        connection: { id: 'cluster' },
-        response: {
-          gatewayVersion: '8.9.0',
-          protocol: 'grpc'
-        },
-        success: true
-      });
-
-      // then
-      expect(config.onEvaluate).not.to.exist;
-      expect(config.evaluationUnavailable).to.include({
-        title: 'REST connection required',
-        message: 'This connection uses gRPC. Select a REST connection to Camunda 8.9 or newer.'
-      });
-    });
-
-
     it('should disable evaluation if the cluster version is unavailable', function() {
 
       // when
@@ -180,7 +159,7 @@ describe('FeelPlaygroundConfig', function() {
       [ 'INVALID_CLIENT_ID', 'Invalid client ID', 'Check the client ID in your connection settings.' ],
       [ 'INVALID_CREDENTIALS', 'Invalid client secret', 'Check the client ID and secret in your connection settings.' ],
       [ 'INVALID_CONFIGURATION', 'Invalid connection configuration', 'Review the required fields in your connection settings.' ],
-      [ 'UNSUPPORTED_ENGINE', 'Unsupported Camunda version', 'Select a REST connection to Camunda 8.9 or newer.' ],
+      [ 'UNSUPPORTED_ENGINE', 'Unsupported Camunda version', 'Select a connection to Camunda 8.9 or newer.' ],
       [ 'UNKNOWN', 'Connection check failed', 'Check the connection settings and cluster status.' ],
       [ 'NEW_REASON', 'Connection check failed', 'Check the connection settings and cluster status.' ]
     ].forEach(([ reason, title, message ]) => {

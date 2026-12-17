@@ -11,6 +11,7 @@
 import EventEmitter from 'events';
 import { CONNECTION_CHECK_ERROR_REASONS } from './ConnectionCheckErrors';
 import { validateConnection } from '../connection-manager-plugin/ConnectionValidator';
+import { isGrpcConnection } from '../shared/util';
 
 export const DELAYS = {
   LONG: 5000, // 5s interval if no config change
@@ -86,6 +87,20 @@ export default class ConnectionChecker extends EventEmitter {
     }
 
     const { endpoint: connection } = this._config;
+
+    if (isGrpcConnection(connection)) {
+      const result = {
+        name: this._name,
+        success: false,
+        reason: CONNECTION_CHECK_ERROR_REASONS.GRPC_URL
+      };
+
+      this._lastResult = result;
+
+      this.emit('connectionCheck', result);
+
+      return;
+    }
 
     const validationErrors = validateConnection(connection);
     if (Object.keys(validationErrors).length > 0) {

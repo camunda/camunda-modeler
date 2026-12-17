@@ -342,7 +342,7 @@ describe('ConnectionChecker', function() {
         targetType: TARGET_TYPES.CAMUNDA_CLOUD,
         camundaCloudClientId: 'foo',
         camundaCloudClientSecret: '', // empty = invalid
-        camundaCloudClusterUrl: 'https://cluster-name.region-1.zeebe.camunda.io:443'
+        camundaCloudClusterUrl: 'https://region-1.zeebe.camunda.io/cluster-name'
       }
     });
 
@@ -356,6 +356,41 @@ describe('ConnectionChecker', function() {
     expect(connectionCheckSpy.firstCall.args[0].success).to.be.false;
     expect(connectionCheckSpy.firstCall.args[0].reason).to.equal(CONNECTION_CHECK_ERROR_REASONS.INVALID_CONFIGURATION);
     expect(connectionCheckSpy.firstCall.args[0].validationErrors).to.have.property('camundaCloudClientSecret');
+  });
+
+
+  [
+    [ 'a grpc:// URL', { targetType: TARGET_TYPES.SELF_HOSTED, authType: 'none', contactPoint: 'grpc://localhost:26500' } ],
+    [ 'the gRPC port', { targetType: TARGET_TYPES.SELF_HOSTED, authType: 'none', contactPoint: 'http://localhost:26500' } ],
+    [ 'a SaaS gRPC URL', { targetType: TARGET_TYPES.CAMUNDA_CLOUD, camundaCloudClientId: 'foo', camundaCloudClientSecret: 'bar', camundaCloudClusterUrl: 'https://cluster-name.region-1.zeebe.camunda.io:443' } ]
+  ].forEach(([ description, endpoint ]) => {
+
+    it(`should emit GRPC_URL error for ${ description }`, async function() {
+
+      // given
+      const zeebeAPI = new MockZeebeAPI({
+        checkConnection: sinon.spy()
+      });
+
+      const connectionChecker = new ConnectionChecker(zeebeAPI);
+
+      const connectionCheckSpy = sinon.spy();
+
+      connectionChecker.on('connectionCheck', connectionCheckSpy);
+
+      // when
+      await connectionChecker.updateConfig({ endpoint });
+
+      await clock.tickAsync(1001);
+
+      // then
+      expect(zeebeAPI.checkConnection).not.have.been.called;
+      expect(connectionCheckSpy.firstCall.args[0]).to.include({
+        success: false,
+        reason: CONNECTION_CHECK_ERROR_REASONS.GRPC_URL
+      });
+    });
+
   });
 
 
@@ -741,7 +776,7 @@ const DEFAULT_CONFIG = {
     targetType: TARGET_TYPES.CAMUNDA_CLOUD,
     camundaCloudClientId: 'foo',
     camundaCloudClientSecret: 'bar',
-    camundaCloudClusterUrl: 'https://cluster-name.region-1.zeebe.camunda.io:443'
+    camundaCloudClusterUrl: 'https://region-1.zeebe.camunda.io/cluster-name'
   }
 };
 

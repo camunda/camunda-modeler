@@ -3195,7 +3195,7 @@ describe('cloud-bpmn - <BpmnEditor>', function() {
     [
       {
         name: 'successful connection',
-        result: { success: true, response: { gatewayVersion: '8.9.0', protocol: 'rest' } },
+        result: { success: true, response: { gatewayVersion: '8.9.0' } },
         title: undefined
       },
       {
