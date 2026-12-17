@@ -22,6 +22,7 @@ import FormFeedback from '../../../shared/ui/form/FormFeedback';
 export default function DeploymentConfigForm(props) {
   const {
     connectionCheckResult,
+    error = null,
     hasLintErrors = false,
     onSubmit,
     renderDescription = null,
@@ -50,12 +51,13 @@ export default function DeploymentConfigForm(props) {
           <Section.Actions>
             <Button
               type="submit"
-              disabled={ isSubmitting }
+              disabled={ isSubmitting || !!error }
               onClick={ () => onSubmit() }
             >
               { renderSubmit }
             </Button>
-            { connectionCheckResult?.success === false && (
+            { error && <FormFeedback error={ error } /> }
+            { !error && connectionCheckResult?.success === false && (
               <FormFeedback
                 error={ <>
                   Could not establish connection: <br />
@@ -64,7 +66,7 @@ export default function DeploymentConfigForm(props) {
                 </> }
               />
             )}
-            { connectionCheckResult?.success !== false && hasLintErrors && (
+            { !error && connectionCheckResult?.success !== false && hasLintErrors && (
               <FormFeedback
                 error={ <>
                   Diagram has errors. <a href="#" onClick={ handleOpenLintingPanel }>Show errors.</a>

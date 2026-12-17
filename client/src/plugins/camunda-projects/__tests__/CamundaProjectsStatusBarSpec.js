@@ -213,6 +213,68 @@ describe('<CamundaProjectsStatusBar>', function() {
     });
 
 
+    it('should render project resources error', function() {
+
+      // when
+      createCamundaProjectsStatusBar({
+        camundaProjectItems: [],
+        camundaProjectError: 'Invalid camunda.json: `deployResources[0]` must not contain "..", got "../x".'
+      });
+
+      fireEvent.click(screen.getByRole('button'));
+
+      // then
+      expect(screen.getByText('Invalid camunda.json: `deployResources[0]` must not contain "..", got "../x".')).to.exist;
+    });
+
+
+    it('should not render empty files section', function() {
+
+      // when
+      createCamundaProjectsStatusBar({
+        camundaProjectItems: [],
+        camundaProjectError: 'No deployable files found in the project.'
+      });
+
+      fireEvent.click(screen.getByRole('button'));
+
+      // then
+      expect(screen.queryByText('Files')).not.to.exist;
+    });
+
+
+    it('should reveal project files not indexed in file explorer on click', function() {
+
+      // given
+      const onOpenSpy = sinon.spy(),
+            revealInFileExplorerSpy = sinon.spy();
+
+      createCamundaProjectsStatusBar({
+        onOpen: onOpenSpy,
+        onRevealInFileExplorer: revealInFileExplorerSpy,
+        camundaProjectItems: [
+          {
+            file: {
+              name: '.prompt.md',
+              path: 'C://camunda-project/resources/.prompt.md',
+              dirname: 'C://camunda-project/resources'
+            },
+            metadata: null
+          }
+        ]
+      });
+
+      fireEvent.click(screen.getByRole('button'));
+
+      // when
+      fireEvent.click(screen.getByText('.prompt.md'));
+
+      // then
+      expect(revealInFileExplorerSpy).to.have.been.calledOnceWith('C://camunda-project/resources/.prompt.md');
+      expect(onOpenSpy).not.to.have.been.called;
+    });
+
+
     it('should reveal Camunda project file in file explorer on click', function() {
 
       // given

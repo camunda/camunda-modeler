@@ -19,6 +19,7 @@ import { Button } from '@camunda/design-system';
 import { Fill } from '../../app/slot-fill';
 
 import { Overlay, Section } from '../../shared/ui';
+import FormFeedback from '../../shared/ui/form/FormFeedback';
 
 import { utmTag } from '../../util/utmTag';
 
@@ -46,8 +47,11 @@ export default function CamundaProjectsStatusBar(props) {
     camundaProject,
     camundaProjectColor,
     camundaProjectItems,
+    camundaProjectError = null,
     tabsProvider
   } = props;
+
+  const projectFiles = camundaProjectItems.filter(item => item.metadata?.type !== 'camundaProject');
 
   useEffect(() => {
     if (!camundaProject) {
@@ -122,48 +126,65 @@ export default function CamundaProjectsStatusBar(props) {
                   </ul>
                 </Section.Body>
               </Section>
-              <Section>
-                <Section.Header>
-                  Files
-                </Section.Header>
-                <Section.Body>
-                  <ul className="files camunda-project-files" role="menu">
-                    {
-                      sortByType(camundaProjectItems.filter(item => item.metadata?.type !== 'camundaProject')).map(item => {
-                        const { file } = item;
+              {
+                camundaProjectError && <Section>
+                  <Section.Body className="camunda-project-error">
+                    <FormFeedback error={ camundaProjectError } />
+                  </Section.Body>
+                </Section>
+              }
+              {
+                projectFiles.length > 0 && <Section>
+                  <Section.Header>
+                    Files
+                  </Section.Header>
+                  <Section.Body>
+                    <ul className="files camunda-project-files" role="menu">
+                      {
+                        sortByType(projectFiles).map(item => {
+                          const { file } = item;
 
-                        const error = hasErrorMessage(item);
+                          const error = hasErrorMessage(item);
 
-                        let Icon;
+                          // not indexed, e.g. a Markdown prompt: the Modeler can not
+                          // open it, reveal it in the file explorer like the project file
+                          const isIndexed = !!item.metadata;
 
-                        if (error) {
-                          Icon = ErrorIcon;
-                        } else {
-                          const provider = tabsProvider.getProviderForFile(file);
+                          let Icon;
 
-                          Icon = provider?.getIcon(file);
-                        }
+                          if (error) {
+                            Icon = ErrorIcon;
+                          } else if (isIndexed) {
+                            const provider = tabsProvider.getProviderForFile(file);
 
-                        const isActiveTab = activeTab && activeTab.file.path === file.path;
+                            Icon = provider?.getIcon(file);
+                          }
 
-                        const title = error ? `${ file.path} (${ getErrorMessages(item) })` : file.path;
+                          const isActiveTab = activeTab && activeTab.file.path === file.path;
 
-                        return <li role="menuitem" className={
-                          classnames('file', {
-                            'file-active': isActiveTab,
-                            'file-error': error
-                          })
-                        } key={ file.path } title={ title }>
-                          <button type="button" onClick={ () => onClickOpenPath(file.path) } disabled={ isActiveTab || error }>
-                            {Icon && <Icon className="file-icon" width="16" height="16" />}
-                            <span className="file-name">{ file.name }</span>
-                          </button>
-                        </li>;
-                      })
-                    }
-                  </ul>
-                </Section.Body>
-              </Section>
+                          const title = error ? `${ file.path} (${ getErrorMessages(item) })` : file.path;
+
+                          return <li role="menuitem" className={
+                            classnames('file', {
+                              'file-active': isActiveTab,
+                              'file-error': error
+                            })
+                          } key={ file.path } title={ title }>
+                            <button
+                              type="button"
+                              onClick={ () => isIndexed ? onClickOpenPath(file.path) : onRevealInFileExplorer(file.path) }
+                              disabled={ isActiveTab || error }
+                            >
+                              {Icon ? <Icon className="file-icon" width="16" height="16" /> : <span className="file-icon file-icon--none" />}
+                              <span className="file-name">{ file.name }</span>
+                            </button>
+                          </li>;
+                        })
+                      }
+                    </ul>
+                  </Section.Body>
+                </Section>
+              }
             </>
         }
       </Overlay>
