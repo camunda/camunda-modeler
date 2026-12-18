@@ -16,6 +16,8 @@ import { waitFor } from '@testing-library/react';
 
 import { getBusinessObject } from 'bpmn-js/lib/util/ModelUtil';
 
+import WorkerVariableResolver from '../../../src/app/tabs/cloud-bpmn/modeler/features/variable-resolver/WorkerVariableResolver';
+
 import BpmnModeler from '../../../src/app/tabs/cloud-bpmn/modeler/BpmnModeler';
 
 import diagramXML from './diagram.bpmn';
@@ -79,6 +81,18 @@ describe('BpmnModeler', function() {
 
     // then
     expect(modeler).to.exist;
+  });
+
+
+  it('should use worker variable resolver', async function() {
+
+    // when
+    const modeler = await createModeler({
+      container: modelerContainer
+    });
+
+    // then
+    expect(modeler.get('variableResolver')).to.be.instanceOf(WorkerVariableResolver);
   });
 
 
