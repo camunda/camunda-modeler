@@ -276,6 +276,10 @@ export class MultiSheetTab extends CachedComponent {
     return editor.triggerAction(action, options);
   };
 
+  resolveLintActions = (report) => {
+    return this.editorRef.current?.resolveLintActions?.(report);
+  };
+
   switchSheet = async (sheet) => {
     const {
       activeSheet

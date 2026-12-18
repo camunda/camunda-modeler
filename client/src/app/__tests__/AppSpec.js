@@ -4644,6 +4644,40 @@ describe('<App>', function() {
     });
 
 
+    it('should attach display metadata for resolved lint actions', async function() {
+
+      // given
+      const { app } = createApp();
+      const [ tab ] = await app.openFiles([ createFile('1.form', { contents: 'linting-errors' }) ]);
+      const resolveLintActions = sinon.stub().returns([ {
+        id: 'template-migrate',
+        type: 'command',
+        label: 'Migrate',
+        ariaLabel: 'Migrate element template',
+        tooltip: 'Migration available',
+        apply: () => []
+      } ]);
+      app.tabRef.current.resolveLintActions = resolveLintActions;
+
+      // when
+      await app.lintTab(tab, 'linting-errors');
+
+      // then
+      await waitFor(() => {
+        expect(app.getLintingState(tab)).to.have.length(1);
+      });
+
+      const [ report ] = app.getLintingState(tab);
+      expect(resolveLintActions).to.have.been.calledOnce;
+      expect(report.actions).to.eql([ {
+        id: 'template-migrate',
+        label: 'Migrate',
+        ariaLabel: 'Migrate element template',
+        tooltip: 'Migration available'
+      } ]);
+    });
+
+
     it('should lint tab (custom contents)', async function() {
 
       // given

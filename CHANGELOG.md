@@ -6,6 +6,9 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 
 ___Note:__ Yet to be released changes appear here._
 
+* `FEAT`: update or migrate element templates from the Problems panel, and review their changes ([#6394](https://github.com/camunda/camunda-modeler/pull/6394))
+* `DEPS`: update to `@camunda/linting-autofix@0.4.0`
+
 ## 5.55.0
 
 * `FIX`: do not color Camunda 7 tabs like Camunda 8 project tabs ([#5559](https://github.com/camunda/camunda-modeler/issues/5559))
