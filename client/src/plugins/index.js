@@ -11,6 +11,7 @@
 import CamundaPlugin from './camunda-plugin';
 import ContextAction from './tab-context-action';
 import CreateNewAction from './create-new-action';
+import DrilldownNavigation from './drilldown-navigation';
 import ErrorTracking from './error-tracking';
 import PrivacyPreferences from './privacy-preferences';
 import CamundaProjects from './camunda-projects';
@@ -26,6 +27,7 @@ export default [
   CamundaPlugin,
   ContextAction,
   CreateNewAction,
+  DrilldownNavigation,
   ErrorTracking,
   PrivacyPreferences,
   CamundaProjects,

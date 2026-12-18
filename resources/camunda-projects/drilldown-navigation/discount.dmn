@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:dmndi="https://www.omg.org/spec/DMN/20191111/DMNDI/" xmlns:dc="http://www.omg.org/spec/DMN/20180521/DC/" xmlns:modeler="http://camunda.org/schema/modeler/1.0" id="Definitions_Discount" name="Discounts" namespace="http://camunda.org/schema/1.0/dmn" modeler:executionPlatform="Camunda Cloud" modeler:executionPlatformVersion="8.8.0">
+  <decision id="discount" name="Determine discount">
+    <decisionTable id="DecisionTable_1">
+      <input id="Input_1" label="Customer type"><inputExpression id="InputExpression_1" typeRef="string"><text>customerType</text></inputExpression></input>
+      <output id="Output_1" label="Discount" name="discount" typeRef="number" />
+      <rule id="Rule_1"><inputEntry id="IE_1"><text>"gold"</text></inputEntry><outputEntry id="OE_1"><text>10</text></outputEntry></rule>
+      <rule id="Rule_2"><inputEntry id="IE_2"><text>-</text></inputEntry><outputEntry id="OE_2"><text>0</text></outputEntry></rule>
+    </decisionTable>
+  </decision>
+  <dmndi:DMNDI><dmndi:DMNDiagram><dmndi:DMNShape dmnElementRef="discount"><dc:Bounds height="80" width="180" x="160" y="100" /></dmndi:DMNShape></dmndi:DMNDiagram></dmndi:DMNDI>
+</definitions>
