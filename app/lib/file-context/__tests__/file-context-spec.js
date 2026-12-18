@@ -11,6 +11,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const sinon = require('sinon');
+
 const FileContext = require('../file-context');
 
 const { toFileUrl } = require('../util');
@@ -419,6 +421,34 @@ describe('FileContext', function() {
 
 
   describe('error handling', function() {
+
+    describe('watcher', function() {
+
+      let warnSpy;
+
+      beforeEach(function() {
+        warnSpy = sinon.spy(fileContext._logger, 'warn');
+      });
+
+      afterEach(function() {
+        warnSpy.restore();
+      });
+
+
+      it('should handle error', function() {
+
+        // given
+        const error = new Error('EISDIR: illegal operation on a directory, watch \'foo.json\'');
+
+        // when
+        fileContext._watcher._chokidar.emit('error', error);
+
+        // then
+        expect(warnSpy).to.have.been.calledWith('watcher:error', error.message);
+      });
+
+    });
+
 
     it('should NOT throw for unrecognized extension', async function() {
 
