@@ -6,23 +6,57 @@ All notable changes to the [Camunda Modeler](https://github.com/camunda/camunda-
 
 ___Note:__ Yet to be released changes appear here._
 
+## 5.55.0
+
 * `FIX`: do not color Camunda 7 tabs like Camunda 8 project tabs ([#5559](https://github.com/camunda/camunda-modeler/issues/5559))
 * `FIX`: fix forms of the AI agent blueprint project, created from the welcome page, sometimes opening empty ([#6380](https://github.com/camunda/camunda-modeler/pull/6380))
+* `FIX`: do not open the credential editor when a stored credential cannot be read ([bpmn-io/credential-editor#5](https://github.com/bpmn-io/credential-editor/pull/5))
+* `FIX`: prevent ReDoS in data URL validation ([bpmn-io/svg-to-image#3](https://github.com/bpmn-io/svg-to-image/pull/3))
 * `DEPS`: update to `@bpmn-io/c4-theme@0.4.0`
-* `DEPS`: update to `bpmn-js-element-templates@2.41.0`
-* `DEPS`: update to `camunda-bpmn-js@5.40.0`
+* `DEPS`: update to `@bpmn-io/cm-theme@0.2.3`
+* `DEPS`: update to `@bpmn-io/credential-editor@0.3.1`
+* `DEPS`: update to `@bpmn-io/form-js@2.2.3`
+* `DEPS`: update to `@bpmn-io/properties-panel@3.62.0`
+* `DEPS`: update to `@bpmn-io/svg-to-image@1.0.2`
+* `DEPS`: update to `@bpmn-io/variable-resolver@3.4.0`
+* `DEPS`: update to `bpmn-js-element-templates@2.44.0`
+* `DEPS`: update to `bpmn-moddle@10.4.0`
+* `DEPS`: update to `camunda-bpmn-js@5.41.0`
+* `DEPS`: update to `camunda-bpmn-moddle@8.0.2`
+* `DEPS`: update to `dmn-js-properties-panel@3.13.1`
+* `DEPS`: update to `dmn-moddle@12.3.0`
+* `DEPS`: update to `zeebe-bpmn-moddle@2.1.0`
 
 ### BPMN
 
 * `FEAT`: keep user input when updating or migrating element templates that define `updatePaths` ([#6332](https://github.com/camunda/camunda-modeler/issues/6332), [bpmn-io/bpmn-js-element-templates#325](https://github.com/bpmn-io/bpmn-js-element-templates/pull/325))
 * `FEAT`: review the changes of an element template update or migration before applying it ([#6332](https://github.com/camunda/camunda-modeler/issues/6332), [bpmn-io/element-template-changelog#1](https://github.com/bpmn-io/element-template-changelog/pull/1))
+* `FEAT`: offer _Change_ in every template menu ([bpmn-io/bpmn-js-element-templates#321](https://github.com/bpmn-io/bpmn-js-element-templates/pull/321))
+* `FEAT`: display host diagnostics on configuration chooser cards ([bpmn-io/bpmn-js-element-templates#341](https://github.com/bpmn-io/bpmn-js-element-templates/pull/341))
+* `FEAT`: linting uses custom migration message if available ([bpmn-io/bpmn-js-element-templates#342](https://github.com/bpmn-io/bpmn-js-element-templates/pull/342))
+* `FEAT`: analyze all FEEL-enabled zeebe properties ([bpmn-io/variable-resolver#134](https://github.com/bpmn-io/variable-resolver/pull/134))
+* `FEAT`: analyze extension elements on the process ([bpmn-io/variable-resolver#134](https://github.com/bpmn-io/variable-resolver/pull/134))
+* `FEAT`: add `zeebe:Case` marker on `bpmn:Process` and `zeebe:Stage` marker, with `alternative`, on `bpmn:SubProcess` ([camunda/zeebe-bpmn-moddle#96](https://github.com/camunda/zeebe-bpmn-moddle/pull/96))
 * `FIX`: show configuration warnings in the problems panel ([#6377](https://github.com/camunda/camunda-modeler/issues/6377))
+* `FIX`: preserve dependent user input valid across template changes ([bpmn-io/bpmn-js-element-templates#335](https://github.com/bpmn-io/bpmn-js-element-templates/pull/335))
+* `FIX`: keep group header buttons on a single line, truncating their label if space is short ([bpmn-io/properties-panel#575](https://github.com/bpmn-io/properties-panel/pull/575))
+* `FIX`: remove unsupported `variableNames` from `zeebe:ConditionalFilter` ([camunda/zeebe-bpmn-moddle#97](https://github.com/camunda/zeebe-bpmn-moddle/pull/97))
+
+### DMN
+
+* `FIX`: show element selected right after import ([bpmn-io/dmn-js-properties-panel#156](https://github.com/bpmn-io/dmn-js-properties-panel/pull/156))
+
+### Forms
+
+* `FIX`: remove validation from read-only fields ([bpmn-io/form-js#1390](https://github.com/bpmn-io/form-js/issues/1390))
+* `FIX`: improve performance of forms with long tables ([#6385](https://github.com/camunda/camunda-modeler/issues/6385), [nikku/feelin#189](https://github.com/nikku/feelin/pull/189))
 
 ## 5.54.0
 
 * `FEAT`: rework the start page ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))
 * `FEAT`: rename the _Test_ side panel tab to _Validate_ ([#6207](https://github.com/camunda/camunda-modeler/issues/6207))
 * `FEAT`: improve FEEL built-in function descriptions ([camunda/feel-builtins#47](https://github.com/camunda/feel-builtins/pull/47))
+* `FEAT`: authenticate RPA worker connections with an API token; requires RPA worker 1.3.3 or later ([#6370](https://github.com/camunda/camunda-modeler/pull/6370))
 * `FIX`: improve contrast of the tab bar, panel borders, form controls and resize handles ([#6346](https://github.com/camunda/camunda-modeler/pull/6346))
 * `FIX`: show only the read error when opening a file that was moved or deleted ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))
 * `FIX`: do not show deleted files as recent files ([#6335](https://github.com/camunda/camunda-modeler/pull/6335))
@@ -32,6 +66,7 @@ ___Note:__ Yet to be released changes appear here._
 * `DEPS`: update to `electron@45.2.1`
 * `DEPS`: update to `@camunda/feel-playground@1.1.1`
 * `DEPS`: update to `@camunda/task-testing@7.1.0`
+* `DEPS`: update to `@camunda/rpa-integration@2.1.1`
 * `DEPS`: update to `@camunda/design-system@1.4.0`
 * `DEPS`: update to `@bpmn-io/c4-theme@0.3.5`
 * `DEPS`: update to `@bpmn-io/properties-panel@3.60.2`

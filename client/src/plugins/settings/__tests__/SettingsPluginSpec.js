@@ -14,6 +14,8 @@ import sinon from 'sinon';
 
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
+import { useFormikContext } from 'formik';
+
 import SettingsPlugin from '../SettingsPlugin';
 import Settings from '../../../app/Settings';
 import Flags from '../../../util/Flags';
@@ -227,6 +229,168 @@ describe('SettingsPlugin', function() {
   });
 
 
+  it('should persist a number override as a number', async function() {
+
+    // given
+    const schema = {
+      id: 'test',
+      title: 'Test settings',
+      properties: {
+        'test.maxItems': {
+          type: 'number',
+          label: 'Max Items',
+          default: 7
+        }
+      }
+    };
+
+    const { settings, saved } = await renderSettings({}, schema);
+
+    const field = screen.getByLabelText('Max Items');
+
+    // when
+    fireEvent.change(field, { target: { value: '42' } });
+    await flushSave();
+
+    // then
+    expect(settings.get('test.maxItems')).to.equal(42);
+    expect(saved.lastCall.args[ 1 ]).to.eql({ 'test.maxItems': 42 });
+  });
+
+
+  it('should show a zero number value', async function() {
+
+    // given
+    const schema = {
+      id: 'test',
+      title: 'Test settings',
+      properties: {
+        'test.maxItems': {
+          type: 'number',
+          label: 'Max Items',
+          default: 7
+        }
+      }
+    };
+
+    const { settings } = await renderSettings({ 'test.maxItems': 0 }, schema);
+
+    const field = screen.getByLabelText('Max Items');
+
+    // then
+    expect(field.value).to.equal('0');
+
+    // when
+    fireEvent.change(field, { target: { value: '3' } });
+    await flushSave();
+
+    // then
+    expect(settings.get('test.maxItems')).to.equal(3);
+  });
+
+
+  it('should remove a cleared number override', async function() {
+
+    // given
+    const schema = {
+      id: 'test',
+      title: 'Test settings',
+      properties: {
+        'test.maxItems': {
+          type: 'number',
+          label: 'Max Items',
+          default: 7
+        }
+      }
+    };
+
+    const { settings, reopen } = await renderSettings({ 'test.maxItems': 42 }, schema);
+
+    const field = screen.getByLabelText('Max Items');
+
+    // assume
+    expect(field.value).to.equal('42');
+
+    // when
+    fireEvent.change(field, { target: { value: '' } });
+    await flushSave();
+
+    // then
+    expect(settings.get('test.maxItems')).to.equal(7);
+
+    // when
+    fireEvent.click(screen.getByRole('button', { name: 'Done' }));
+    act(reopen);
+    await flushSave();
+
+    // then
+    expect(screen.getByLabelText('Max Items').value).to.equal('');
+  });
+
+
+  it('should drop an unparsable persisted number', async function() {
+
+    // given
+    const schema = {
+      id: 'test',
+      title: 'Test settings',
+      properties: {
+        'test.maxItems': {
+          type: 'number',
+          label: 'Max Items',
+          default: 7
+        }
+      }
+    };
+
+    const { settings } = await renderSettings({ 'test.maxItems': 'abc' }, schema);
+
+    // when
+    await flushSave();
+
+    // then
+    expect(settings.get('test.maxItems')).to.equal(7);
+  });
+
+
+  it('should not remove a cleared non-number override', async function() {
+
+    // given
+    function ClearButton() {
+      const { setFieldValue } = useFormikContext();
+
+      return (
+        <button type="button" onClick={ () => setFieldValue('test.label', undefined) }>
+          Clear
+        </button>
+      );
+    }
+
+    const schema = {
+      id: 'test',
+      title: 'Test settings',
+      properties: {
+        'test.label': {
+          type: 'custom',
+          component: ClearButton,
+          label: 'Label',
+          default: 'default'
+        }
+      }
+    };
+
+    const { settings, saved } = await renderSettings({ 'test.label': 'custom' }, schema);
+
+    // when
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await flushSave();
+
+    // then
+    expect(saved).not.to.have.been.called;
+    expect(settings.get('test.label')).to.equal('custom');
+  });
+
+
   async function flushSave() {
     await act(async () => {
       await clock.tickAsync(250);
@@ -247,12 +411,16 @@ function getDialogs() {
   return screen.getAllByRole('dialog', { hidden: true });
 }
 
-async function renderSettings(values = {}) {
+async function renderSettings(values = {}, schema) {
   const saved = sinon.spy();
   const settings = new Settings({ config: { get: () => values, set: saved } });
 
   // Let the real Settings provider finish loading before the modal is opened.
   await Promise.resolve();
+
+  if (schema) {
+    settings.register(schema);
+  }
 
   let open;
   const subscribe = (_, cb) => {
