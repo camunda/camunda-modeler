@@ -58,10 +58,22 @@ function getSignature(event) {
 
   if (values && values.length) {
     const v = values[0] || {};
-    return (v.type || 'Error') + ':' + (v.value || '');
+    return (v.type || 'Error') + ':' + normalizeMessage(v.value || '');
   }
 
-  return (event && event.message) || 'unknown';
+  return normalizeMessage((event && event.message) || 'unknown');
+}
+
+/**
+ * Replace quoted file paths, so that errors which differ only by path
+ * (e.g. file system errors for every file in a folder) share a signature.
+ *
+ * @param {string} message
+ *
+ * @return {string}
+ */
+function normalizeMessage(message) {
+  return message.replace(/(['"])[^'"]*[\\/][^'"]*\1/g, '$1<path>$1');
 }
 
 module.exports = { createThrottler };
