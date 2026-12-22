@@ -4,6 +4,9 @@
 
 :local(.Panel) {
   height: 100%;
+
+  /* the design system tabs put a gap between the header and the content */
+  gap: 0;
   color: var(--panel-text-color);
 
   .panel__header {
