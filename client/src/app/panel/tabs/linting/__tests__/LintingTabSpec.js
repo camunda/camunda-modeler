@@ -307,6 +307,40 @@ describe('<LintingTab>', function() {
     });
   });
 
+
+  it('should render and activate multiple resolved actions without navigating the row', function() {
+
+    // given
+    const report = {
+      category: 'info',
+      id: 'Task_1',
+      rule: 'element-templates/update',
+      message: 'Element has updated template available.',
+      actions: [
+        { id: 'template-migrate', label: 'Migrate', ariaLabel: 'Migrate element template', tooltip: 'Migrate to the new template' },
+        { id: 'template-review', label: 'Review changes', ariaLabel: 'Review template changes', tooltip: 'Review before applying' }
+      ]
+    };
+    const onAction = spy();
+    const { getByRole } = renderLintingTab({ linting: [ report ], onAction });
+
+    // when
+    const migrate = getByRole('button', { name: 'Migrate element template' });
+    const review = getByRole('button', { name: 'Review template changes' });
+
+    expect(migrate.textContent).to.equal('Migrate');
+    expect(migrate.title).to.equal('Migrate to the new template');
+    expect(review.title).to.equal('Review before applying');
+
+    fireEvent.click(review);
+
+    // then
+    expect(onAction).to.have.been.calledOnceWithExactly('applyLintAction', {
+      report,
+      actionId: 'template-review'
+    });
+  });
+
 });
 
 
