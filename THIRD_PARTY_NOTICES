@@ -114,16 +114,16 @@ This project incorporates components from the projects listed below. The origina
 107.  p-limit@7.3.3 (sindresorhus/p-limit)
 108.  readdirp@5.1.1 (https://github.com/paulmillr/readdirp.git)
 109.  yocto-queue@1.2.2 (sindresorhus/yocto-queue)
-110.  bpmn-moddle@10.3.1 (https://github.com/bpmn-io/bpmn-moddle)
-111.  dmn-moddle@12.2.1 (https://github.com/bpmn-io/dmn-moddle)
+110.  bpmn-moddle@10.4.0 (https://github.com/bpmn-io/bpmn-moddle)
+111.  dmn-moddle@12.3.0 (https://github.com/bpmn-io/dmn-moddle)
 112.  min-dash@5.1.0 (git+https://github.com/bpmn-io/min-dash.git)
-113.  moddle-xml@12.3.2 (https://github.com/bpmn-io/moddle-xml)
-114.  moddle@8.2.1 (https://github.com/bpmn-io/moddle)
-115.  saxen@11.2.0 (https://github.com/nikku/saxen)
-116.  zeebe-bpmn-moddle@2.0.0 (https://github.com/camunda/zeebe-bpmn-moddle)
+113.  moddle-xml@13.0.0 (https://github.com/bpmn-io/moddle-xml)
+114.  saxen@11.2.0 (https://github.com/nikku/saxen)
+115.  moddle@8.2.1 (https://github.com/bpmn-io/moddle)
+116.  zeebe-bpmn-moddle@2.1.0 (https://github.com/camunda/zeebe-bpmn-moddle)
 117.  monaco-editor@0.51.0 (https://github.com/microsoft/monaco-editor)
 118.  @bpmn-io/lint-core@0.1.1 (git+https://github.com/bpmn-io/lint-core.git)
-119.  @bpmn-io/properties-panel@3.60.2 (git+https://github.com/bpmn-io/properties-panel.git)
+119.  @bpmn-io/properties-panel@3.62.0 (git+https://github.com/bpmn-io/properties-panel.git)
 120.  preact-compat@4.0.0
 121.  preact@10.29.8 (preactjs/preact)
 122.  preact-hooks@0.1.0
@@ -131,145 +131,145 @@ This project incorporates components from the projects listed below. The origina
 124.  @bpmn-io/replace-ids@0.2.0 (git+https://github.com/bpmn-io/replace-ids.git)
 125.  @camunda/form-linting@0.25.0 (git+https://github.com/camunda/form-linting.git)
 126.  @camunda/linting@4.4.0 (https://github.com/camunda/linting)
-127.  @formatjs/fast-memoize@2.2.7 (formatjs/formatjs.git)
-128.  @formatjs/icu-messageformat-parser@2.11.4 (https://github.com/formatjs/formatjs.git)
-129.  @formatjs/icu-skeleton-parser@1.8.16 (https://github.com/formatjs/formatjs.git)
-130.  aria-hidden@1.2.6 (git+https://github.com/theKashey/aria-hidden.git)
-131.  camunda-modeler@5.54.0-rc.0 (https://github.com/camunda/camunda-modeler)
-132.  bpmn-js-element-templates@2.40.3 (https://github.com/bpmn-io/bpmn-js-element-templates)
-133.  bpmn-js-properties-panel@5.65.4 (https://github.com/bpmn-io/bpmn-js-properties-panel)
-134.  bpmn-js@18.33.1 (https://github.com/bpmn-io/bpmn-js)
-135.  bpmnlint-plugin-camunda-compat@2.63.1 (https://github.com/camunda/bpmnlint-plugin-camunda-compat)
-136.  bpmnlint@12.2.0 (https://github.com/bpmn-io/bpmnlint)
-137.  camunda-bpmn-js@5.39.0 (https://github.com/camunda/camunda-bpmn-js)
-138.  @bpmn-io/c4-theme@0.3.5 (git+https://github.com/bpmn-io/themes.git)
-139.  @camunda/design-system@1.4.0 (git+https://github.com/camunda/design-system.git)
-140.  @camunda/form-playground@0.28.1 (git+https://github.com/camunda/form-playground.git)
-141.  camunda-dmn-js@4.1.0 (https://github.com/camunda/camunda-dmn-js)
-142.  @bpmn-io/variable-outline@4.0.1 (git+https://github.com/bpmn-io/variable-outline.git)
-143.  css-loader@7.1.5 (webpack/css-loader)
-144.  debug@4.4.3 (git://github.com/debug-js/debug.git)
-145.  deepmerge@2.2.1 (git://github.com/KyleAMathews/deepmerge.git)
-146.  diagram-js@15.30.1 (https://github.com/bpmn-io/diagram-js)
-147.  dmn-js-properties-panel@3.13.0 (https://github.com/bpmn-io/dmn-js-properties-panel)
-148.  focus-trap@8.0.0 (git+https://github.com/focus-trap/focus-trap.git)
-149.  formik@2.4.9 (jaredpalmer/formik)
-150.  get-nonce@1.0.1 (git@github.com:theKashey/get-nonce.git)
-151.  hoist-non-react-statics@3.3.2 (git://github.com/mridgway/hoist-non-react-statics.git)
-152.  htm@3.1.1 (developit/htm)
-153.  htm_preact@undefined
-154.  inherits-browser@0.1.0 (git+https://github.com/nikku/inherits-browser.git)
-155.  intl-messageformat@10.7.18 (git@github.com:formatjs/formatjs.git)
-156.  lodash@4.18.1 (lodash/lodash)
-157.  ms@2.1.3 (vercel/ms)
-158.  react-dom@19.3.1 (https://github.com/react/react.git)
-159.  react-fast-compare@2.0.4 (git+https://github.com/FormidableLabs/react-fast-compare.git)
-160.  react-is@16.13.1 (https://github.com/facebook/react.git)
-161.  react-remove-scroll-bar@2.3.8 (https://github.com/theKashey/react-remove-scroll-bar)
-162.  react-remove-scroll@2.7.2 (https://github.com/theKashey/react-remove-scroll)
-163.  react-style-singleton@2.2.3 (https://github.com/theKashey/react-style-singleton)
-164.  react@19.3.1 (https://github.com/react/react.git)
-165.  scheduler@0.28.0 (https://github.com/react/react.git)
-166.  semver-compare@1.0.0 (git://github.com/substack/semver-compare.git)
-167.  sourcemapped-stacktrace@1.1.11 (http://github.com/novocaine/sourcemapped-stacktrace)
-168.  style-loader@4.0.0 (webpack-contrib/style-loader)
-169.  tabbable@6.5.0 (git+https://github.com/focus-trap/tabbable.git)
-170.  tiny-warning@1.0.3 (https://github.com/alexreardon/tiny-warning.git)
-171.  ua-parser-js@1.0.41 (https://github.com/faisalman/ua-parser-js.git)
-172.  use-callback-ref@1.3.3 (https://github.com/theKashey/use-callback-ref/)
-173.  use-sidecar@1.1.3 (https://github.com/theKashey/use-sidecar)
-174.  @camunda/rpa-integration@2.0.0 (https://github.com/camunda/rpa-frontend)
-175.  events@3.3.0 (git://github.com/Gozala/events.git)
-176.  semver@7.8.5 (git+https://github.com/npm/node-semver.git)
-177.  @ibm/plex@6.4.1 (https://github.com/ibm/plex.git)
-178.  @camunda/feel-builtins@1.5.0 (git+https://github.com/camunda/feel-builtins.git)
-179.  classnames@2.5.1 (git+https://github.com/JedWatson/classnames.git)
-180.  @babel/runtime@7.28.6 (https://github.com/babel/babel.git)
-181.  @bpmn-io/cm-theme@0.2.2 (git+https://github.com/bpmn-io/cm-theme.git)
-182.  @bpmn-io/element-templates-validator@2.26.0 (git+https://github.com/bpmn-io/element-templates-validator.git)
-183.  @bpmn-io/extract-process-variables@2.2.1 (git+https://github.com/bpmn-io/extract-process-variables.git)
-184.  @bpmn-io/feel-analyzer@0.3.0 (git+https://github.com/bpmn-io/feel-analyzer.git)
-185.  @bpmn-io/feel-editor@2.8.1 (git+https://github.com/bpmn-io/feel-editor.git)
-186.  @bpmn-io/feel-lint@3.2.0 (git+https://github.com/bpmn-io/feel-lint.git)
-187.  @bpmn-io/lezer-feel@3.0.1 (https://github.com/bpmn-io/lezer-feel.git)
-188.  @bpmn-io/feelers-editor@1.2.0 (git+https://github.com/bpmn-io/feelers.git)
-189.  @bpmn-io/feelers-lint@1.0.0 (git+https://github.com/bpmn-io/feelers.git)
-190.  @bpmn-io/lang-feel@4.0.2 (https://github.com/bpmn-io/lang-feel.git)
-191.  @bpmn-io/lang-feelers@1.0.0 (git+https://github.com/bpmn-io/feelers.git)
-192.  @bpmn-io/lezer-feelers@1.0.0 (git+https://github.com/bpmn-io/feelers.git)
-193.  @bpmn-io/moddle-utils@0.3.0 (https://github.com/bpmn-io/moddle-utils)
-194.  @bpmn-io/semver-compat@0.1.0 (git+https://github.com/bpmn-io/semver-compat.git)
-195.  @codemirror/autocomplete@6.20.3 (git+https://code.haverbeke.berlin/codemirror/autocomplete.git)
-196.  @codemirror/commands@6.11.1 (git+https://code.haverbeke.berlin/codemirror/commands.git)
-197.  @codemirror/lang-json@6.0.2 (https://github.com/codemirror/lang-json.git)
-198.  @codemirror/language@6.13.1 (git+https://code.haverbeke.berlin/codemirror/language.git)
-199.  @codemirror/lint@6.9.7 (git+https://code.haverbeke.berlin/codemirror/lint.git)
-200.  @codemirror/search@6.7.2 (git+https://code.haverbeke.berlin/codemirror/search.git)
-201.  @codemirror/state@6.7.6 (git+https://code.haverbeke.berlin/codemirror/state.git)
-202.  @codemirror/streamparser@6.0.0 (git+https://code.haverbeke.berlin/codemirror/streamparser.git)
-203.  @codemirror/view@6.43.14 (git+https://code.haverbeke.berlin/codemirror/view.git)
-204.  @floating-ui/core@1.8.0 (https://github.com/floating-ui/floating-ui.git)
-205.  @floating-ui/dom@1.8.0 (https://github.com/floating-ui/floating-ui.git)
-206.  @floating-ui/react-dom@2.1.9 (https://github.com/floating-ui/floating-ui.git)
-207.  @floating-ui/utils@0.2.12 (https://github.com/floating-ui/floating-ui.git)
-208.  @lezer/common@1.5.2 (https://github.com/lezer-parser/common.git)
-209.  @lezer/highlight@1.2.5 (git+https://code.haverbeke.berlin/lezer/highlight.git)
-210.  @lezer/html@1.3.13 (https://github.com/lezer-parser/html.git)
-211.  @lezer/json@1.0.0 (https://github.com/lezer-parser/json.git)
-212.  @lezer/lr@1.4.10 (git+https://code.haverbeke.berlin/lezer/lr.git)
-213.  @lezer/markdown@1.7.2 (git+https://code.haverbeke.berlin/lezer/markdown.git)
-214.  @marijn/find-cluster-break@1.0.2 (git+https://github.com/marijnh/find-cluster-break.git)
-215.  @radix-ui/number@1.1.3 (git+https://github.com/radix-ui/primitives.git)
-216.  @radix-ui/primitive@1.2.0 (git+https://github.com/radix-ui/primitives.git)
-217.  @radix-ui/react-arrow@1.1.17 (git+https://github.com/radix-ui/primitives.git)
-218.  @radix-ui/react-checkbox@1.4.1 (git+https://github.com/radix-ui/primitives.git)
-219.  @radix-ui/react-collapsible@1.2.1 (git+https://github.com/radix-ui/primitives.git)
-220.  @radix-ui/react-collection@1.2.0 (git+https://github.com/radix-ui/primitives.git)
-221.  @radix-ui/react-compose-refs@1.1.5 (git+https://github.com/radix-ui/primitives.git)
-222.  @radix-ui/react-context@1.3.0 (git+https://github.com/radix-ui/primitives.git)
-223.  @radix-ui/react-dialog@1.3.1 (git+https://github.com/radix-ui/primitives.git)
-224.  @radix-ui/react-direction@1.2.0 (git+https://github.com/radix-ui/primitives.git)
-225.  @radix-ui/react-dismissable-layer@1.2.1 (git+https://github.com/radix-ui/primitives.git)
-226.  @radix-ui/react-dropdown-menu@2.2.1 (git+https://github.com/radix-ui/primitives.git)
-227.  @radix-ui/react-focus-guards@1.2.0 (git+https://github.com/radix-ui/primitives.git)
-228.  @radix-ui/react-focus-scope@1.3.1 (git+https://github.com/radix-ui/primitives.git)
-229.  @radix-ui/react-id@1.1.4 (git+https://github.com/radix-ui/primitives.git)
-230.  @radix-ui/react-label@2.1.17 (git+https://github.com/radix-ui/primitives.git)
-231.  @radix-ui/react-menu@2.2.1 (git+https://github.com/radix-ui/primitives.git)
-232.  @radix-ui/react-popover@1.3.1 (git+https://github.com/radix-ui/primitives.git)
-233.  @radix-ui/react-popper@1.4.0 (git+https://github.com/radix-ui/primitives.git)
-234.  @radix-ui/react-portal@1.2.0 (git+https://github.com/radix-ui/primitives.git)
-235.  @radix-ui/react-presence@1.1.11 (git+https://github.com/radix-ui/primitives.git)
-236.  @radix-ui/react-primitive@2.2.0 (git+https://github.com/radix-ui/primitives.git)
-237.  @radix-ui/react-radio-group@1.5.1 (git+https://github.com/radix-ui/primitives.git)
-238.  @radix-ui/react-roving-focus@1.2.1 (git+https://github.com/radix-ui/primitives.git)
-239.  @radix-ui/react-select@2.4.1 (git+https://github.com/radix-ui/primitives.git)
-240.  @radix-ui/react-slot@1.5.0 (git+https://github.com/radix-ui/primitives.git)
-241.  @radix-ui/react-switch@1.4.1 (git+https://github.com/radix-ui/primitives.git)
-242.  @radix-ui/react-tabs@1.2.1 (git+https://github.com/radix-ui/primitives.git)
-243.  @radix-ui/react-toggle-group@1.2.1 (git+https://github.com/radix-ui/primitives.git)
-244.  @radix-ui/react-toggle@1.2.1 (git+https://github.com/radix-ui/primitives.git)
-245.  @radix-ui/react-tooltip@1.4.1 (git+https://github.com/radix-ui/primitives.git)
-246.  @radix-ui/react-use-callback-ref@1.1.5 (git+https://github.com/radix-ui/primitives.git)
-247.  @radix-ui/react-use-controllable-state@1.3.0 (git+https://github.com/radix-ui/primitives.git)
-248.  @radix-ui/react-use-effect-event@0.0.5 (git+https://github.com/radix-ui/primitives.git)
-249.  @radix-ui/react-use-is-hydrated@0.1.3 (git+https://github.com/radix-ui/primitives.git)
-250.  @radix-ui/react-use-layout-effect@1.1.4 (git+https://github.com/radix-ui/primitives.git)
-251.  @radix-ui/react-use-size@1.1.5 (git+https://github.com/radix-ui/primitives.git)
-252.  @radix-ui/react-visually-hidden@1.2.13 (git+https://github.com/radix-ui/primitives.git)
-253.  @sentry/browser-utils@11.7.0 (git://github.com/getsentry/sentry-javascript.git)
-254.  @sentry/browser@11.7.0 (git://github.com/getsentry/sentry-javascript.git)
-255.  @sentry/conventions@0.27.0 (git+https://github.com/getsentry/sentry-conventions.git)
-256.  @sentry/core@11.7.0 (git://github.com/getsentry/sentry-javascript.git)
-257.  @sentry/electron@8.2.0 (https://github.com/getsentry/sentry-electron.git)
-258.  @sentry/feedback@11.7.0 (git://github.com/getsentry/sentry-javascript.git)
-259.  @sentry/replay-canvas@11.7.0 (git+https://github.com/getsentry/sentry-javascript.git)
-260.  @sentry/replay@11.7.0 (git+https://github.com/getsentry/sentry-javascript.git)
-261.  @uiw/codemirror-theme-vscode@4.25.12 (https://github.com/uiwjs/react-codemirror.git)
-262.  @uiw/codemirror-themes@4.25.12 (https://github.com/uiwjs/react-codemirror.git)
-263.  array-move@4.0.0 (sindresorhus/array-move)
-264.  uuid@14.0.1 (https://github.com/uuidjs/uuid.git)
-265.  bpmn-moddle@10.3.1 (https://github.com/bpmn-io/bpmn-moddle)
+127.  @camunda/rpa-integration@2.1.1 (https://github.com/camunda/rpa-frontend)
+128.  @formatjs/fast-memoize@2.2.7 (formatjs/formatjs.git)
+129.  @formatjs/icu-messageformat-parser@2.11.4 (https://github.com/formatjs/formatjs.git)
+130.  @formatjs/icu-skeleton-parser@1.8.16 (https://github.com/formatjs/formatjs.git)
+131.  aria-hidden@1.2.6 (git+https://github.com/theKashey/aria-hidden.git)
+132.  camunda-modeler@5.55.0-rc.1 (https://github.com/camunda/camunda-modeler)
+133.  bpmn-js-element-templates@2.44.0 (https://github.com/bpmn-io/bpmn-js-element-templates)
+134.  bpmn-js-properties-panel@5.65.4 (https://github.com/bpmn-io/bpmn-js-properties-panel)
+135.  bpmn-js@18.33.1 (https://github.com/bpmn-io/bpmn-js)
+136.  bpmnlint-plugin-camunda-compat@2.63.1 (https://github.com/camunda/bpmnlint-plugin-camunda-compat)
+137.  bpmnlint@12.2.0 (https://github.com/bpmn-io/bpmnlint)
+138.  camunda-bpmn-js@5.41.0 (git+https://github.com/camunda/camunda-bpmn-js.git)
+139.  @bpmn-io/c4-theme@0.4.0 (git+https://github.com/bpmn-io/themes.git)
+140.  @bpmn-io/element-template-changelog@0.2.0 (https://github.com/bpmn-io/element-template-changelog.git)
+141.  @camunda/design-system@1.4.0 (git+https://github.com/camunda/design-system.git)
+142.  @camunda/form-playground@0.28.1 (git+https://github.com/camunda/form-playground.git)
+143.  camunda-dmn-js@4.1.0 (https://github.com/camunda/camunda-dmn-js)
+144.  @bpmn-io/variable-outline@4.0.1 (git+https://github.com/bpmn-io/variable-outline.git)
+145.  css-loader@7.1.5 (webpack/css-loader)
+146.  debug@4.4.3 (git://github.com/debug-js/debug.git)
+147.  deepmerge@2.2.1 (git://github.com/KyleAMathews/deepmerge.git)
+148.  diagram-js@15.30.1 (https://github.com/bpmn-io/diagram-js)
+149.  dmn-js-properties-panel@3.13.1 (https://github.com/bpmn-io/dmn-js-properties-panel)
+150.  focus-trap@8.2.6 (git+https://github.com/focus-trap/focus-trap.git)
+151.  formik@2.4.9 (jaredpalmer/formik)
+152.  get-nonce@1.0.1 (git@github.com:theKashey/get-nonce.git)
+153.  hoist-non-react-statics@3.3.2 (git://github.com/mridgway/hoist-non-react-statics.git)
+154.  htm@3.1.1 (developit/htm)
+155.  htm_preact@undefined
+156.  inherits-browser@0.1.0 (git+https://github.com/nikku/inherits-browser.git)
+157.  intl-messageformat@10.7.18 (git@github.com:formatjs/formatjs.git)
+158.  lodash@4.18.1 (lodash/lodash)
+159.  ms@2.1.3 (vercel/ms)
+160.  react-dom@19.3.1 (https://github.com/react/react.git)
+161.  react-fast-compare@2.0.4 (git+https://github.com/FormidableLabs/react-fast-compare.git)
+162.  react-is@16.13.1 (https://github.com/facebook/react.git)
+163.  react-remove-scroll-bar@2.3.8 (https://github.com/theKashey/react-remove-scroll-bar)
+164.  react-remove-scroll@2.7.2 (https://github.com/theKashey/react-remove-scroll)
+165.  react-style-singleton@2.2.3 (https://github.com/theKashey/react-style-singleton)
+166.  react@19.3.1 (https://github.com/react/react.git)
+167.  scheduler@0.28.0 (https://github.com/react/react.git)
+168.  semver-compare@1.0.0 (git://github.com/substack/semver-compare.git)
+169.  sourcemapped-stacktrace@1.1.11 (http://github.com/novocaine/sourcemapped-stacktrace)
+170.  style-loader@4.0.0 (webpack-contrib/style-loader)
+171.  tabbable@6.5.3 (git+https://github.com/focus-trap/tabbable.git)
+172.  tiny-warning@1.0.3 (https://github.com/alexreardon/tiny-warning.git)
+173.  ua-parser-js@1.0.41 (https://github.com/faisalman/ua-parser-js.git)
+174.  use-callback-ref@1.3.3 (https://github.com/theKashey/use-callback-ref/)
+175.  use-sidecar@1.1.3 (https://github.com/theKashey/use-sidecar)
+176.  events@3.3.0 (git://github.com/Gozala/events.git)
+177.  semver@7.8.5 (git+https://github.com/npm/node-semver.git)
+178.  @ibm/plex@6.4.1 (https://github.com/ibm/plex.git)
+179.  @camunda/feel-builtins@1.5.0 (git+https://github.com/camunda/feel-builtins.git)
+180.  classnames@2.5.1 (git+https://github.com/JedWatson/classnames.git)
+181.  @babel/runtime@7.28.6 (https://github.com/babel/babel.git)
+182.  @bpmn-io/cm-theme@0.2.3 (git+https://github.com/bpmn-io/cm-theme.git)
+183.  @bpmn-io/element-templates-validator@2.27.0 (git+https://github.com/bpmn-io/element-templates-validator.git)
+184.  @bpmn-io/extract-process-variables@2.2.1 (git+https://github.com/bpmn-io/extract-process-variables.git)
+185.  @bpmn-io/feel-analyzer@0.3.0 (git+https://github.com/bpmn-io/feel-analyzer.git)
+186.  @bpmn-io/feel-editor@2.8.1 (git+https://github.com/bpmn-io/feel-editor.git)
+187.  @bpmn-io/feel-lint@3.2.0 (git+https://github.com/bpmn-io/feel-lint.git)
+188.  @bpmn-io/lezer-feel@3.0.1 (https://github.com/bpmn-io/lezer-feel.git)
+189.  @bpmn-io/feelers-editor@1.2.0 (git+https://github.com/bpmn-io/feelers.git)
+190.  @bpmn-io/feelers-lint@1.0.0 (git+https://github.com/bpmn-io/feelers.git)
+191.  @bpmn-io/lang-feel@4.0.2 (https://github.com/bpmn-io/lang-feel.git)
+192.  @bpmn-io/lang-feelers@1.0.0 (git+https://github.com/bpmn-io/feelers.git)
+193.  @bpmn-io/lezer-feelers@1.0.0 (git+https://github.com/bpmn-io/feelers.git)
+194.  @bpmn-io/moddle-utils@0.3.0 (https://github.com/bpmn-io/moddle-utils)
+195.  @bpmn-io/semver-compat@0.1.0 (git+https://github.com/bpmn-io/semver-compat.git)
+196.  @codemirror/autocomplete@6.20.4 (git+https://code.haverbeke.berlin/codemirror/autocomplete.git)
+197.  @codemirror/commands@6.11.2 (git+https://code.haverbeke.berlin/codemirror/commands.git)
+198.  @codemirror/lang-json@6.0.2 (https://github.com/codemirror/lang-json.git)
+199.  @codemirror/language@6.13.1 (git+https://code.haverbeke.berlin/codemirror/language.git)
+200.  @codemirror/lint@6.9.8 (git+https://code.haverbeke.berlin/codemirror/lint.git)
+201.  @codemirror/search@6.7.2 (git+https://code.haverbeke.berlin/codemirror/search.git)
+202.  @codemirror/state@6.7.6 (git+https://code.haverbeke.berlin/codemirror/state.git)
+203.  @codemirror/streamparser@6.0.0 (git+https://code.haverbeke.berlin/codemirror/streamparser.git)
+204.  @codemirror/view@6.44.2 (git+https://code.haverbeke.berlin/codemirror/view.git)
+205.  @floating-ui/core@1.8.0 (https://github.com/floating-ui/floating-ui.git)
+206.  @floating-ui/dom@1.8.0 (https://github.com/floating-ui/floating-ui.git)
+207.  @floating-ui/react-dom@2.1.9 (https://github.com/floating-ui/floating-ui.git)
+208.  @floating-ui/utils@0.2.12 (https://github.com/floating-ui/floating-ui.git)
+209.  @lezer/common@1.5.7 (git+https://code.haverbeke.berlin/lezer/common.git)
+210.  @lezer/highlight@1.2.5 (git+https://code.haverbeke.berlin/lezer/highlight.git)
+211.  @lezer/html@1.3.13 (https://github.com/lezer-parser/html.git)
+212.  @lezer/json@1.0.0 (https://github.com/lezer-parser/json.git)
+213.  @lezer/lr@1.4.10 (git+https://code.haverbeke.berlin/lezer/lr.git)
+214.  @lezer/markdown@1.7.2 (git+https://code.haverbeke.berlin/lezer/markdown.git)
+215.  @marijn/find-cluster-break@1.0.2 (git+https://github.com/marijnh/find-cluster-break.git)
+216.  @radix-ui/number@1.1.3 (git+https://github.com/radix-ui/primitives.git)
+217.  @radix-ui/primitive@1.2.0 (git+https://github.com/radix-ui/primitives.git)
+218.  @radix-ui/react-arrow@1.1.17 (git+https://github.com/radix-ui/primitives.git)
+219.  @radix-ui/react-checkbox@1.4.1 (git+https://github.com/radix-ui/primitives.git)
+220.  @radix-ui/react-collapsible@1.2.1 (git+https://github.com/radix-ui/primitives.git)
+221.  @radix-ui/react-collection@1.2.0 (git+https://github.com/radix-ui/primitives.git)
+222.  @radix-ui/react-compose-refs@1.1.5 (git+https://github.com/radix-ui/primitives.git)
+223.  @radix-ui/react-context@1.3.0 (git+https://github.com/radix-ui/primitives.git)
+224.  @radix-ui/react-dialog@1.3.1 (git+https://github.com/radix-ui/primitives.git)
+225.  @radix-ui/react-direction@1.2.0 (git+https://github.com/radix-ui/primitives.git)
+226.  @radix-ui/react-dismissable-layer@1.2.1 (git+https://github.com/radix-ui/primitives.git)
+227.  @radix-ui/react-dropdown-menu@2.2.1 (git+https://github.com/radix-ui/primitives.git)
+228.  @radix-ui/react-focus-guards@1.2.0 (git+https://github.com/radix-ui/primitives.git)
+229.  @radix-ui/react-focus-scope@1.3.1 (git+https://github.com/radix-ui/primitives.git)
+230.  @radix-ui/react-id@1.1.4 (git+https://github.com/radix-ui/primitives.git)
+231.  @radix-ui/react-label@2.1.17 (git+https://github.com/radix-ui/primitives.git)
+232.  @radix-ui/react-menu@2.2.1 (git+https://github.com/radix-ui/primitives.git)
+233.  @radix-ui/react-popover@1.3.1 (git+https://github.com/radix-ui/primitives.git)
+234.  @radix-ui/react-popper@1.4.0 (git+https://github.com/radix-ui/primitives.git)
+235.  @radix-ui/react-portal@1.2.0 (git+https://github.com/radix-ui/primitives.git)
+236.  @radix-ui/react-presence@1.1.11 (git+https://github.com/radix-ui/primitives.git)
+237.  @radix-ui/react-primitive@2.2.0 (git+https://github.com/radix-ui/primitives.git)
+238.  @radix-ui/react-radio-group@1.5.1 (git+https://github.com/radix-ui/primitives.git)
+239.  @radix-ui/react-roving-focus@1.2.1 (git+https://github.com/radix-ui/primitives.git)
+240.  @radix-ui/react-select@2.4.1 (git+https://github.com/radix-ui/primitives.git)
+241.  @radix-ui/react-slot@1.5.0 (git+https://github.com/radix-ui/primitives.git)
+242.  @radix-ui/react-switch@1.4.1 (git+https://github.com/radix-ui/primitives.git)
+243.  @radix-ui/react-tabs@1.2.1 (git+https://github.com/radix-ui/primitives.git)
+244.  @radix-ui/react-toggle-group@1.2.1 (git+https://github.com/radix-ui/primitives.git)
+245.  @radix-ui/react-toggle@1.2.1 (git+https://github.com/radix-ui/primitives.git)
+246.  @radix-ui/react-tooltip@1.4.1 (git+https://github.com/radix-ui/primitives.git)
+247.  @radix-ui/react-use-callback-ref@1.1.5 (git+https://github.com/radix-ui/primitives.git)
+248.  @radix-ui/react-use-controllable-state@1.3.0 (git+https://github.com/radix-ui/primitives.git)
+249.  @radix-ui/react-use-effect-event@0.0.5 (git+https://github.com/radix-ui/primitives.git)
+250.  @radix-ui/react-use-is-hydrated@0.1.3 (git+https://github.com/radix-ui/primitives.git)
+251.  @radix-ui/react-use-layout-effect@1.1.4 (git+https://github.com/radix-ui/primitives.git)
+252.  @radix-ui/react-use-size@1.1.5 (git+https://github.com/radix-ui/primitives.git)
+253.  @radix-ui/react-visually-hidden@1.2.13 (git+https://github.com/radix-ui/primitives.git)
+254.  @sentry/browser-utils@11.7.0 (git://github.com/getsentry/sentry-javascript.git)
+255.  @sentry/browser@11.7.0 (git://github.com/getsentry/sentry-javascript.git)
+256.  @sentry/conventions@0.27.0 (git+https://github.com/getsentry/sentry-conventions.git)
+257.  @sentry/core@11.7.0 (git://github.com/getsentry/sentry-javascript.git)
+258.  @sentry/electron@8.2.0 (https://github.com/getsentry/sentry-electron.git)
+259.  @sentry/feedback@11.7.0 (git://github.com/getsentry/sentry-javascript.git)
+260.  @sentry/replay-canvas@11.7.0 (git+https://github.com/getsentry/sentry-javascript.git)
+261.  @sentry/replay@11.7.0 (git+https://github.com/getsentry/sentry-javascript.git)
+262.  @uiw/codemirror-theme-vscode@4.25.12 (https://github.com/uiwjs/react-codemirror.git)
+263.  @uiw/codemirror-themes@4.25.12 (https://github.com/uiwjs/react-codemirror.git)
+264.  array-move@4.0.0 (sindresorhus/array-move)
+265.  bpmn-moddle@10.4.0 (https://github.com/bpmn-io/bpmn-moddle)
 266.  bpmnlint-utils@1.1.1 (https://github.com/bpmn-io/bpmnlint-utils)
 267.  class-variance-authority@0.7.1 (https://github.com/joe-bell/cva.git)
 268.  clsx@2.1.1 (lukeed/clsx)
@@ -283,87 +283,89 @@ This project incorporates components from the projects listed below. The origina
 276.  min-dash@5.1.0 (git+https://github.com/bpmn-io/min-dash.git)
 277.  min-dom@5.3.0 (https://github.com/bpmn-io/min-dom)
 278.  mitt@3.0.1 (developit/mitt)
-279.  moddle-xml@12.3.2 (https://github.com/bpmn-io/moddle-xml)
-280.  moddle@8.2.1 (https://github.com/bpmn-io/moddle)
-281.  object-refs@0.4.0 (https://github.com/bpmn-io/object-refs)
-282.  p-defer@4.0.1 (sindresorhus/p-defer)
-283.  p-series@3.0.0 (sindresorhus/p-series)
-284.  saxen@11.2.0 (https://github.com/nikku/saxen)
+279.  moddle-xml@13.0.0 (https://github.com/bpmn-io/moddle-xml)
+280.  saxen@11.2.0 (https://github.com/nikku/saxen)
+281.  moddle@8.2.1 (https://github.com/bpmn-io/moddle)
+282.  object-refs@0.4.0 (https://github.com/bpmn-io/object-refs)
+283.  p-defer@4.0.1 (sindresorhus/p-defer)
+284.  p-series@3.0.0 (sindresorhus/p-series)
 285.  sonner@2.0.8 (git+https://github.com/emilkowalski/sonner.git)
 286.  style-mod@4.1.0 (git+https://github.com/marijnh/style-mod.git)
 287.  tailwind-merge@3.7.0 (https://github.com/dcastil/tailwind-merge.git)
 288.  tslib@2.8.1 (https://github.com/Microsoft/tslib.git)
-289.  w3c-keyname@2.2.6 (git+https://github.com/marijnh/w3c-keyname.git)
-290.  web-vitals@6.2.3 (https://github.com/GoogleChrome/web-vitals.git)
-291.  camunda-bpmn-moddle@8.0.2 (https://github.com/camunda/camunda-bpmn-moddle)
-292.  modeler-moddle@0.2.0 (https://github.com/camunda/modeler-moddle)
-293.  zeebe-bpmn-moddle@2.0.0 (https://github.com/camunda/zeebe-bpmn-moddle)
-294.  @bpmn-io/add-exporter@0.2.0 (git+ssh://git@github.com/bpmn-io/add-exporter.git)
-295.  @bpmn-io/align-to-origin@0.7.0 (git+ssh://git@github.com/bpmn-io/align-to-origin.git)
-296.  @camunda/improved-canvas@1.12.2 (git+https://github.com/camunda/improved-canvas.git)
-297.  rgbcolor@1.0.1 (https://github.com/yetzt/node-rgbcolor.git)
-298.  diagram-js-direct-editing@3.6.0 (https://github.com/bpmn-io/diagram-js-direct-editing)
-299.  diagram-js-origin@1.4.2 (https://github.com/bpmn-io/diagram-js-origin)
-300.  performance-now@2.1.0 (git://github.com/braveg1rl/performance-now.git)
-301.  raf@3.4.1 (git://github.com/chrisdickinson/raf.git)
-302.  stackblur-canvas@2.5.0 (https://github.com/flozz/StackBlur.git)
-303.  @bpmn-io/svg-to-image@1.0.1 (git+https://github.com/bpmn-io/svg-to-image.git)
-304.  @codemirror/lang-xml@6.1.0 (https://github.com/codemirror/lang-xml.git)
-305.  @lezer/xml@1.0.1 (https://github.com/lezer-parser/xml.git)
-306.  canvg@4.0.3 (https://github.com/canvg/canvg)
-307.  diagram-js-grid@2.1.0 (git@github.com:bpmn-io/diagram-js-grid.git)
-308.  didi@12.0.0 (git://github.com/nikku/didi.git)
-309.  path-intersection@4.2.1 (https://github.com/bpmn-io/path-intersection)
-310.  svg-pathdata@6.0.3 (https://github.com/nfroidure/svg-pathdata.git)
-311.  tiny-svg@4.1.4 (https://github.com/bpmn-io/tiny-svg)
-312.  @bpmn-io/element-template-icon-renderer@1.0.1 (git+ssh://git@github.com/bpmn-io/element-template-icon-renderer.git)
-313.  @camunda/example-data-properties-provider@1.5.2 (git+https://github.com/camunda/example-data-properties-provider.git)
-314.  @camunda/feel-playground@1.1.1 (git+https://github.com/camunda/feel-playground.git)
-315.  @camunda/linting-autofix@0.3.1 (https://github.com/camunda/linting-autofix)
-316.  @camunda/task-testing@7.1.0 (https://github.com/camunda/task-testing)
-317.  camunda-bpmn-js-behaviors@1.18.0 (https://github.com/camunda/camunda-bpmn-js-behaviors)
-318.  @bpmn-io/element-template-chooser@3.0.0 (https://github.com/bpmn-io/element-template-chooser.git)
-319.  @bpmn-io/variable-resolver@3.3.1 (https://github.com/bpmn-io/variable-resolver)
-320.  bpmn-js-color-picker@0.7.2 (https://github.com/bpmn-io/bpmn-js-color-picker.git)
-321.  bpmn-js-create-append-anything@2.2.0 (git+https://github.com/bpmn-io/bpmn-js-create-append-anything.git)
-322.  bpmn-js-executable-fix@0.2.2 (git+https://github.com/bpmn-io/bpmn-js-executable-fix.git)
-323.  bpmn-js-native-copy-paste@0.3.0 (git+https://github.com/nikku/bpmn-js-native-copy-paste.git)
-324.  bpmn-js-tracking@0.6.0 (git+https://github.com/bpmn-io/bpmn-js-tracking.git)
-325.  diagram-js-minimap@5.6.0 (git@github.com:bpmn-io/diagram-js-minimap.git)
-326.  @bpmn-io/form-js-editor@2.2.0 (git+https://github.com/bpmn-io/form-js.git)
-327.  @bpmn-io/form-js-playground@2.2.0 (git+https://github.com/bpmn-io/form-js.git)
-328.  @bpmn-io/form-js-viewer@2.2.0 (git+https://github.com/bpmn-io/form-js.git)
-329.  downloadjs@1.4.7 (https://github.com/rndme/download.git)
-330.  flatpickr@4.6.13 (git+https://github.com/chmln/flatpickr.git)
-331.  @bpmn-io/dmn-variable-resolver@0.7.1 (git+https://github.com/bpmn-io/dmn-variable-resolver.git)
-332.  @camunda/execution-platform@0.3.2 (git+ssh://git@github.com/camunda/execution-platform.git)
-333.  css.escape@1.5.1 (https://github.com/mathiasbynens/CSS.escape.git)
-334.  dmn-js-boxed-expression@18.0.1 (https://github.com/bpmn-io/dmn-js)
-335.  dmn-js-decision-table@18.0.3 (https://github.com/bpmn-io/dmn-js)
-336.  dmn-js-drd@18.1.0 (https://github.com/bpmn-io/dmn-js)
-337.  dmn-js-literal-expression@18.0.1 (https://github.com/bpmn-io/dmn-js)
-338.  dmn-js-shared@18.0.1 (https://github.com/bpmn-io/dmn-js)
-339.  dmn-js@18.1.0 (https://github.com/bpmn-io/dmn-js)
-340.  escape-html@1.0.3 (component/escape-html)
-341.  inferno@5.6.3 (https://github.com/infernojs/inferno)
-342.  table-js@9.4.0 (https://github.com/bpmn-io/table-js)
-343.  bpmn-js-copy-as-image@0.4.1 (git+https://github.com/barmac/bpmn-js-copy-as-image.git)
-344.  @bpmn-io/dmn-migrate@0.8.0 (git+https://github.com/bpmn-io/dmn-migrate.git)
-345.  dmn-moddle@12.2.1 (https://github.com/bpmn-io/dmn-moddle)
-346.  selection-ranges@4.1.1 (git+ssh://git@github.com/nikku/selection-ranges.git)
-347.  selection-update@1.1.1 (git+ssh://git@github.com/nikku/selection-update.git)
-348.  camunda-dmn-moddle@1.3.1 (https://github.com/camunda/camunda-dmn-moddle)
-349.  zeebe-dmn-moddle@1.0.0 (https://github.com/camunda/zeebe-dmn-moddle)
-350.  luxon@3.7.2 (https://github.com/moment/luxon)
-351.  @bpmn-io/draggle@4.2.1 (https://github.com/bpmn-io/draggle.git)
-352.  big.js@7.0.1 (https://github.com/MikeMcl/big.js.git)
-353.  @bpmn-io/feelin@7.0.0 (https://github.com/bpmn-io/feelin)
-354.  dompurify@3.4.18 (git://github.com/cure53/DOMPurify.git)
-355.  feelers@3.2.0 (git+https://github.com/bpmn-io/feelers.git)
-356.  file-drops@0.7.0 (git+ssh://git@github.com/nikku/file-drops.git)
-357.  marked@18.2.1 (git+https://github.com/markedjs/marked.git)
-358.  temporal-polyfill@1.0.8 (https://github.com/fullcalendar/temporal-polyfill.git)
-359.  temporal-utils@1.0.4 (https://github.com/fullcalendar/temporal-polyfill.git)
+289.  uuid@14.0.3 (https://github.com/uuidjs/uuid.git)
+290.  w3c-keyname@2.2.6 (git+https://github.com/marijnh/w3c-keyname.git)
+291.  web-vitals@6.2.3 (https://github.com/GoogleChrome/web-vitals.git)
+292.  camunda-bpmn-moddle@8.0.2 (https://github.com/camunda/camunda-bpmn-moddle)
+293.  modeler-moddle@0.2.0 (https://github.com/camunda/modeler-moddle)
+294.  zeebe-bpmn-moddle@2.1.0 (https://github.com/camunda/zeebe-bpmn-moddle)
+295.  @bpmn-io/add-exporter@0.2.0 (git+ssh://git@github.com/bpmn-io/add-exporter.git)
+296.  @bpmn-io/align-to-origin@0.7.0 (git+ssh://git@github.com/bpmn-io/align-to-origin.git)
+297.  @camunda/improved-canvas@1.12.2 (git+https://github.com/camunda/improved-canvas.git)
+298.  rgbcolor@1.0.1 (https://github.com/yetzt/node-rgbcolor.git)
+299.  diagram-js-direct-editing@3.6.0 (https://github.com/bpmn-io/diagram-js-direct-editing)
+300.  diagram-js-origin@1.4.2 (https://github.com/bpmn-io/diagram-js-origin)
+301.  performance-now@2.1.0 (git://github.com/braveg1rl/performance-now.git)
+302.  raf@3.4.1 (git://github.com/chrisdickinson/raf.git)
+303.  stackblur-canvas@2.5.0 (https://github.com/flozz/StackBlur.git)
+304.  @bpmn-io/svg-to-image@1.0.2 (git+https://github.com/bpmn-io/svg-to-image.git)
+305.  @codemirror/lang-xml@6.1.0 (https://github.com/codemirror/lang-xml.git)
+306.  @lezer/xml@1.0.1 (https://github.com/lezer-parser/xml.git)
+307.  canvg@4.0.3 (https://github.com/canvg/canvg)
+308.  diagram-js-grid@2.1.0 (git@github.com:bpmn-io/diagram-js-grid.git)
+309.  didi@12.0.0 (git://github.com/nikku/didi.git)
+310.  path-intersection@4.2.1 (https://github.com/bpmn-io/path-intersection)
+311.  svg-pathdata@6.0.3 (https://github.com/nfroidure/svg-pathdata.git)
+312.  tiny-svg@4.1.4 (https://github.com/bpmn-io/tiny-svg)
+313.  @bpmn-io/credential-editor@0.3.1 (git+https://github.com/bpmn-io/credential-editor.git)
+314.  @bpmn-io/element-template-icon-renderer@1.0.1 (git+ssh://git@github.com/bpmn-io/element-template-icon-renderer.git)
+315.  @camunda/example-data-properties-provider@1.5.2 (git+https://github.com/camunda/example-data-properties-provider.git)
+316.  @camunda/feel-playground@1.1.1 (git+https://github.com/camunda/feel-playground.git)
+317.  @camunda/linting-autofix@0.3.1 (https://github.com/camunda/linting-autofix)
+318.  @camunda/task-testing@7.1.0 (https://github.com/camunda/task-testing)
+319.  camunda-bpmn-js-behaviors@1.18.0 (https://github.com/camunda/camunda-bpmn-js-behaviors)
+320.  @bpmn-io/element-template-chooser@3.0.0 (https://github.com/bpmn-io/element-template-chooser.git)
+321.  @bpmn-io/variable-resolver@3.5.1 (https://github.com/bpmn-io/variable-resolver)
+322.  bpmn-js-color-picker@0.7.2 (https://github.com/bpmn-io/bpmn-js-color-picker.git)
+323.  bpmn-js-create-append-anything@2.2.0 (git+https://github.com/bpmn-io/bpmn-js-create-append-anything.git)
+324.  bpmn-js-executable-fix@0.2.2 (git+https://github.com/bpmn-io/bpmn-js-executable-fix.git)
+325.  bpmn-js-native-copy-paste@0.3.0 (git+https://github.com/nikku/bpmn-js-native-copy-paste.git)
+326.  bpmn-js-tracking@0.6.0 (git+https://github.com/bpmn-io/bpmn-js-tracking.git)
+327.  diagram-js-minimap@5.6.0 (git@github.com:bpmn-io/diagram-js-minimap.git)
+328.  @bpmn-io/form-js-editor@2.2.3 (git+https://github.com/bpmn-io/form-js.git)
+329.  @bpmn-io/form-js-playground@2.2.3 (git+https://github.com/bpmn-io/form-js.git)
+330.  @bpmn-io/form-js-viewer@2.2.3 (git+https://github.com/bpmn-io/form-js.git)
+331.  downloadjs@1.4.7 (https://github.com/rndme/download.git)
+332.  flatpickr@4.6.13 (git+https://github.com/chmln/flatpickr.git)
+333.  @bpmn-io/dmn-variable-resolver@0.7.1 (git+https://github.com/bpmn-io/dmn-variable-resolver.git)
+334.  @camunda/execution-platform@0.3.2 (git+ssh://git@github.com/camunda/execution-platform.git)
+335.  css.escape@1.5.1 (https://github.com/mathiasbynens/CSS.escape.git)
+336.  dmn-js-boxed-expression@18.0.1 (https://github.com/bpmn-io/dmn-js)
+337.  dmn-js-decision-table@18.0.3 (https://github.com/bpmn-io/dmn-js)
+338.  dmn-js-drd@18.1.0 (https://github.com/bpmn-io/dmn-js)
+339.  dmn-js-literal-expression@18.0.1 (https://github.com/bpmn-io/dmn-js)
+340.  dmn-js-shared@18.0.1 (https://github.com/bpmn-io/dmn-js)
+341.  dmn-js@18.1.0 (https://github.com/bpmn-io/dmn-js)
+342.  escape-html@1.0.3 (component/escape-html)
+343.  inferno@5.6.3 (https://github.com/infernojs/inferno)
+344.  table-js@9.4.0 (https://github.com/bpmn-io/table-js)
+345.  bpmn-js-copy-as-image@0.4.1 (git+https://github.com/barmac/bpmn-js-copy-as-image.git)
+346.  @bpmn-io/dmn-migrate@0.8.0 (git+https://github.com/bpmn-io/dmn-migrate.git)
+347.  dmn-moddle@12.3.0 (https://github.com/bpmn-io/dmn-moddle)
+348.  selection-ranges@4.1.1 (git+ssh://git@github.com/nikku/selection-ranges.git)
+349.  selection-update@1.1.1 (git+ssh://git@github.com/nikku/selection-update.git)
+350.  camunda-dmn-moddle@1.3.1 (https://github.com/camunda/camunda-dmn-moddle)
+351.  zeebe-dmn-moddle@1.0.0 (https://github.com/camunda/zeebe-dmn-moddle)
+352.  luxon@3.7.2 (https://github.com/moment/luxon)
+353.  @bpmn-io/draggle@4.2.1 (https://github.com/bpmn-io/draggle.git)
+354.  big.js@7.0.1 (https://github.com/MikeMcl/big.js.git)
+355.  @bpmn-io/feelin@7.2.0 (https://github.com/bpmn-io/feelin)
+356.  dompurify@3.5.1 (git://github.com/cure53/DOMPurify.git)
+357.  feelers@3.2.0 (git+https://github.com/bpmn-io/feelers.git)
+358.  file-drops@0.7.0 (git+ssh://git@github.com/nikku/file-drops.git)
+359.  marked@18.4.1 (git+https://github.com/markedjs/marked.git)
+360.  temporal-polyfill@1.0.9 (https://github.com/fullcalendar/temporal-polyfill.git)
+361.  temporal-utils@1.0.5 (https://github.com/fullcalendar/temporal-polyfill.git)
 
 
 %% parents@1.0.1 NOTICES AND INFORMATION BEGIN HERE
@@ -4461,7 +4463,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 END OF yocto-queue@1.2.2 NOTICES AND INFORMATION
 
 
-%% bpmn-moddle@10.3.1 NOTICES AND INFORMATION BEGIN HERE
+%% bpmn-moddle@10.4.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -4485,10 +4487,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF bpmn-moddle@10.3.1 NOTICES AND INFORMATION
+END OF bpmn-moddle@10.4.0 NOTICES AND INFORMATION
 
 
-%% dmn-moddle@12.2.1 NOTICES AND INFORMATION BEGIN HERE
+%% dmn-moddle@12.3.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -4513,7 +4515,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==========================================
-END OF dmn-moddle@12.2.1 NOTICES AND INFORMATION
+END OF dmn-moddle@12.3.0 NOTICES AND INFORMATION
 
 
 %% min-dash@5.1.0 NOTICES AND INFORMATION BEGIN HERE
@@ -4543,7 +4545,7 @@ THE SOFTWARE.
 END OF min-dash@5.1.0 NOTICES AND INFORMATION
 
 
-%% moddle-xml@12.3.2 NOTICES AND INFORMATION BEGIN HERE
+%% moddle-xml@13.0.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -4567,34 +4569,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF moddle-xml@12.3.2 NOTICES AND INFORMATION
-
-
-%% moddle@8.2.1 NOTICES AND INFORMATION BEGIN HERE
-==========================================
-The MIT License (MIT)
-
-Copyright (c) 2014-present Camunda Services GmbH
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in
-all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
-THE SOFTWARE.
-==========================================
-END OF moddle@8.2.1 NOTICES AND INFORMATION
+END OF moddle-xml@13.0.0 NOTICES AND INFORMATION
 
 
 %% saxen@11.2.0 NOTICES AND INFORMATION BEGIN HERE
@@ -4625,7 +4600,34 @@ SOFTWARE.
 END OF saxen@11.2.0 NOTICES AND INFORMATION
 
 
-%% zeebe-bpmn-moddle@2.0.0 NOTICES AND INFORMATION BEGIN HERE
+%% moddle@8.2.1 NOTICES AND INFORMATION BEGIN HERE
+==========================================
+The MIT License (MIT)
+
+Copyright (c) 2014-present Camunda Services GmbH
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+==========================================
+END OF moddle@8.2.1 NOTICES AND INFORMATION
+
+
+%% zeebe-bpmn-moddle@2.1.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -4649,7 +4651,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF zeebe-bpmn-moddle@2.0.0 NOTICES AND INFORMATION
+END OF zeebe-bpmn-moddle@2.1.0 NOTICES AND INFORMATION
 
 
 %% monaco-editor@0.51.0 NOTICES AND INFORMATION BEGIN HERE
@@ -4707,7 +4709,7 @@ THE SOFTWARE.
 END OF @bpmn-io/lint-core@0.1.1 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/properties-panel@3.60.2 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/properties-panel@3.62.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -4731,7 +4733,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF @bpmn-io/properties-panel@3.60.2 NOTICES AND INFORMATION
+END OF @bpmn-io/properties-panel@3.62.0 NOTICES AND INFORMATION
 
 
 %% preact-compat@4.0.0 NOTICES AND INFORMATION BEGIN HERE
@@ -4928,6 +4930,77 @@ SOFTWARE.
 END OF @camunda/linting@4.4.0 NOTICES AND INFORMATION
 
 
+%% @camunda/rpa-integration@2.1.1 NOTICES AND INFORMATION BEGIN HERE
+==========================================
+Camunda License 1.0
+
+The Camunda License (the “License”) sets forth the terms and conditions
+under which Camunda Services GmbH ("the Licensor") grants You a license
+solely to the source code in this repository ("the Software").
+
+Acceptance
+By Using the Software, You agree to all the terms and conditions below.
+If Your Use of the Software does not comply with the terms and conditions
+described in this License, You must purchase a commercial license from the
+Licensor, its affiliated entities, or authorized resellers, or You must
+refrain from Using the Software. If You receive the Software in original or
+modified form from a third party, the terms and conditions outlined in this
+License apply to Your Use of that Software. You should have received a copy
+of this License in this case.
+ 
+Copyright License
+Subject to the terms and conditions of this License, the Licensor hereby grants
+You the non-exclusive, royalty-free, worldwide, non-sublicensable, non-transferable
+right to Use the Software in any way or manner that would otherwise infringe the
+Licensor’s copyright as long and insofar as You Use the Software only and limited
+to the Use in or for the purpose of Using the Software in Non-Production Environment.  
+Each time you distribute or make otherwise publicly available the Software or
+Derivative Works thereof, the recipient automatically receives a license from
+the original Licensor to the respective Software or Derivative Works thereof
+under the terms of this License.
+
+Conditions and Restrictions
+All Use of the Software is explicitly made subject to the following conditions:
+  * You may not move, change, disable, or circumvent the license key functionality
+    in the Software, and You may not remove or obscure any functionality in the
+    Software that is protected by the license key.
+  * If You distribute or make available the Software or any modification or Derivative
+    Works thereof (including compiled versions), You must conspicuously display and
+    attach this License on each original or modified copy of the Software and enable
+    the recipient to obtain the source code if You have distributed a compiled version
+
+
+Patent License
+Patent and trademark rights are not licensed under this Public License.
+
+
+No Liability
+EXCEPT FOR DAMAGES CAUSED BY INTENT OR FRAUDULENTLY CONCEALED DEFECTS, AND EXCEPT FOR
+DAMAGES RESULTING FROM BREACH OF ANY WARRANTY OR GUARANTEE EXPRESSLY GIVEN BY LICENSOR
+IN THIS LICENCE, IN NO EVENT WILL LICENSOR BE LIABLE TO YOU ON ANY LEGAL THEORY FOR ANY
+DAMAGES ARISING OUT OF THIS LICENSE OR THE USE OF THE WORK. ANY MANDATORY STATUTORY
+LIABILITY UNDER APPLICABLE LAW REMAINS UNAFFECTED.
+ 
+No Warranty
+EXCEPT AS EXPRESSLY STATED IN THIS LICENSE OR REQUIRED BY APPLICABLE LAW, THE WORKS ARE
+PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND INCLUDING WITHOUT LIMITATION,
+ANY WARRANTIES REGARDING THE CONTENTS, ACCURACY, OR FITNESS FOR A PARTICULAR PURPOSE.
+
+
+Definitions
+You refer to the individual or entity agreeing to these terms.
+Use means any action concerning the Software that, without permission, would make Youliable
+for infringement under applicable copyright law. Use within the meaning of this License
+includes, but is not limited to, copying, distribution (with or without modification),
+making available to the public, and modifying the Software.
+
+Non-Production Environment means a setting in which the Software is used for development, staging,
+testing, quality assurance, demonstration, or evaluation purposes, and not for any live or
+production systems. 
+==========================================
+END OF @camunda/rpa-integration@2.1.1 NOTICES AND INFORMATION
+
+
 %% @formatjs/fast-memoize@2.2.7 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
@@ -5004,14 +5077,14 @@ SOFTWARE.
 END OF aria-hidden@1.2.6 NOTICES AND INFORMATION
 
 
-%% camunda-modeler@5.54.0-rc.0 NOTICES AND INFORMATION BEGIN HERE
+%% camunda-modeler@5.55.0-rc.1 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 null
 ==========================================
-END OF camunda-modeler@5.54.0-rc.0 NOTICES AND INFORMATION
+END OF camunda-modeler@5.55.0-rc.1 NOTICES AND INFORMATION
 
 
-%% bpmn-js-element-templates@2.40.3 NOTICES AND INFORMATION BEGIN HERE
+%% bpmn-js-element-templates@2.44.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -5035,7 +5108,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF bpmn-js-element-templates@2.40.3 NOTICES AND INFORMATION
+END OF bpmn-js-element-templates@2.44.0 NOTICES AND INFORMATION
 
 
 %% bpmn-js-properties-panel@5.65.4 NOTICES AND INFORMATION BEGIN HERE
@@ -5149,7 +5222,7 @@ THE SOFTWARE.
 END OF bpmnlint@12.2.0 NOTICES AND INFORMATION
 
 
-%% camunda-bpmn-js@5.39.0 NOTICES AND INFORMATION BEGIN HERE
+%% camunda-bpmn-js@5.41.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -5173,10 +5246,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF camunda-bpmn-js@5.39.0 NOTICES AND INFORMATION
+END OF camunda-bpmn-js@5.41.0 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/c4-theme@0.3.5 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/c4-theme@0.4.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -5201,7 +5274,34 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==========================================
-END OF @bpmn-io/c4-theme@0.3.5 NOTICES AND INFORMATION
+END OF @bpmn-io/c4-theme@0.4.0 NOTICES AND INFORMATION
+
+
+%% @bpmn-io/element-template-changelog@0.2.0 NOTICES AND INFORMATION BEGIN HERE
+==========================================
+The MIT License
+
+Copyright (C) 2026-present camunda services GmbH
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
+FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
+COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+==========================================
+END OF @bpmn-io/element-template-changelog@0.2.0 NOTICES AND INFORMATION
 
 
 %% @camunda/design-system@1.4.0 NOTICES AND INFORMATION BEGIN HERE
@@ -5580,7 +5680,7 @@ THE SOFTWARE.
 END OF diagram-js@15.30.1 NOTICES AND INFORMATION
 
 
-%% dmn-js-properties-panel@3.13.0 NOTICES AND INFORMATION BEGIN HERE
+%% dmn-js-properties-panel@3.13.1 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -5604,10 +5704,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF dmn-js-properties-panel@3.13.0 NOTICES AND INFORMATION
+END OF dmn-js-properties-panel@3.13.1 NOTICES AND INFORMATION
 
 
-%% focus-trap@8.0.0 NOTICES AND INFORMATION BEGIN HERE
+%% focus-trap@8.2.6 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -5632,7 +5732,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==========================================
-END OF focus-trap@8.0.0 NOTICES AND INFORMATION
+END OF focus-trap@8.2.6 NOTICES AND INFORMATION
 
 
 %% formik@2.4.9 NOTICES AND INFORMATION BEGIN HERE
@@ -6556,7 +6656,7 @@ SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 END OF style-loader@4.0.0 NOTICES AND INFORMATION
 
 
-%% tabbable@6.5.0 NOTICES AND INFORMATION BEGIN HERE
+%% tabbable@6.5.3 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -6582,7 +6682,7 @@ SOFTWARE.
 
 
 ==========================================
-END OF tabbable@6.5.0 NOTICES AND INFORMATION
+END OF tabbable@6.5.3 NOTICES AND INFORMATION
 
 
 %% tiny-warning@1.0.3 NOTICES AND INFORMATION BEGIN HERE
@@ -6694,77 +6794,6 @@ SOFTWARE.
 
 ==========================================
 END OF use-sidecar@1.1.3 NOTICES AND INFORMATION
-
-
-%% @camunda/rpa-integration@2.0.0 NOTICES AND INFORMATION BEGIN HERE
-==========================================
-Camunda License 1.0
-
-The Camunda License (the “License”) sets forth the terms and conditions
-under which Camunda Services GmbH ("the Licensor") grants You a license
-solely to the source code in this repository ("the Software").
-
-Acceptance
-By Using the Software, You agree to all the terms and conditions below.
-If Your Use of the Software does not comply with the terms and conditions
-described in this License, You must purchase a commercial license from the
-Licensor, its affiliated entities, or authorized resellers, or You must
-refrain from Using the Software. If You receive the Software in original or
-modified form from a third party, the terms and conditions outlined in this
-License apply to Your Use of that Software. You should have received a copy
-of this License in this case.
- 
-Copyright License
-Subject to the terms and conditions of this License, the Licensor hereby grants
-You the non-exclusive, royalty-free, worldwide, non-sublicensable, non-transferable
-right to Use the Software in any way or manner that would otherwise infringe the
-Licensor’s copyright as long and insofar as You Use the Software only and limited
-to the Use in or for the purpose of Using the Software in Non-Production Environment.  
-Each time you distribute or make otherwise publicly available the Software or
-Derivative Works thereof, the recipient automatically receives a license from
-the original Licensor to the respective Software or Derivative Works thereof
-under the terms of this License.
-
-Conditions and Restrictions
-All Use of the Software is explicitly made subject to the following conditions:
-  * You may not move, change, disable, or circumvent the license key functionality
-    in the Software, and You may not remove or obscure any functionality in the
-    Software that is protected by the license key.
-  * If You distribute or make available the Software or any modification or Derivative
-    Works thereof (including compiled versions), You must conspicuously display and
-    attach this License on each original or modified copy of the Software and enable
-    the recipient to obtain the source code if You have distributed a compiled version
-
-
-Patent License
-Patent and trademark rights are not licensed under this Public License.
-
-
-No Liability
-EXCEPT FOR DAMAGES CAUSED BY INTENT OR FRAUDULENTLY CONCEALED DEFECTS, AND EXCEPT FOR
-DAMAGES RESULTING FROM BREACH OF ANY WARRANTY OR GUARANTEE EXPRESSLY GIVEN BY LICENSOR
-IN THIS LICENCE, IN NO EVENT WILL LICENSOR BE LIABLE TO YOU ON ANY LEGAL THEORY FOR ANY
-DAMAGES ARISING OUT OF THIS LICENSE OR THE USE OF THE WORK. ANY MANDATORY STATUTORY
-LIABILITY UNDER APPLICABLE LAW REMAINS UNAFFECTED.
- 
-No Warranty
-EXCEPT AS EXPRESSLY STATED IN THIS LICENSE OR REQUIRED BY APPLICABLE LAW, THE WORKS ARE
-PROVIDED ON AN "AS IS" BASIS, WITHOUT WARRANTIES OF ANY KIND INCLUDING WITHOUT LIMITATION,
-ANY WARRANTIES REGARDING THE CONTENTS, ACCURACY, OR FITNESS FOR A PARTICULAR PURPOSE.
-
-
-Definitions
-You refer to the individual or entity agreeing to these terms.
-Use means any action concerning the Software that, without permission, would make Youliable
-for infringement under applicable copyright law. Use within the meaning of this License
-includes, but is not limited to, copying, distribution (with or without modification),
-making available to the public, and modifying the Software.
-
-Non-Production Environment means a setting in which the Software is used for development, staging,
-testing, quality assurance, demonstration, or evaluation purposes, and not for any live or
-production systems. 
-==========================================
-END OF @camunda/rpa-integration@2.0.0 NOTICES AND INFORMATION
 
 
 %% events@3.3.0 NOTICES AND INFORMATION BEGIN HERE
@@ -7003,7 +7032,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 END OF @babel/runtime@7.28.6 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/cm-theme@0.2.2 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/cm-theme@0.2.3 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -7027,10 +7056,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF @bpmn-io/cm-theme@0.2.2 NOTICES AND INFORMATION
+END OF @bpmn-io/cm-theme@0.2.3 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/element-templates-validator@2.26.0 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/element-templates-validator@2.27.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
 
@@ -7055,7 +7084,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==========================================
-END OF @bpmn-io/element-templates-validator@2.26.0 NOTICES AND INFORMATION
+END OF @bpmn-io/element-templates-validator@2.27.0 NOTICES AND INFORMATION
 
 
 %% @bpmn-io/extract-process-variables@2.2.1 NOTICES AND INFORMATION BEGIN HERE
@@ -7349,7 +7378,7 @@ null
 END OF @bpmn-io/semver-compat@0.1.0 NOTICES AND INFORMATION
 
 
-%% @codemirror/autocomplete@6.20.3 NOTICES AND INFORMATION BEGIN HERE
+%% @codemirror/autocomplete@6.20.4 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
 
@@ -7374,10 +7403,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==========================================
-END OF @codemirror/autocomplete@6.20.3 NOTICES AND INFORMATION
+END OF @codemirror/autocomplete@6.20.4 NOTICES AND INFORMATION
 
 
-%% @codemirror/commands@6.11.1 NOTICES AND INFORMATION BEGIN HERE
+%% @codemirror/commands@6.11.2 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
 
@@ -7402,7 +7431,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==========================================
-END OF @codemirror/commands@6.11.1 NOTICES AND INFORMATION
+END OF @codemirror/commands@6.11.2 NOTICES AND INFORMATION
 
 
 %% @codemirror/lang-json@6.0.2 NOTICES AND INFORMATION BEGIN HERE
@@ -7461,7 +7490,7 @@ THE SOFTWARE.
 END OF @codemirror/language@6.13.1 NOTICES AND INFORMATION
 
 
-%% @codemirror/lint@6.9.7 NOTICES AND INFORMATION BEGIN HERE
+%% @codemirror/lint@6.9.8 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
 
@@ -7486,7 +7515,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==========================================
-END OF @codemirror/lint@6.9.7 NOTICES AND INFORMATION
+END OF @codemirror/lint@6.9.8 NOTICES AND INFORMATION
 
 
 %% @codemirror/search@6.7.2 NOTICES AND INFORMATION BEGIN HERE
@@ -7573,7 +7602,7 @@ THE SOFTWARE.
 END OF @codemirror/streamparser@6.0.0 NOTICES AND INFORMATION
 
 
-%% @codemirror/view@6.43.14 NOTICES AND INFORMATION BEGIN HERE
+%% @codemirror/view@6.44.2 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
 
@@ -7598,7 +7627,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==========================================
-END OF @codemirror/view@6.43.14 NOTICES AND INFORMATION
+END OF @codemirror/view@6.44.2 NOTICES AND INFORMATION
 
 
 %% @floating-ui/core@1.8.0 NOTICES AND INFORMATION BEGIN HERE
@@ -7709,7 +7738,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 END OF @floating-ui/utils@0.2.12 NOTICES AND INFORMATION
 
 
-%% @lezer/common@1.5.2 NOTICES AND INFORMATION BEGIN HERE
+%% @lezer/common@1.5.7 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
 
@@ -7734,7 +7763,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==========================================
-END OF @lezer/common@1.5.2 NOTICES AND INFORMATION
+END OF @lezer/common@1.5.7 NOTICES AND INFORMATION
 
 
 %% @lezer/highlight@1.2.5 NOTICES AND INFORMATION BEGIN HERE
@@ -9223,23 +9252,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 END OF array-move@4.0.0 NOTICES AND INFORMATION
 
 
-%% uuid@14.0.1 NOTICES AND INFORMATION BEGIN HERE
-==========================================
-The MIT License (MIT)
-
-Copyright (c) 2010-2020 Robert Kieffer and other contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-==========================================
-END OF uuid@14.0.1 NOTICES AND INFORMATION
-
-
-%% bpmn-moddle@10.3.1 NOTICES AND INFORMATION BEGIN HERE
+%% bpmn-moddle@10.4.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -9263,7 +9276,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF bpmn-moddle@10.3.1 NOTICES AND INFORMATION
+END OF bpmn-moddle@10.4.0 NOTICES AND INFORMATION
 
 
 %% bpmnlint-utils@1.1.1 NOTICES AND INFORMATION BEGIN HERE
@@ -9818,7 +9831,7 @@ SOFTWARE.
 END OF mitt@3.0.1 NOTICES AND INFORMATION
 
 
-%% moddle-xml@12.3.2 NOTICES AND INFORMATION BEGIN HERE
+%% moddle-xml@13.0.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -9842,7 +9855,35 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF moddle-xml@12.3.2 NOTICES AND INFORMATION
+END OF moddle-xml@13.0.0 NOTICES AND INFORMATION
+
+
+%% saxen@11.2.0 NOTICES AND INFORMATION BEGIN HERE
+==========================================
+The MIT License (MIT)
+Copyright (c) 2012 Vopilovskii Konstantin   <flash.vkv@gmail.com>
+Copyright (c) 2017-present Nico Rehwaldt
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of
+this software and associated documentation files (the "Software"), to deal in
+the Software without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
+of the Software, and to permit persons to whom the Software is furnished to do
+so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==========================================
+END OF saxen@11.2.0 NOTICES AND INFORMATION
 
 
 %% moddle@8.2.1 NOTICES AND INFORMATION BEGIN HERE
@@ -9929,34 +9970,6 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ==========================================
 END OF p-series@3.0.0 NOTICES AND INFORMATION
-
-
-%% saxen@11.2.0 NOTICES AND INFORMATION BEGIN HERE
-==========================================
-The MIT License (MIT)
-Copyright (c) 2012 Vopilovskii Konstantin   <flash.vkv@gmail.com>
-Copyright (c) 2017-present Nico Rehwaldt
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-==========================================
-END OF saxen@11.2.0 NOTICES AND INFORMATION
 
 
 %% sonner@2.0.8 NOTICES AND INFORMATION BEGIN HERE
@@ -10057,6 +10070,22 @@ OTHER TORTIOUS ACTION, ARISING OUT OF OR IN CONNECTION WITH THE USE OR
 PERFORMANCE OF THIS SOFTWARE.
 ==========================================
 END OF tslib@2.8.1 NOTICES AND INFORMATION
+
+
+%% uuid@14.0.3 NOTICES AND INFORMATION BEGIN HERE
+==========================================
+The MIT License (MIT)
+
+Copyright (c) 2010-2020 Robert Kieffer and other contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+==========================================
+END OF uuid@14.0.3 NOTICES AND INFORMATION
 
 
 %% w3c-keyname@2.2.6 NOTICES AND INFORMATION BEGIN HERE
@@ -10348,7 +10377,7 @@ THE SOFTWARE.
 END OF modeler-moddle@0.2.0 NOTICES AND INFORMATION
 
 
-%% zeebe-bpmn-moddle@2.0.0 NOTICES AND INFORMATION BEGIN HERE
+%% zeebe-bpmn-moddle@2.1.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -10372,7 +10401,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF zeebe-bpmn-moddle@2.0.0 NOTICES AND INFORMATION
+END OF zeebe-bpmn-moddle@2.1.0 NOTICES AND INFORMATION
 
 
 %% @bpmn-io/add-exporter@0.2.0 NOTICES AND INFORMATION BEGIN HERE
@@ -10600,7 +10629,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 END OF stackblur-canvas@2.5.0 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/svg-to-image@1.0.1 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/svg-to-image@1.0.2 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -10624,7 +10653,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF @bpmn-io/svg-to-image@1.0.1 NOTICES AND INFORMATION
+END OF @bpmn-io/svg-to-image@1.0.2 NOTICES AND INFORMATION
 
 
 %% @codemirror/lang-xml@6.1.0 NOTICES AND INFORMATION BEGIN HERE
@@ -10848,6 +10877,34 @@ THE SOFTWARE.
 END OF tiny-svg@4.1.4 NOTICES AND INFORMATION
 
 
+%% @bpmn-io/credential-editor@0.3.1 NOTICES AND INFORMATION BEGIN HERE
+==========================================
+The MIT License (MIT)
+
+Copyright (c) 2026-present Camunda Services GmbH
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+==========================================
+END OF @bpmn-io/credential-editor@0.3.1 NOTICES AND INFORMATION
+
+
 %% @bpmn-io/element-template-icon-renderer@1.0.1 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
@@ -11040,7 +11097,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 END OF @bpmn-io/element-template-chooser@3.0.0 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/variable-resolver@3.3.1 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/variable-resolver@3.5.1 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -11064,7 +11121,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF @bpmn-io/variable-resolver@3.3.1 NOTICES AND INFORMATION
+END OF @bpmn-io/variable-resolver@3.5.1 NOTICES AND INFORMATION
 
 
 %% bpmn-js-color-picker@0.7.2 NOTICES AND INFORMATION BEGIN HERE
@@ -11231,7 +11288,7 @@ THE SOFTWARE.
 END OF diagram-js-minimap@5.6.0 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/form-js-editor@2.2.0 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/form-js-editor@2.2.3 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 Copyright (c) 2021-present Camunda Services GmbH
 
@@ -11257,10 +11314,10 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRA
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 OR OTHER DEALINGS IN THE SOFTWARE.
 ==========================================
-END OF @bpmn-io/form-js-editor@2.2.0 NOTICES AND INFORMATION
+END OF @bpmn-io/form-js-editor@2.2.3 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/form-js-playground@2.2.0 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/form-js-playground@2.2.3 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 Copyright (c) 2021-present Camunda Services GmbH
 
@@ -11286,10 +11343,10 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRA
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 OR OTHER DEALINGS IN THE SOFTWARE.
 ==========================================
-END OF @bpmn-io/form-js-playground@2.2.0 NOTICES AND INFORMATION
+END OF @bpmn-io/form-js-playground@2.2.3 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/form-js-viewer@2.2.0 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/form-js-viewer@2.2.3 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 Copyright (c) 2021-present Camunda Services GmbH
 
@@ -11315,7 +11372,7 @@ LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRA
 TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE
 OR OTHER DEALINGS IN THE SOFTWARE.
 ==========================================
-END OF @bpmn-io/form-js-viewer@2.2.0 NOTICES AND INFORMATION
+END OF @bpmn-io/form-js-viewer@2.2.3 NOTICES AND INFORMATION
 
 
 %% downloadjs@1.4.7 NOTICES AND INFORMATION BEGIN HERE
@@ -11727,7 +11784,7 @@ THE SOFTWARE.
 END OF @bpmn-io/dmn-migrate@0.8.0 NOTICES AND INFORMATION
 
 
-%% dmn-moddle@12.2.1 NOTICES AND INFORMATION BEGIN HERE
+%% dmn-moddle@12.3.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -11752,7 +11809,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
 ==========================================
-END OF dmn-moddle@12.2.1 NOTICES AND INFORMATION
+END OF dmn-moddle@12.3.0 NOTICES AND INFORMATION
 
 
 %% selection-ranges@4.1.1 NOTICES AND INFORMATION BEGIN HERE
@@ -11937,7 +11994,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 END OF big.js@7.0.1 NOTICES AND INFORMATION
 
 
-%% @bpmn-io/feelin@7.0.0 NOTICES AND INFORMATION BEGIN HERE
+%% @bpmn-io/feelin@7.2.0 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 The MIT License (MIT)
 
@@ -11961,10 +12018,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 ==========================================
-END OF @bpmn-io/feelin@7.0.0 NOTICES AND INFORMATION
+END OF @bpmn-io/feelin@7.2.0 NOTICES AND INFORMATION
 
 
-%% dompurify@3.4.18 NOTICES AND INFORMATION BEGIN HERE
+%% dompurify@3.5.1 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 
                                  Apache License
@@ -12170,7 +12227,7 @@ END OF @bpmn-io/feelin@7.0.0 NOTICES AND INFORMATION
    limitations under the License.
 
 ==========================================
-END OF dompurify@3.4.18 NOTICES AND INFORMATION
+END OF dompurify@3.5.1 NOTICES AND INFORMATION
 
 
 %% feelers@3.2.0 NOTICES AND INFORMATION BEGIN HERE
@@ -12223,7 +12280,7 @@ THE SOFTWARE.
 END OF file-drops@0.7.0 NOTICES AND INFORMATION
 
 
-%% marked@18.2.1 NOTICES AND INFORMATION BEGIN HERE
+%% marked@18.4.1 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 # License information
 
@@ -12271,10 +12328,10 @@ Redistribution and use in source and binary forms, with or without modification,
 This software is provided by the copyright holders and contributors “as is” and any express or implied warranties, including, but not limited to, the implied warranties of merchantability and fitness for a particular purpose are disclaimed. In no event shall the copyright owner or contributors be liable for any direct, indirect, incidental, special, exemplary, or consequential damages (including, but not limited to, procurement of substitute goods or services; loss of use, data, or profits; or business interruption) however caused and on any theory of liability, whether in contract, strict liability, or tort (including negligence or otherwise) arising in any way out of the use of this software, even if advised of the possibility of such damage.
 
 ==========================================
-END OF marked@18.2.1 NOTICES AND INFORMATION
+END OF marked@18.4.1 NOTICES AND INFORMATION
 
 
-%% temporal-polyfill@1.0.8 NOTICES AND INFORMATION BEGIN HERE
+%% temporal-polyfill@1.0.9 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
 
@@ -12299,10 +12356,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==========================================
-END OF temporal-polyfill@1.0.8 NOTICES AND INFORMATION
+END OF temporal-polyfill@1.0.9 NOTICES AND INFORMATION
 
 
-%% temporal-utils@1.0.4 NOTICES AND INFORMATION BEGIN HERE
+%% temporal-utils@1.0.5 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 MIT License
 
@@ -12327,4 +12384,4 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ==========================================
-END OF temporal-utils@1.0.4 NOTICES AND INFORMATION
+END OF temporal-utils@1.0.5 NOTICES AND INFORMATION
