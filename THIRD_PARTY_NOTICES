@@ -136,7 +136,7 @@ This project incorporates components from the projects listed below. The origina
 129.  @formatjs/icu-messageformat-parser@2.11.4 (https://github.com/formatjs/formatjs.git)
 130.  @formatjs/icu-skeleton-parser@1.8.16 (https://github.com/formatjs/formatjs.git)
 131.  aria-hidden@1.2.6 (git+https://github.com/theKashey/aria-hidden.git)
-132.  camunda-modeler@5.55.0-rc.0 (https://github.com/camunda/camunda-modeler)
+132.  camunda-modeler@5.55.0-rc.1 (https://github.com/camunda/camunda-modeler)
 133.  bpmn-js-element-templates@2.44.0 (https://github.com/bpmn-io/bpmn-js-element-templates)
 134.  bpmn-js-properties-panel@5.65.4 (https://github.com/bpmn-io/bpmn-js-properties-panel)
 135.  bpmn-js@18.33.1 (https://github.com/bpmn-io/bpmn-js)
@@ -5077,11 +5077,11 @@ SOFTWARE.
 END OF aria-hidden@1.2.6 NOTICES AND INFORMATION
 
 
-%% camunda-modeler@5.55.0-rc.0 NOTICES AND INFORMATION BEGIN HERE
+%% camunda-modeler@5.55.0-rc.1 NOTICES AND INFORMATION BEGIN HERE
 ==========================================
 null
 ==========================================
-END OF camunda-modeler@5.55.0-rc.0 NOTICES AND INFORMATION
+END OF camunda-modeler@5.55.0-rc.1 NOTICES AND INFORMATION
 
 
 %% bpmn-js-element-templates@2.44.0 NOTICES AND INFORMATION BEGIN HERE
