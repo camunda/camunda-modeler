@@ -38,6 +38,7 @@ ___Note:__ Yet to be released changes appear here._
 * `FEAT`: analyze extension elements on the process ([bpmn-io/variable-resolver#134](https://github.com/bpmn-io/variable-resolver/pull/134))
 * `FEAT`: resolve variables without blocking the user interface ([#5219](https://github.com/camunda/camunda-modeler/issues/5219), [bpmn-io/variable-resolver#139](https://github.com/bpmn-io/variable-resolver/pull/139), [bpmn-io/variable-resolver#141](https://github.com/bpmn-io/variable-resolver/pull/141))
 * `FEAT`: add `zeebe:Case` marker on `bpmn:Process` and `zeebe:Stage` marker, with `alternative`, on `bpmn:SubProcess` ([camunda/zeebe-bpmn-moddle#96](https://github.com/camunda/zeebe-bpmn-moddle/pull/96))
+* `FIX`: show configuration warnings in the problems panel ([#6377](https://github.com/camunda/camunda-modeler/issues/6377))
 * `FIX`: preserve dependent user input valid across template changes ([bpmn-io/bpmn-js-element-templates#335](https://github.com/bpmn-io/bpmn-js-element-templates/pull/335))
 * `FIX`: keep group header buttons on a single line, truncating their label if space is short ([bpmn-io/properties-panel#575](https://github.com/bpmn-io/properties-panel/pull/575))
 * `FIX`: remove unsupported `variableNames` from `zeebe:ConditionalFilter` ([camunda/zeebe-bpmn-moddle#97](https://github.com/camunda/zeebe-bpmn-moddle/pull/97))

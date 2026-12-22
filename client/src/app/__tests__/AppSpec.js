@@ -5474,6 +5474,151 @@ describe('<App>', function() {
 
     });
 
+
+    describe('configuration problems', function() {
+
+      const PROBLEM = {
+        id: 'Task_1',
+        category: 'warn',
+        message: 'Configuration <GIBBERISH> not found on cluster',
+        rule: 'camunda/configuration'
+      };
+
+
+      it('should add configuration problems to linting state', async function() {
+
+        // given
+        const { app } = createApp();
+
+        await app.createDiagram('cloud-bpmn');
+
+        const { activeTab } = app.state;
+
+        // when
+        await app.triggerAction('configuration-problems-changed', {
+          tab: activeTab,
+          problems: [ PROBLEM ]
+        });
+
+        // then
+        await waitFor(() => {
+          expect(app.getLintingState(activeTab)).to.eql([ PROBLEM ]);
+        });
+      });
+
+
+      it('should keep configuration problems on content re-lint', async function() {
+
+        // given
+        const { app } = createApp();
+
+        await app.createDiagram('cloud-bpmn');
+
+        const { activeTab } = app.state;
+
+        await app.triggerAction('configuration-problems-changed', {
+          tab: activeTab,
+          problems: [ PROBLEM ]
+        });
+
+        await waitFor(() => {
+          expect(app.getLintingState(activeTab)).to.have.length(1);
+        });
+
+        // when
+        await app.lintTab(activeTab);
+
+        // then
+        expect(app.getLintingState(activeTab)).to.deep.include(PROBLEM);
+      });
+
+
+      it('should clear configuration problems', async function() {
+
+        // given
+        const { app } = createApp();
+
+        await app.createDiagram('cloud-bpmn');
+
+        const { activeTab } = app.state;
+
+        await app.triggerAction('configuration-problems-changed', {
+          tab: activeTab,
+          problems: [ PROBLEM ]
+        });
+
+        // when
+        await app.triggerAction('configuration-problems-changed', {
+          tab: activeTab,
+          problems: []
+        });
+
+        // then
+        await waitFor(() => {
+          expect(app.getLintingState(activeTab)).to.be.empty;
+        });
+      });
+
+
+      it('should drop configuration problems of a closed tab', async function() {
+
+        // given
+        const { app } = createApp();
+
+        await app.createDiagram('cloud-bpmn');
+
+        const { activeTab } = app.state;
+
+        await app.triggerAction('configuration-problems-changed', {
+          tab: activeTab,
+          problems: [ PROBLEM ]
+        });
+
+        await waitFor(() => {
+          expect(app.state.configurationProblems).to.have.property(activeTab.id);
+        });
+
+        // when
+        await app.closeTab(activeTab);
+
+        // then
+        expect(app.state.configurationProblems).not.to.have.property(activeTab.id);
+      });
+
+
+      it('should keep configuration problems reported while closing a tab', async function() {
+
+        // given
+        const { app } = createApp();
+
+        const otherTab = await app.createDiagram('cloud-bpmn');
+        const closedTab = await app.createDiagram('cloud-bpmn');
+
+        await app.showTab(closedTab);
+
+        const showTab = app.showTab;
+
+        // the next tab reports its problems while it is shown
+        sinon.stub(app, 'showTab').callsFake(async function(...args) {
+          app.triggerAction('configuration-problems-changed', {
+            tab: otherTab,
+            problems: [ PROBLEM ]
+          });
+
+          return showTab.apply(app, args);
+        });
+
+        // when
+        await app.closeTab(closedTab);
+
+        // then
+        await waitFor(() => {
+          expect(app.getLintingState(otherTab)).to.eql([ PROBLEM ]);
+        });
+      });
+
+    });
+
   });
 
 

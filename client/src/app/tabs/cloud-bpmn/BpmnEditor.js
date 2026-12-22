@@ -477,6 +477,10 @@ export class BpmnEditor extends CachedComponent {
     this.linting.schedule();
   };
 
+  handleConfigurationProblemsChanged = (problems) => {
+    this.props.onAction('configuration-problems-changed', { problems });
+  };
+
   handleAttach = (event) => {
     const modeler = this.getModeler();
 
@@ -1138,6 +1142,7 @@ export class BpmnEditor extends CachedComponent {
           file={ file }
           tabId={ tabId }
           onError={ this.handleError }
+          onProblemsChanged={ this.handleConfigurationProblemsChanged }
         />
       </div>
     );
