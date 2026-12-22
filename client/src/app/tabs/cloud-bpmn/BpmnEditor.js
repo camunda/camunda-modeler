@@ -157,7 +157,7 @@ export class BpmnEditor extends CachedComponent {
     this.handleResize = debounce(this.handleResize);
 
     this.linting = new LintingHelper({
-      lint: () => this.handleLinting(),
+      lint: (signal) => this.handleLinting(null, signal),
       getCached: () => this.getCached(),
       setCached: (state) => this.setCached(state)
     });
@@ -666,7 +666,7 @@ export class BpmnEditor extends CachedComponent {
     }
   };
 
-  handleLinting = (engineProfileOverride) => {
+  handleLinting = (engineProfileOverride, signal) => {
     const {
       engineProfile: cachedEngineProfile,
       modeler
@@ -682,7 +682,7 @@ export class BpmnEditor extends CachedComponent {
 
     const { onAction } = this.props;
 
-    onAction('lint-tab', { contents });
+    onAction('lint-tab', { contents, signal });
   };
 
   isLintingActive = () => {

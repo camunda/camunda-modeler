@@ -356,10 +356,11 @@ export class MultiSheetTab extends CachedComponent {
     }
 
     if (action === 'lint-tab') {
-      const { contents } = options;
+      const { contents, signal } = options;
 
       return onAction('lint-tab', {
         contents,
+        signal,
         tab
       });
     }

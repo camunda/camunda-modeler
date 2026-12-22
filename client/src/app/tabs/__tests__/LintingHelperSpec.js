@@ -115,6 +115,66 @@ describe('LintingHelper', function() {
   });
 
 
+  describe('abort', function() {
+
+    it('should pass signal to lint', function() {
+
+      // given
+      const { helper, lint } = createHelper();
+
+      helper.schedule();
+
+      // when
+      clock.tick(100);
+
+      // then
+      const [ signal ] = lint.firstCall.args;
+
+      expect(signal).to.be.instanceOf(AbortSignal);
+      expect(signal.aborted).to.be.false;
+    });
+
+
+    it('should abort running lint on schedule', function() {
+
+      // given
+      const { helper, lint } = createHelper();
+
+      helper.schedule();
+
+      clock.tick(100);
+
+      const [ signal ] = lint.firstCall.args;
+
+      // when
+      helper.schedule();
+
+      // then
+      expect(signal.aborted).to.be.true;
+    });
+
+
+    it('should NOT abort running lint on cancel', function() {
+
+      // given
+      const { helper, lint } = createHelper();
+
+      helper.schedule();
+
+      clock.tick(100);
+
+      const [ signal ] = lint.firstCall.args;
+
+      // when
+      helper.cancel();
+
+      // then
+      expect(signal.aborted).to.be.false;
+    });
+
+  });
+
+
   describe('#cancel', function() {
 
     it('should cancel a pending lint and persist it', function() {
