@@ -74,7 +74,7 @@ _To be done as a post-release activity._
   * [ ] [camunda-docs-manual](https://github.com/camunda/camunda-docs-manual)
   * [ ] [camunda-docs](https://github.com/camunda/camunda-docs)
 * [ ] provide content to the [release presentation and notice](https://lamppost.camunda-it.rocks/handbook/index.html?continue#departments/products/product-management/product-operations/products-processes/release-management-process/release-presentation-process/index.md)
-* [ ] update the version in [camunda-docs](https://github.com/camunda/camunda-docs/blob/main/src/pages/downloads.js) for the [self-managed download page](https://camunda.com/download/self-managed/)
+* [ ] check that the [downloads page](https://docs.camunda.io/downloads/) lists the new version (updated by a nightly [camunda-docs PR](https://github.com/camunda/camunda-docs/pulls?q=is%3Apr+head%3Aauto%2Fupdate-download-catalog))
 * [ ] add new version to [update server releases](https://github.com/camunda/camunda-modeler-update-server/blob/main/releases.json)
 * [ ] (optional) update [supported environments page](https://docs.camunda.io/docs/reference/supported-environments/)
 
