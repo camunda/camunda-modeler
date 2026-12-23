@@ -30,7 +30,7 @@ _To be done to prepare and build the release._
 _To be done to make the release publicly available._
 
 * [ ] publish release on [Github Releases](https://github.com/camunda/camunda-modeler/releases)
-* [ ] update the version in [camunda-docs](https://github.com/camunda/camunda-docs/blob/main/src/pages/downloads.js) for the [self-managed download page](https://camunda.com/download/self-managed/)
+* [ ] check that the [downloads page](https://docs.camunda.io/downloads/) lists the new version (updated by a nightly [camunda-docs PR](https://github.com/camunda/camunda-docs/pulls?q=is%3Apr+head%3Aauto%2Fupdate-download-catalog))
 * [ ] add new version to [update server releases](https://github.com/camunda/camunda-modeler-update-server/blob/master/releases.json)
   * Usually this does not contain an updated release info
 * [ ] publish release via update server (push to `live`)
