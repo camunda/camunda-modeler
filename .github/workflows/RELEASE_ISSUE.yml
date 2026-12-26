@@ -15,7 +15,7 @@ jobs:
     steps:
     - id: create_release_issue
       name: Create new Release Issue
-      uses: bpmn-io/actions/release-issue@latest
+      uses: bpmn-io/actions/release-issue@768b75ec653bb11a9f8be6ac2644f410241f47ee # latest
       with:
         moderators-path: 'docs/.project/release-managers.json'
         template-path: 'docs/.project/RELEASE_TEMPLATE.md'
