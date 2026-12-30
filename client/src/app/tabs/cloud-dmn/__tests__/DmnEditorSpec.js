@@ -28,6 +28,8 @@ import {
 
 import DmnModeler from 'test/mocks/dmn-js/Modeler';
 
+import DmnViewer from 'dmn-js/lib/Viewer';
+
 import {
   getCanvasEntries,
   getAlignDistributeEntries,
@@ -465,6 +467,43 @@ describe('<DmnEditor>', function() {
       expect(contents).to.contain('data:image/jpeg');
     });
 
+
+    describe('decision table', function() {
+
+      beforeEach(async function() {
+        const viewer = new DmnViewer();
+
+        await viewer.importXML(diagramXML);
+
+        const view = viewer.getViews().find(({ type }) => type === 'decisionTable');
+
+        instance.getModeler().open(view);
+      });
+
+
+      it('svg', async function() {
+        const contents = await instance.exportAs('svg');
+
+        expect(contents).to.contain('<svg');
+        expect(contents).to.contain('Hit policy: Unique');
+      });
+
+
+      it('png', async function() {
+        const contents = await instance.exportAs('png');
+
+        expect(contents).to.contain('data:image/png');
+      });
+
+
+      it('jpeg', async function() {
+        const contents = await instance.exportAs('jpeg');
+
+        expect(contents).to.contain('data:image/jpeg');
+      });
+
+    });
+
   });
 
 
@@ -630,6 +669,47 @@ describe('<DmnEditor>', function() {
 
       expect(state).to.have.property('dmnRuleEditing');
       expect(state).to.have.property('dmnClauseEditing');
+
+    });
+
+
+    describe('export', function() {
+
+      const expectExportAs = (type, expected) => async function() {
+
+        // given
+        const changedSpy = sinon.spy();
+
+        const { instance } = await renderEditor(diagramXML, {
+          onChanged: changedSpy
+        });
+
+        const modeler = instance.getModeler();
+
+        const viewer = modeler.getActiveViewer();
+
+        // only the DRD viewer implements #saveSVG
+        sinon.stub(modeler, 'getActiveViewer').returns({
+          get: (...args) => viewer.get(...args)
+        });
+
+        modeler.open({ type });
+
+        changedSpy.resetHistory();
+
+        // when
+        instance.handleChanged();
+
+        // then
+        expect(changedSpy).to.have.been.calledOnce;
+        expect(changedSpy.firstCall.args[0].exportAs).to.eql(expected);
+      };
+
+
+      it('should offer export of decision table', expectExportAs('decisionTable', [ 'png', 'jpeg', 'svg' ]));
+
+
+      it('should NOT offer export of literal expression', expectExportAs('literalExpression', false));
 
     });
 

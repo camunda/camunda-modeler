@@ -26,6 +26,7 @@ import {
 } from '../../../util';
 
 import configureModeler from '../dmn/util/configure';
+import decisionTableToSVG from '../dmn/util/decisionTableToSVG';
 
 import {
   WithCache,
@@ -416,7 +417,7 @@ export class DmnEditor extends CachedComponent {
       copy: false,
       cut: false,
       dirty,
-      exportAs: 'saveSVG' in activeViewer ? EXPORT_AS : false,
+      exportAs: 'saveSVG' in activeViewer || activeView.type === 'decisionTable' ? EXPORT_AS : false,
       inputActive,
       overview: hasOverview,
       paste: false,
@@ -886,6 +887,12 @@ export class DmnEditor extends CachedComponent {
 
   async exportSVG() {
     const modeler = this.getModeler();
+
+    const activeView = modeler.getActiveView();
+
+    if (activeView.type === 'decisionTable') {
+      return decisionTableToSVG(activeView.element);
+    }
 
     const viewer = modeler.getActiveViewer();
 
