@@ -19,6 +19,8 @@ const { launch } = require('../harness/electron-app');
 const { copyFixture, expectFileExists } = require('../harness/files');
 const { normalizeSvg } = require('../harness/svg');
 
+const DmnEditorPage = require('../pages/DmnEditorPage');
+
 const FORMATS = [ 'svg', 'png', 'jpeg' ];
 
 test.describe('DMN export', function() {
@@ -82,5 +84,43 @@ test.describe('DMN export', function() {
       });
     });
   }
+
+
+  test.describe('decision table', function() {
+
+    test.beforeAll(async function() {
+      const editor = new DmnEditorPage(app);
+
+      await editor.openDecisionTable('Decision_1');
+
+      await editor.decisionTable().waitFor();
+    });
+
+    for (const format of FORMATS) {
+
+      test(`should export the decision table as ${ format.toUpperCase() }`, async function() {
+
+        const output = path.join(tmp, `decision-table.${ format }`);
+
+        // when
+        await app.step(`export as ${ format }`, async () => {
+          await app.expectSaveDialog(output);
+
+          await app.shortcut('CommandOrControl+Shift+E');
+        });
+
+        // then
+        await expectFileExists(output);
+
+        if (format === 'svg') {
+          const exported = await fs.readFile(output, 'utf8');
+
+          expect(exported).toContain('Decide');
+          expect(exported).toContain('Hit policy: Unique');
+        }
+      });
+    }
+
+  });
 
 });

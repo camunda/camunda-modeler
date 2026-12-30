@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="https://www.omg.org/spec/DMN/20191111/MODEL/" xmlns:biodi="http://bpmn.io/schema/dmn/biodi/2.0" id="Definitions" name="Shipping" namespace="http://camunda.org/schema/1.0/dmn">
+  <decision id="Surcharge" name="Surcharge &lt;EU &amp; overseas&gt;">
+    <decisionTable id="SurchargeTable" hitPolicy="COLLECT" aggregation="SUM" biodi:annotationsWidth="300">
+      <input id="Region" label="Destination region" biodi:width="230">
+        <inputExpression id="RegionExpression" typeRef="string">
+          <text>region</text>
+        </inputExpression>
+        <inputValues id="RegionValues">
+          <text>"Domestic","Europe","Asia","North America","South America"</text>
+        </inputValues>
+      </input>
+      <input id="Weight">
+        <inputExpression id="WeightExpression" typeRef="number">
+          <text>parcel.weight</text>
+        </inputExpression>
+      </input>
+      <output id="Amount" label="Surcharge" name="surcharge" typeRef="number" />
+      <output id="Note" name="note" typeRef="string" />
+      <rule id="Rule_1">
+        <description>Free within the country</description>
+        <inputEntry id="Rule_1_Region">
+          <text>"Domestic"</text>
+        </inputEntry>
+        <inputEntry id="Rule_1_Weight">
+          <text></text>
+        </inputEntry>
+        <outputEntry id="Rule_1_Amount">
+          <text>0</text>
+        </outputEntry>
+        <outputEntry id="Rule_1_Note">
+          <text></text>
+        </outputEntry>
+      </rule>
+      <rule id="Rule_2">
+        <inputEntry id="Rule_2_Region">
+          <text>not("Domestic")</text>
+        </inputEntry>
+        <inputEntry id="Rule_2_Weight">
+          <text>]5..30]</text>
+        </inputEntry>
+        <outputEntry id="Rule_2_Amount">
+          <text>12.5</text>
+        </outputEntry>
+        <outputEntry id="Rule_2_Note">
+          <text>"tracked"</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="LongTexts" name="Long texts">
+    <decisionTable id="LongTextsTable">
+      <input id="Express" label="Express delivery">
+        <inputExpression id="ExpressExpression" typeRef="boolean">
+          <text>express</text>
+        </inputExpression>
+      </input>
+      <output id="Price" label="Price" name="price" typeRef="number" />
+      <rule id="Rule_3">
+        <description>Parcels that exceed the maximum weight are handed over to a freight carrier, who charges by distance.</description>
+        <inputEntry id="Rule_3_Express">
+          <text>AVeryLongIdentifierThatDoesNotFitIntoTheColumn</text>
+        </inputEntry>
+        <outputEntry id="Rule_3_Price">
+          <text>if weight &gt; 20
+then 80
+else 45</text>
+        </outputEntry>
+      </rule>
+    </decisionTable>
+  </decision>
+  <decision id="Empty" name="Empty">
+    <decisionTable id="EmptyTable">
+      <output id="EmptyOutput" typeRef="string" />
+    </decisionTable>
+  </decision>
+</definitions>
